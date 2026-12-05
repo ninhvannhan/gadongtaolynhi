@@ -1,6 +1,6 @@
 # Đề xuất: nhiều loại giá mỗi sản phẩm & chọn nhiều sản phẩm một lần
 
-> Trạng thái: **ĐỀ XUẤT – chưa code**. Chờ chủ kinh doanh trả lời mục 6 và duyệt.
+> Trạng thái: **ĐỀ XUẤT – chưa code**. Đã chốt câu 2–5; chờ danh sách loại (câu 1) và câu 6.
 > Mockup tương tác: `design/order-multi.html` (chạy `node design/serve.mjs` → http://localhost:4173/order-multi.html).
 > Tên loại, quy cách, giá trong mockup là số liệu minh họa.
 
@@ -81,5 +81,18 @@ dữ liệu sản phẩm (thêm "loại") và toàn bộ giao diện chọn sả
 4. Gà biếu sống: cho phép **cùng một loại chia vài con sống, vài con làm thịt hộ** trong một yêu cầu? (mockup đang cho phép)
 5. Cần trạng thái **"tạm hết"** theo loại và **giới hạn số lượng** mỗi loại không? Nếu có, mức nào?
 6. Giá có **thay đổi theo số lượng** (mua nhiều giảm giá) không? Đề xuất: chưa làm ở bản này.
+
+### Câu trả lời của chủ kinh doanh (2026-12-05)
+
+| # | Câu hỏi | Trả lời |
+|---|---|---|
+| 1 | Danh sách loại | ⏳ **Chờ chủ cung cấp** (tên loại, quy cách, giá, đơn vị cho từng sản phẩm) |
+| 2 | Cách tính giá | ✅ **Giá cố định theo loại** (theo con/hộp/…); tạm tính là số chính xác, không phải ước tính theo kg |
+| 3 | Hiện "Tạm tính" | ✅ **Có**, kèm dòng "chưa gồm phí vận chuyển, nhân viên sẽ gọi xác nhận lại" |
+| 4 | Gà biếu chia sống/làm thịt hộ | ✅ **Cho phép**: mỗi loại 2 ô số lượng riêng, đều bắt đầu từ 0 |
+| 5 | "Tạm hết" & giới hạn số lượng | ✅ **Chưa cần** ở bản này: không có trạng thái tạm hết, không giới hạn theo loại (vẫn giữ giới hạn kỹ thuật chống nhập nhầm: tối đa 999/dòng như hiện tại, 20 dòng/yêu cầu). Muốn tạm ngừng một loại thì ẩn loại đó trong Admin |
+| 6 | Giá theo số lượng | ⏳ Đề xuất **chưa làm** – chờ chủ xác nhận |
+
+Ảnh hưởng tới thiết kế: bỏ nhãn "tạm hết" và trường SL tối thiểu/tối đa khỏi bảng `product_variants`; giữ cờ "đang bán/ẩn".
 
 Khi có câu trả lời, tôi cập nhật mockup bằng dữ liệu thật để duyệt giao diện, ghi quyết định D-047 (thay D-008) rồi mới bắt đầu lát ①.
