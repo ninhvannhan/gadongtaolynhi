@@ -1,6 +1,6 @@
 # Phase 5 – Admin (kết quả)
 
-> Trạng thái: **chờ UAT với nhân viên**. Chạy theo README → "Chạy local", tạo tài khoản demo bằng
+> Trạng thái: **chờ chủ kinh doanh chạy thử** (D-046). Chạy theo README → "Chạy local", tạo tài khoản demo bằng
 > `npm run db:seed:demo-users`, mở http://localhost:3000/admin.
 
 ## 1. Màn hình đã có
@@ -50,14 +50,21 @@ Menu chỉ hiện mục người dùng có quyền; mỗi trang và mỗi thao t
 - `npm run check`: typecheck, lint, **194 test** (thêm `tests/integration/admin-services.test.ts` – 24 test phân quyền/quy tắc chủ xác nhận/chuyển hướng/người dùng/vận chuyển/báo cáo/tạo thủ công/CSV; `tests/backend/landing-fields.test.ts`).
 - `next build` production: thành công, 31 route.
 - Trình duyệt (tài khoản Chủ, local): tạo yêu cầu thủ công Gà biếu sống – làm thịt hộ → chi tiết hiện đúng phí 0đ/quy cách; gán nhân viên, xác nhận giao, chuyển Mới → Đang liên hệ → Đã xác nhận → Đang chuẩn bị → Đang làm thịt, đi đủ 5 bước sơ chế; xuất CSV (BOM, cột, dữ liệu đúng); 13 trang Admin mới trả 200.
-- **Chưa kiểm trên trình duyệt:** đăng nhập lần lượt bằng Nhân viên/Biên tập/Quản trị, giao diện mobile của Admin, và việc trang chủ đổi ngay sau khi lưu nội dung (đã có test service; phần cache cần xem trên trình duyệt). Đưa vào UAT bên dưới.
+- **Chưa kiểm trên trình duyệt:** giao diện mobile của Admin và việc trang công khai đổi ngay sau khi lưu nội dung (đã có test service; phần cache cần xem trên trình duyệt). Kiểm tra theo vai trò không cần (D-046).
 
-## 5. Kịch bản UAT gợi ý (với nhân viên)
+## 5. Kịch bản chủ kinh doanh tự chạy thử (D-046 – vận hành một mình)
 
-1. **Nhân viên** (`staff@demo.local`; tài khoản demo không bắt đổi mật khẩu – tài khoản tạo trong mục Người dùng thì có): vào Yêu cầu, "Nhận xử lý" một yêu cầu mới, gọi/Zalo khách, xác nhận giao, chuyển trạng thái tới "Đang làm thịt", đi hết các bước sơ chế, chuyển "Đang đóng gói" → "Đang giao" → "Hoàn tất". Thử nhập một đơn qua điện thoại.
-2. **Biên tập** (`editor@demo.local`): sửa một khối trang chủ, một câu hỏi FAQ, mô tả sản phẩm → mở trang công khai xem đã đổi. Xác nhận không thấy Yêu cầu, Cài đặt, giá.
-3. **Chủ** (`owner@demo.local`): nhập giá + xuất bản sản phẩm; xác nhận thông tin bảo quản; nhập hotline/Zalo thật trong Cài đặt; xem Báo cáo; xem Nhật ký các thao tác vừa làm.
-4. Lặp lại vài thao tác trên điện thoại (menu thu gọn, danh sách dạng thẻ).
+Chủ kinh doanh dùng một tài khoản OWNER (đủ mọi quyền). Phân quyền vẫn giữ trong code để sau này thêm người
+không phải sửa code; không cần kiểm thử theo vai trò.
+
+1. **Xử lý đơn:** gửi thử một đơn từ trang chủ → vào Yêu cầu, gọi/Zalo khách, xác nhận giao, chuyển tới
+   "Đang làm thịt", đi hết các bước sơ chế, rồi "Đang đóng gói" → "Đang giao" → "Hoàn tất". Nhập thử một đơn
+   khách đặt qua điện thoại.
+2. **Nội dung:** nhập giá + xuất bản sản phẩm; xác nhận thông tin bảo quản; sửa một khối trang chủ và một câu
+   FAQ → mở trang công khai xem đã đổi.
+3. **Cài đặt:** nhập hotline/Zalo thật và đánh dấu xác nhận → nút Gọi/Zalo hiện trên trang.
+4. **Theo dõi:** xem Báo cáo, Nhật ký các thao tác vừa làm; xuất CSV mở bằng Excel.
+5. Lặp lại thao tác xử lý đơn trên điện thoại (menu thu gọn, danh sách dạng thẻ).
 
 ## 6. Chưa làm / chờ quyết định
 

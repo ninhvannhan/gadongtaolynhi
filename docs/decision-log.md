@@ -51,6 +51,7 @@
 | D-043 | 2026-12-05 | Nội dung trang chủ sửa bằng form theo cấu trúc từng khối (không sửa JSON thô); danh sách hiển thị đủ số dòng tối đa, dòng trống tự bỏ | Proposed |
 | D-044 | 2026-12-05 | Không phải OWNER sửa nội dung đã được chủ xác nhận (bảo quản, nguồn gốc, trang cần xác nhận, cài đặt) → hệ thống lưu nội dung và tự bỏ xác nhận, không chặn thao tác; chỉ chặn khi cố tự bật xác nhận | Proposed |
 | D-045 | 2026-12-05 | Xuất CSV yêu cầu: tối đa 5.000 yêu cầu/lần, UTF-8 có BOM (mở đúng trong Excel), chống CSV injection, ghi nhật ký (chỉ bộ lọc + số dòng) | Proposed |
+| D-046 | 2026-12-05 | Chủ kinh doanh vận hành một mình: giữ nguyên phân quyền trong code, chỉ dùng 1 tài khoản OWNER (tạo bằng `npm run user:create-owner`); không tạo tài khoản khác; bỏ UAT theo vai trò, thay bằng chủ tự chạy thử. Cần thêm người → tạo tài khoản trong mục Người dùng, không sửa code | Accepted (chủ đồng ý 2026-12-05) |
 
 ---
 
