@@ -21,7 +21,9 @@ npx prisma dev -n gadongtao -d   # Postgres cục bộ; in ra DATABASE_URL -> d�
 npm run db:deploy                # áp migration
 npm run db:seed                  # 4 sản phẩm, nội dung nháp
 npm run db:seed:demo             # (tùy chọn) 3 tỉnh/thành mẫu cho ô địa chỉ – chỉ dev
-npm run dev                      # http://localhost:3000
+npm run db:seed:demo-users       # (tùy chọn) 4 tài khoản demo owner/admin/staff/editor@demo.local – chỉ dev,
+                                 #   mật khẩu = DEMO_USER_PASSWORD trong .env (tự đặt, ≥ 12 ký tự)
+npm run dev                      # http://localhost:3000 · Admin: http://localhost:3000/admin
 ```
 
 Lệnh vận hành:
@@ -29,7 +31,7 @@ Lệnh vận hành:
 ```powershell
 npm run user:create-owner        # tạo tài khoản OWNER đầu tiên (nhập tương tác, chỉ chạy được 1 lần)
 npm run jobs:maintenance         # gửi lại thông báo còn chờ, dọn rate limit/phiên hết hạn (cron ở production)
-npm run db:studio                # xem dữ liệu (yêu cầu đặt hàng…) khi chưa có giao diện Admin
+npm run db:studio                # xem dữ liệu thô trong DB
 ```
 
 Docker Compose (khi có Docker Desktop): xem [docs/phase-2-architecture.md §7](docs/phase-2-architecture.md).

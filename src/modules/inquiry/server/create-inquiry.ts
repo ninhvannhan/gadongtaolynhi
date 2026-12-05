@@ -24,6 +24,11 @@ export interface CreateInquiryContext {
   /** Chế độ xem trước (D-032, chỉ dev/staging): nhận cả sản phẩm chưa xuất bản/chưa có giá. */
   allowUnpublished: boolean;
   notifyChannels: readonly NotificationChannelName[];
+  /**
+   * Nhân viên tạo yêu cầu cho đơn qua điện thoại/Zalo (D-011): nguồn do nhân viên chọn, được nhận sản phẩm
+   * chưa niêm yết giá (giá snapshot NULL – D-019), lịch sử ghi người tạo, không gửi thông báo.
+   */
+  manual?: { source: "PHONE" | "ZALO_CHAT"; actorId: string };
   /** Cho test: sinh mã cố định. */
   generateCode?: () => string;
 }
@@ -70,12 +75,12 @@ export async function createInquiry(
       return null;
     }
     const publicOk = isPubliclyVisible(product);
-    if (!publicOk && !ctx.allowUnpublished) {
+    if (!publicOk && !ctx.allowUnpublished && !ctx.manual) {
       fields[`items.${i}.productCode`] =
         "Sản phẩm này hiện chưa nhận đặt hàng. Vui lòng gọi hotline để được tư vấn.";
       return null;
     }
-    if (!publicOk) previewItem = true;
+    if (!publicOk && !ctx.manual) previewItem = true;
     if (item.quantity < product.minQuantity || item.quantity > product.maxQuantity) {
       fields[`items.${i}.quantity`] = `Số lượng từ ${product.minQuantity} đến ${product.maxQuantity}.`;
     }
@@ -105,7 +110,7 @@ export async function createInquiry(
   const items = lines.filter((l): l is NonNullable<typeof l> => l !== null);
 
   const t = data.tracking ?? {};
-  const source = attributeSource(t, ctx.siteHost);
+  const source = ctx.manual?.source ?? attributeSource(t, ctx.siteHost);
   const genCode = ctx.generateCode ?? (() => generateInquiryCode(ctx.now));
 
   // ---- Ghi DB (thử lại nếu trùng mã – rất hiếm)
@@ -176,7 +181,13 @@ export async function createInquiry(
               })),
             },
             statusHistories: {
-              create: { fromStatus: null, toStatus: "NEW", note: "Khách gửi form", createdAt: ctx.now },
+              create: {
+                fromStatus: null,
+                toStatus: "NEW",
+                note: ctx.manual ? "Nhân viên tạo từ đơn điện thoại/Zalo" : "Khách gửi form",
+                changedBy: ctx.manual?.actorId ?? null,
+                createdAt: ctx.now,
+              },
             },
             notes: previewItem
               ? {
@@ -189,7 +200,7 @@ export async function createInquiry(
           },
         });
 
-        await enqueueNotifications(tx, ctx.notifyChannels, {
+        await enqueueNotifications(tx, ctx.manual ? [] : ctx.notifyChannels, {
           type: "NEW_INQUIRY",
           inquiryCode,
           items: items.map(({ product, quantity, service }) => ({

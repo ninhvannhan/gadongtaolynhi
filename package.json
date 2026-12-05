@@ -25,7 +25,8 @@
     "prototype": "node design/serve.mjs",
     "db:seed:demo": "tsx --env-file-if-exists=.env prisma/seed/demo.ts",
     "user:create-owner": "tsx --env-file-if-exists=.env scripts/create-owner.ts",
-    "jobs:maintenance": "tsx --env-file-if-exists=.env scripts/run-maintenance.ts"
+    "jobs:maintenance": "tsx --env-file-if-exists=.env scripts/run-maintenance.ts",
+    "db:seed:demo-users": "tsx --env-file-if-exists=.env prisma/seed/demo-users.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.12",

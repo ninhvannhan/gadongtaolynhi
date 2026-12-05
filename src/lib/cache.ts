@@ -3,7 +3,7 @@ import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
 
 /**
- * Cache dữ liệu đọc từ DB theo tag (D-026). Admin lưu → revalidateTag(tag) (Phase 5).
+ * Cache dữ liệu đọc từ DB theo tag (D-026). Admin lưu → updateTag(tag) trong Server Action.
  * Trang render theo request (không prerender lúc build) nên build/Docker không cần DB.
  * Giá trị trả về phải serialize được JSON (không BigInt/Date/Set).
  */
@@ -15,6 +15,7 @@ export const CACHE_TAGS = {
   pages: "pages",
   seo: "seo-metadata",
   locations: "locations",
+  redirects: "redirects",
 } as const;
 
 const DEFAULT_REVALIDATE_SECONDS = 300;

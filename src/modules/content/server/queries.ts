@@ -145,3 +145,22 @@ const loadSeo = cachedQuery(
 export async function getSeoOverride(path: string): Promise<SeoOverride | null> {
   return (await loadSeo())[path] ?? null;
 }
+
+// ---------------------------------------------------------------- Chuyển hướng do Admin cấu hình
+const loadRedirects = cachedQuery(
+  async (): Promise<Record<string, { to: string; status: number }>> => {
+    const rows = await db.redirect.findMany({
+      where: { isActive: true },
+      select: { fromPath: true, toPath: true, statusCode: true },
+    });
+    return Object.fromEntries(rows.map((r) => [r.fromPath, { to: r.toPath, status: r.statusCode }]));
+  },
+  "redirects:active",
+  [CACHE_TAGS.redirects],
+);
+
+/** Bỏ "/" cuối để /a/ và /a cùng khớp. */
+export async function findRedirect(path: string): Promise<{ to: string; status: number } | null> {
+  const p = path.length > 1 ? path.replace(/\/+$/, "") : path;
+  return (await loadRedirects())[p] ?? null;
+}

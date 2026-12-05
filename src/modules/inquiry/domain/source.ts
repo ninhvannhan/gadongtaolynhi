@@ -68,3 +68,16 @@ export function attributeSource(t: TrackingInfo, siteHost?: string | null): Inqu
   if (ref && ref !== siteHost?.toLowerCase()) return "REFERRAL";
   return "DIRECT";
 }
+
+export const INQUIRY_SOURCE_LABELS: Record<InquirySource, string> = {
+  GOOGLE_ORGANIC: "Google tự nhiên",
+  GOOGLE_ADS: "Google Ads",
+  FACEBOOK_ADS: "Facebook Ads",
+  FACEBOOK_ORGANIC: "Facebook tự nhiên",
+  ZALO: "Zalo",
+  DIRECT: "Trực tiếp",
+  REFERRAL: "Trang giới thiệu",
+  PHONE: "Điện thoại (nhập tay)",
+  ZALO_CHAT: "Chat Zalo (nhập tay)",
+  OTHER: "Khác",
+};

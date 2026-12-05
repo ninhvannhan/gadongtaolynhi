@@ -10,8 +10,8 @@
 | 1 | UX/UI | Design system, wireframe, mockup Landing (desktop/mobile), form, CTA, Admin, shot list ảnh | ✅ Đã duyệt 2026-12-05 |
 | 2 | Architecture | Khởi tạo repo, schema Prisma + migration, Zod schemas, state machine + unit test, auth design | ✅ Đã duyệt 2026-12-05 (tag `phase-2-approved`) |
 | 3 | Frontend | Landing, responsive, form, CTA, trang cảm ơn, 4 trang sản phẩm, trang nội dung (blog nếu duyệt) | ✅ Đã duyệt 2026-12-05 (tag `phase-3-approved`) |
-| 4 | Backend | Form submission, inquiry, product, content, user, notification, tracking | ⏳ Đã bàn giao – chờ demo end-to-end ([phase-4-backend.md](phase-4-backend.md)) |
-| 5 | Admin | Dashboard, yêu cầu, sơ chế, sản phẩm, nội dung, người dùng, báo cáo, vận chuyển | ✋ UAT với nhân viên |
+| 4 | Backend | Form submission, inquiry, product, content, user, notification, tracking | ✅ Đã duyệt 2026-12-05 (tag `phase-4-approved`) |
+| 5 | Admin | Dashboard, yêu cầu, sơ chế, sản phẩm, nội dung, người dùng, báo cáo, vận chuyển | ⏳ Đã bàn giao – chờ UAT với nhân viên ([phase-5-admin.md](phase-5-admin.md)) |
 | 6 | Testing | Responsive, form, validation, spam, quyền, SEO, Lighthouse, security, backup/restore | ✋ Báo cáo kiểm thử có số đo thật |
 | 7 | Deployment | Docker, Nginx, SSL, domain, backup, monitoring, tài liệu vận hành | ✋ Go-live (chủ thao tác DNS) |
 

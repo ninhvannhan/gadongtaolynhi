@@ -1,6 +1,7 @@
 import { ArrowRight, Leaf, MessageCircle, PackageCheck, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { redirectIfConfigured } from "@/lib/redirects";
 import { FaqList } from "@/components/landing/faq-section";
 import { Breadcrumb } from "@/components/site/breadcrumb";
 import { ImagePlaceholder } from "@/components/site/image-placeholder";
@@ -39,7 +40,10 @@ export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
   const ctx = await getSiteContext();
   const product = await getProductBySlug(slug, ctx.preview);
-  if (!product) notFound();
+  if (!product) {
+    await redirectIfConfigured(`/san-pham/${decodeURIComponent(slug)}`);
+    notFound();
+  }
 
   const [all, faqs, pages] = await Promise.all([
     listProducts(ctx.preview),

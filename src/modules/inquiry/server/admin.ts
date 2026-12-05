@@ -7,7 +7,8 @@ import { z } from "zod";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
 import { AppError } from "@/lib/errors";
 import { writeAudit } from "@/modules/audit/audit";
-import { can, type Permission, type Role } from "@/modules/auth/domain/permissions";
+import { type Actor, assertCan, zodFields } from "@/modules/admin/common";
+import { can } from "@/modules/auth/domain/permissions";
 import { PRODUCT_CODES } from "@/modules/product/domain/catalog";
 import {
   canAdvanceProcessing,
@@ -18,6 +19,8 @@ import {
 } from "../domain/processing";
 import { SERVICE_TYPES } from "../domain/service-rules";
 import { INQUIRY_SOURCES } from "../domain/source";
+import { createInquiryInputSchema } from "../schemas";
+import { createInquiry } from "./create-inquiry";
 import {
   allowedNextStatuses,
   checkTransition,
@@ -27,17 +30,7 @@ import {
   type TransitionError,
 } from "../domain/status";
 
-export interface Actor {
-  id: string;
-  role: Role;
-  ipHash?: string | null;
-}
-
-function assertCan(actor: Actor, permission: Permission) {
-  if (!can(actor.role, permission)) {
-    throw new AppError("FORBIDDEN", "Bạn không có quyền thực hiện thao tác này.");
-  }
-}
+export type { Actor };
 
 const TRANSITION_MESSAGES: Record<TransitionError, string> = {
   TERMINAL_STATUS: "Yêu cầu đã kết thúc, không thể đổi trạng thái.",
@@ -377,3 +370,71 @@ export async function assignInquiry(
     return { code: inq.inquiryCode, assignedUserId: input.userId };
   });
 }
+
+// ---------------------------------------------------------------- Tạo yêu cầu thủ công (D-011)
+
+const S = createInquiryInputSchema.shape;
+export const manualInquiryInputSchema = z.object({
+  customerName: S.customerName,
+  phone: S.phone,
+  items: S.items,
+  provinceCode: S.provinceCode,
+  wardCode: S.wardCode,
+  address: S.address,
+  note: S.note,
+  source: z.enum(["PHONE", "ZALO_CHAT"], { error: "Chọn kênh khách đặt." }),
+});
+
+export async function createManualInquiry(
+  db: PrismaClient,
+  actor: Actor,
+  input: z.input<typeof manualInquiryInputSchema>,
+  now = new Date(),
+) {
+  assertCan(actor, "inquiry.create_manual");
+  const parsed = manualInquiryInputSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new AppError("VALIDATION_ERROR", "Dữ liệu chưa hợp lệ.", { fields: zodFields(parsed.error) });
+  }
+  const { source, ...rest } = parsed.data;
+  const result = await createInquiry(
+    db,
+    { ...rest, consent: true, tracking: {}, antiSpam: { startedAt: 0 }, idempotencyKey: null },
+    {
+      now,
+      ipHash: null,
+      userAgent: null,
+      siteHost: null,
+      siteUrl: "",
+      allowUnpublished: true,
+      notifyChannels: [],
+      manual: { source, actorId: actor.id },
+    },
+  );
+  if (!result.ok) {
+    throw new AppError(
+      "VALIDATION_ERROR",
+      "Dữ liệu chưa hợp lệ.",
+      result.kind === "validation" ? { fields: result.fields } : {},
+    );
+  }
+  await writeAudit(db, {
+    actorId: actor.id,
+    action: "inquiry.create_manual",
+    entityType: "inquiry",
+    entityId: result.inquiryCode,
+    after: { source },
+    ipHash: actor.ipHash,
+    at: now,
+  });
+  return { code: result.inquiryCode };
+}
+
+// ---------------------------------------------------------------- Đếm theo trạng thái (tab danh sách)
+
+export async function countInquiriesByStatus(db: PrismaClient, actor: Actor) {
+  assertCan(actor, "inquiry.view");
+  const rows = await db.inquiry.groupBy({ by: ["status"], _count: { _all: true } });
+  return Object.fromEntries(rows.map((r) => [r.status, r._count._all])) as Partial<Record<InquiryStatusName, number>>;
+}
+type InquiryStatusName = (typeof INQUIRY_STATUSES)[number];

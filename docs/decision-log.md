@@ -16,7 +16,7 @@
 | D-008 | 2026-12-05 | Form MVP chọn 1 sản phẩm / lần gửi; DB hỗ trợ nhiều dòng | Proposed |
 | D-009 | 2026-12-05 | Địa giới 2 cấp Tỉnh/Thành – Phường/Xã | Proposed |
 | D-010 | 2026-12-05 | Thêm trang chính sách (bảo mật, vận chuyển, đổi trả) ngoài sitemap brief | Proposed |
-| D-011 | 2026-12-05 | Admin có "Tạo yêu cầu thủ công" cho đơn qua điện thoại/Zalo | Proposed |
+| D-011 | 2026-12-05 | Admin có "Tạo yêu cầu thủ công" cho đơn qua điện thoại/Zalo | Implemented (Phase 5) – nguồn PHONE/ZALO_CHAT, giá vẫn do hệ thống chụp lại |
 | D-012 | 2026-12-05 | Admin không tạo được sản phẩm mới trong MVP | Proposed |
 | D-013 | 2026-12-05 | Banner thông báo cookie/tracking đơn giản + Consent Mode | Proposed |
 | D-014 | 2026-12-05 | Lựa chọn "Hình thức nhận" không chọn sẵn mặc định | Proposed |
@@ -43,6 +43,14 @@
 | D-035 | 2026-12-05 | Thông báo Admin: outbox ghi cùng transaction; gửi ngay sau phản hồi bằng `after()` của Next.js và thử lại bằng `npm run jobs:maintenance` (cron ở Phase 7). Nội dung chỉ có mã yêu cầu, sản phẩm, nguồn, link Admin | Proposed |
 | D-036 | 2026-12-05 | Test tích hợp chạy trên PGlite qua `@electric-sql/pglite-socket` (Postgres thật qua TCP, không cần Docker) | Accepted |
 | D-037 | 2026-12-05 | Idempotency: cùng `idempotencyKey` + cùng SĐT → trả lại mã cũ (200) không giới hạn 10 phút (khóa là duy nhất trong DB); khác SĐT → 409 | Proposed |
+| D-038 | 2026-12-05 | Thư viện ảnh / tải ảnh lên S3 hoãn tới khi chốt D-021 (nơi lưu ảnh). Admin sản phẩm chỉ sửa chữ, giá, hiển thị | Proposed – cần chủ quyết định nơi lưu ảnh |
+| D-039 | 2026-12-05 | Lệnh `npm run db:seed:demo-users` tạo 4 tài khoản demo (owner/admin/staff/editor @demo.local) cho UAT; mật khẩu lấy từ `DEMO_USER_PASSWORD` trong `.env`, từ chối chạy khi `NODE_ENV=production` | Proposed |
+| D-040 | 2026-12-05 | Chuyển hướng do Admin cấu hình lưu trong DB, xử lý lúc chạy ở trang catch-all `[...slug]` và trang sản phẩm (trước khi trả 404); chặn `/`, `/admin`, `/api`, chuỗi và vòng lặp | Proposed |
+| D-041 | 2026-12-05 | Danh sách trang nội dung cố định theo seed – Admin chỉ sửa, chưa có tạo/xóa trang (blog/bài viết chưa được duyệt) | Proposed |
+| D-042 | 2026-12-05 | Cài đặt sửa được trong Admin: tên thương hiệu, hotline, Zalo, email, địa chỉ, giờ làm việc, khu vực, pháp lý, Google Business Profile, GTM, mạng xã hội. Logo, GA4, Meta Pixel, Turnstile chờ quyết định riêng | Proposed |
+| D-043 | 2026-12-05 | Nội dung trang chủ sửa bằng form theo cấu trúc từng khối (không sửa JSON thô); danh sách hiển thị đủ số dòng tối đa, dòng trống tự bỏ | Proposed |
+| D-044 | 2026-12-05 | Không phải OWNER sửa nội dung đã được chủ xác nhận (bảo quản, nguồn gốc, trang cần xác nhận, cài đặt) → hệ thống lưu nội dung và tự bỏ xác nhận, không chặn thao tác; chỉ chặn khi cố tự bật xác nhận | Proposed |
+| D-045 | 2026-12-05 | Xuất CSV yêu cầu: tối đa 5.000 yêu cầu/lần, UTF-8 có BOM (mở đúng trong Excel), chống CSV injection, ghi nhật ký (chỉ bộ lọc + số dòng) | Proposed |
 
 ---
 

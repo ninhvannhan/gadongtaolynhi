@@ -6,9 +6,16 @@ import { Badge } from "@/components/ui/badge";
 import { TextBlocks } from "@/components/site/text-blocks";
 import { breadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import { getSiteContext } from "@/lib/site";
+import { redirectIfConfigured } from "@/lib/redirects";
 import { getVisiblePage } from "@/modules/content/server/queries";
 
-type Props = { params: Promise<{ slug: string }> };
+/** Trang nội dung chỉ có 1 cấp (/gioi-thieu). Đường dẫn khác: kiểm tra chuyển hướng rồi 404. */
+async function loadPage(segments: string[], preview: boolean) {
+  if (segments.length !== 1 || !segments[0]) return null;
+  return getVisiblePage(decodeURIComponent(segments[0]), preview);
+}
+
+type Props = { params: Promise<{ slug: string[] }> };
 
 /**
  * Trang nội dung & chính sách (FR-P03, FR-CM09). Chưa xuất bản, chưa có nội dung, hoặc nội dung
@@ -17,7 +24,7 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const { preview } = await getSiteContext();
-  const page = await getVisiblePage(slug, preview);
+  const page = await loadPage(slug, preview);
   if (!page) return {};
   return buildPageMetadata(`/${page.slug}`, { title: page.title, noindex: !page.isPublic });
 }
@@ -25,8 +32,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ContentPage({ params }: Props) {
   const { slug } = await params;
   const ctx = await getSiteContext();
-  const page = await getVisiblePage(slug, ctx.preview);
-  if (!page) notFound();
+  const page = await loadPage(slug, ctx.preview);
+  if (!page) {
+    await redirectIfConfigured("/" + slug.map(decodeURIComponent).join("/"));
+    notFound();
+  }
 
   return (
     <div className="container-page pb-(--section-y)">
