@@ -1,0 +1,589 @@
+// =============================================================================
+// Gà Đông Tảo – Landing Page + quản lý yêu cầu đặt hàng
+// Thiết kế: docs/database-design.md
+// Quy ước: bảng snake_case (@@map), khóa uuid v7 sinh ở ứng dụng, thời gian timestamptz,
+// tiền = BigInt VNĐ. Ràng buộc nghiệp vụ (CHECK, partial unique) nằm trong migration SQL
+// vì Prisma chưa khai báo được trực tiếp – xem prisma/migrations/*_business_constraints.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ----------------------------------------------------------------------------- Enums
+
+enum RoleCode {
+  OWNER
+  ADMIN
+  STAFF
+  EDITOR
+}
+
+/// Cố định đúng 4 sản phẩm đã chốt. Thêm giá trị = sửa schema + migration có review.
+enum ProductCode {
+  GA_U_MUOI
+  GA_BIEU_SONG
+  CHAN_GA_U_MUOI
+  CHAN_GA_TUOI
+}
+
+enum ProductKind {
+  PROCESSED
+  LIVE
+  FRESH
+}
+
+enum ShippingCategory {
+  LIVE_CHICKEN
+  BUTCHERED_RAW
+  SALTED
+  FRESH_FEET
+}
+
+enum InquiryStatus {
+  NEW
+  CONTACTING
+  CONFIRMED
+  PREPARING
+  PROCESSING
+  PACKING
+  SHIPPING
+  COMPLETED
+  CANCELLED
+}
+
+enum ServiceType {
+  LIVE
+  BUTCHER
+}
+
+enum ProcessingType {
+  CLEANED_RAW
+}
+
+enum PackagingType {
+  VACUUM_SEALED_WHOLE
+}
+
+enum ProcessingStage {
+  WAITING
+  BUTCHERING
+  CLEANED
+  WAITING_VACUUM
+  VACUUM_SEALED
+}
+
+enum InquirySource {
+  GOOGLE_ORGANIC
+  GOOGLE_ADS
+  FACEBOOK_ADS
+  FACEBOOK_ORGANIC
+  ZALO
+  DIRECT
+  REFERRAL
+  PHONE
+  ZALO_CHAT
+  OTHER
+}
+
+enum ShippingSupport {
+  SUPPORTED
+  CONTACT
+  NOT_SUPPORTED
+}
+
+enum ContentStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum MediaCategory {
+  PRODUCT
+  PACKAGING
+  PROCESSING
+  DELIVERY
+  GIFT
+  OTHER
+}
+
+enum NotificationChannel {
+  EMAIL
+  TELEGRAM
+}
+
+enum NotificationStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+// ----------------------------------------------------------------------------- Người dùng & phân quyền
+
+model Role {
+  code        RoleCode @id
+  name        String
+  description String?
+  users       User[]
+
+  @@map("roles")
+}
+
+model User {
+  id                 String    @id @default(uuid(7)) @db.Uuid
+  /// Lưu dạng chữ thường (ứng dụng chuẩn hóa); unique theo lower(email) trong migration.
+  email              String    @unique
+  name               String
+  passwordHash       String    @map("password_hash")
+  role               RoleCode
+  isActive           Boolean   @default(true) @map("is_active")
+  mustChangePassword Boolean   @default(false) @map("must_change_password")
+  failedLoginCount   Int       @default(0) @map("failed_login_count")
+  lockedUntil        DateTime? @map("locked_until") @db.Timestamptz(3)
+  lastLoginAt        DateTime? @map("last_login_at") @db.Timestamptz(3)
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  roleRef           Role                   @relation(fields: [role], references: [code])
+  sessions          Session[]
+  assignedInquiries Inquiry[]              @relation("InquiryAssignee")
+  deliveryChecks    Inquiry[]              @relation("InquiryDeliveryChecker")
+  statusChanges     InquiryStatusHistory[]
+  notes             InquiryNote[]
+  processingUpdates InquiryProcessing[]
+  auditLogs         AuditLog[]
+  uploadedMedia     MediaAsset[]
+
+  @@map("users")
+}
+
+model Session {
+  /// SHA-256 của token phiên – không lưu token thô.
+  id         String   @id
+  userId     String   @map("user_id") @db.Uuid
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  lastSeenAt DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  ipHash     String?  @map("ip_hash")
+  userAgent  String?  @map("user_agent")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+// ----------------------------------------------------------------------------- Sản phẩm & media
+
+model Product {
+  id                     String           @id @default(uuid(7)) @db.Uuid
+  code                   ProductCode      @unique
+  slug                   String           @unique
+  name                   String
+  kind                   ProductKind
+  shippingCategory       ShippingCategory @map("shipping_category")
+  shortDescription       String?          @map("short_description")
+  description            String?
+  /// VNĐ. Null cho tới khi chủ kinh doanh nhập giá. CHECK > 0.
+  price                  BigInt?
+  priceUnit              String?          @map("price_unit")
+  priceNote              String?          @map("price_note")
+  specification          String?
+  storageInfo            String?          @map("storage_info")
+  storageInfoConfirmed   Boolean          @default(false) @map("storage_info_confirmed")
+  shippingInfo           String?          @map("shipping_info")
+  minQuantity            Int              @default(1) @map("min_quantity")
+  maxQuantity            Int              @default(50) @map("max_quantity")
+  /// CHECK: chỉ GA_BIEU_SONG = true.
+  supportsButcherService Boolean          @default(false) @map("supports_butcher_service")
+  /// CHECK: chỉ được true khi đã có giá.
+  isPublished            Boolean          @default(false) @map("is_published")
+  sortOrder              Int              @default(0) @map("sort_order")
+  createdAt              DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt              DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  images       ProductImage[]
+  inquiryItems InquiryItem[]
+  faqs         Faq[]
+
+  @@map("products")
+}
+
+model MediaAsset {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  storageKey  String        @unique @map("storage_key")
+  mimeType    String        @map("mime_type")
+  width       Int?
+  height      Int?
+  bytes       Int?
+  alt         String
+  caption     String?
+  category    MediaCategory @default(OTHER)
+  /// true = ảnh chụp thật của cơ sở (không phải ảnh mạng/AI).
+  isRealPhoto Boolean       @default(false) @map("is_real_photo")
+  uploadedBy  String?       @map("uploaded_by") @db.Uuid
+  createdAt   DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  uploader      User?          @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
+  productImages ProductImage[]
+  articleCovers Article[]
+  seoOgImages   SeoMetadata[]
+
+  @@map("media_assets")
+}
+
+model ProductImage {
+  id           String  @id @default(uuid(7)) @db.Uuid
+  productId    String  @map("product_id") @db.Uuid
+  mediaAssetId String  @map("media_asset_id") @db.Uuid
+  sortOrder    Int     @default(0) @map("sort_order")
+  /// Partial unique index: tối đa 1 ảnh chính / sản phẩm.
+  isPrimary    Boolean @default(false) @map("is_primary")
+
+  product    Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  mediaAsset MediaAsset @relation(fields: [mediaAssetId], references: [id], onDelete: Restrict)
+
+  @@unique([productId, mediaAssetId])
+  @@map("product_images")
+}
+
+// ----------------------------------------------------------------------------- Khách hàng & yêu cầu
+
+model Customer {
+  id           String   @id @default(uuid(7)) @db.Uuid
+  /// Chuẩn hóa 0xxxxxxxxx.
+  phone        String   @unique
+  name         String
+  firstSeenAt  DateTime @default(now()) @map("first_seen_at") @db.Timestamptz(3)
+  lastSeenAt   DateTime @default(now()) @map("last_seen_at") @db.Timestamptz(3)
+  inquiryCount Int      @default(0) @map("inquiry_count")
+
+  inquiries Inquiry[]
+
+  @@map("customers")
+}
+
+model Inquiry {
+  id                String        @id @default(uuid(7)) @db.Uuid
+  inquiryCode       String        @unique @map("inquiry_code")
+  customerId        String        @map("customer_id") @db.Uuid
+  customerName      String        @map("customer_name")
+  phone             String
+  provinceCode      String        @map("province_code")
+  provinceName      String        @map("province_name")
+  wardCode          String?       @map("ward_code")
+  wardName          String?       @map("ward_name")
+  address           String
+  note              String?
+  source            InquirySource
+  utmSource         String?       @map("utm_source")
+  utmMedium         String?       @map("utm_medium")
+  utmCampaign       String?       @map("utm_campaign")
+  utmTerm           String?       @map("utm_term")
+  utmContent        String?       @map("utm_content")
+  referrer          String?
+  landingPath       String?       @map("landing_path")
+  gclid             String?
+  fbclid            String?
+  status            InquiryStatus @default(NEW)
+  assignedUserId    String?       @map("assigned_user_id") @db.Uuid
+  /// Bắt buộc true trước khi chuyển CONFIRMED (kiểm tra ở service + CHECK).
+  deliveryChecked   Boolean       @default(false) @map("delivery_checked")
+  deliveryCheckedBy String?       @map("delivery_checked_by") @db.Uuid
+  deliveryCheckedAt DateTime?     @map("delivery_checked_at") @db.Timestamptz(3)
+  /// Lần đầu đạt CONFIRMED – dùng tính tỷ lệ chuyển đổi.
+  everConfirmedAt   DateTime?     @map("ever_confirmed_at") @db.Timestamptz(3)
+  cancelledReason   String?       @map("cancelled_reason")
+  /// Khóa chống gửi trùng từ form (unique khi có).
+  idempotencyKey    String?       @unique @map("idempotency_key")
+  ipHash            String?       @map("ip_hash")
+  userAgent         String?       @map("user_agent")
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt         DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  customer        Customer               @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  province        Province               @relation(fields: [provinceCode], references: [code], onDelete: Restrict)
+  ward            Ward?                  @relation(fields: [wardCode], references: [code], onDelete: Restrict)
+  assignedUser    User?                  @relation("InquiryAssignee", fields: [assignedUserId], references: [id], onDelete: SetNull)
+  deliveryChecker User?                  @relation("InquiryDeliveryChecker", fields: [deliveryCheckedBy], references: [id], onDelete: SetNull)
+  items           InquiryItem[]
+  statusHistories InquiryStatusHistory[]
+  notes           InquiryNote[]
+
+  @@index([status, createdAt(sort: Desc)])
+  @@index([source, createdAt])
+  @@index([phone])
+  @@index([assignedUserId])
+  @@index([createdAt])
+  @@map("inquiries")
+}
+
+model InquiryItem {
+  id                  String          @id @default(uuid(7)) @db.Uuid
+  inquiryId           String          @map("inquiry_id") @db.Uuid
+  productId           String          @map("product_id") @db.Uuid
+  productCode         ProductCode     @map("product_code")
+  productNameSnapshot String          @map("product_name_snapshot")
+  /// Giá tại thời điểm gửi. Null nếu sản phẩm chưa niêm yết giá (yêu cầu tạo thủ công).
+  unitPriceSnapshot   BigInt?         @map("unit_price_snapshot")
+  priceUnitSnapshot   String?         @map("price_unit_snapshot")
+  quantity            Int
+  /// CHECK: bắt buộc với GA_BIEU_SONG, cấm với sản phẩm khác.
+  serviceType         ServiceType?    @map("service_type")
+  /// CHECK: luôn = 0.
+  serviceFee          BigInt          @default(0) @map("service_fee")
+  processingType      ProcessingType? @map("processing_type")
+  packagingType       PackagingType?  @map("packaging_type")
+
+  inquiry    Inquiry            @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  product    Product            @relation(fields: [productId], references: [id], onDelete: Restrict)
+  processing InquiryProcessing?
+
+  @@index([inquiryId])
+  @@index([productId])
+  @@map("inquiry_items")
+}
+
+model InquiryStatusHistory {
+  id         String         @id @default(uuid(7)) @db.Uuid
+  inquiryId  String         @map("inquiry_id") @db.Uuid
+  fromStatus InquiryStatus? @map("from_status")
+  toStatus   InquiryStatus  @map("to_status")
+  note       String?
+  /// Null = khách gửi form / hệ thống.
+  changedBy  String?        @map("changed_by") @db.Uuid
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  inquiry Inquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  actor   User?   @relation(fields: [changedBy], references: [id], onDelete: SetNull)
+
+  @@index([inquiryId, createdAt])
+  @@map("inquiry_status_histories")
+}
+
+model InquiryProcessing {
+  id            String          @id @default(uuid(7)) @db.Uuid
+  inquiryItemId String          @unique @map("inquiry_item_id") @db.Uuid
+  stage         ProcessingStage @default(WAITING)
+  /// [{ stage, at, by }]
+  history       Json            @default("[]")
+  updatedBy     String?         @map("updated_by") @db.Uuid
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  item    InquiryItem @relation(fields: [inquiryItemId], references: [id], onDelete: Cascade)
+  updater User?       @relation(fields: [updatedBy], references: [id], onDelete: SetNull)
+
+  @@map("inquiry_processing")
+}
+
+model InquiryNote {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  inquiryId String   @map("inquiry_id") @db.Uuid
+  authorId  String?  @map("author_id") @db.Uuid
+  body      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  inquiry Inquiry @relation(fields: [inquiryId], references: [id], onDelete: Cascade)
+  author  User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([inquiryId, createdAt])
+  @@map("inquiry_notes")
+}
+
+// ----------------------------------------------------------------------------- Địa giới & vận chuyển
+
+model Province {
+  code         String  @id
+  name         String
+  /// Tên không dấu, chữ thường – phục vụ tìm kiếm.
+  slugUnaccent String  @map("slug_unaccent")
+  sortOrder    Int     @default(0) @map("sort_order")
+  isActive     Boolean @default(true) @map("is_active")
+
+  wards         Ward[]
+  shippingRules ShippingRule[]
+  inquiries     Inquiry[]
+
+  @@map("provinces")
+}
+
+model Ward {
+  code         String  @id
+  provinceCode String  @map("province_code")
+  name         String
+  slugUnaccent String  @map("slug_unaccent")
+  isActive     Boolean @default(true) @map("is_active")
+
+  province  Province  @relation(fields: [provinceCode], references: [code], onDelete: Restrict)
+  inquiries Inquiry[]
+
+  @@index([provinceCode])
+  @@map("wards")
+}
+
+model ShippingRule {
+  id               String           @id @default(uuid(7)) @db.Uuid
+  provinceCode     String           @map("province_code")
+  shippingCategory ShippingCategory @map("shipping_category")
+  support          ShippingSupport
+  note             String?
+  updatedBy        String?          @map("updated_by") @db.Uuid
+  updatedAt        DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  province Province @relation(fields: [provinceCode], references: [code], onDelete: Cascade)
+
+  @@unique([provinceCode, shippingCategory])
+  @@map("shipping_rules")
+}
+
+// ----------------------------------------------------------------------------- Nội dung & SEO
+
+model LandingSection {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  /// hero | about | products | butcher_service | origin_process | packaging | reasons | gallery | faq | order_form
+  key       String   @unique
+  title     String?
+  /// Validate bằng Zod schema theo key (src/modules/content).
+  content   Json     @default("{}")
+  isVisible Boolean  @default(true) @map("is_visible")
+  sortOrder Int      @default(0) @map("sort_order")
+  updatedBy String?  @map("updated_by") @db.Uuid
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("landing_sections")
+}
+
+model Faq {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  question  String
+  answer    String
+  /// Null = FAQ chung.
+  productId String?       @map("product_id") @db.Uuid
+  sortOrder Int           @default(0) @map("sort_order")
+  status    ContentStatus @default(DRAFT)
+  updatedAt DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  product Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, sortOrder])
+  @@map("faqs")
+}
+
+model Page {
+  id                        String        @id @default(uuid(7)) @db.Uuid
+  slug                      String        @unique
+  title                     String
+  body                      String        @default("")
+  status                    ContentStatus @default(DRAFT)
+  /// Nguồn gốc, bảo quản, pháp lý: cần OWNER xác nhận trước khi xuất bản.
+  requiresOwnerConfirmation Boolean       @default(false) @map("requires_owner_confirmation")
+  ownerConfirmedAt          DateTime?     @map("owner_confirmed_at") @db.Timestamptz(3)
+  publishedAt               DateTime?     @map("published_at") @db.Timestamptz(3)
+  updatedAt                 DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("pages")
+}
+
+model Article {
+  id           String        @id @default(uuid(7)) @db.Uuid
+  slug         String        @unique
+  title        String
+  excerpt      String?
+  body         String        @default("")
+  coverMediaId String?       @map("cover_media_id") @db.Uuid
+  status       ContentStatus @default(DRAFT)
+  authorName   String?       @map("author_name")
+  /// Nguồn tham khảo cho các dữ kiện trong bài.
+  sources      String?
+  publishedAt  DateTime?     @map("published_at") @db.Timestamptz(3)
+  updatedAt    DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  cover MediaAsset? @relation(fields: [coverMediaId], references: [id], onDelete: SetNull)
+
+  @@map("articles")
+}
+
+model SeoMetadata {
+  id             String   @id @default(uuid(7)) @db.Uuid
+  path           String   @unique
+  title          String?
+  description    String?
+  canonical      String?
+  ogImageMediaId String?  @map("og_image_media_id") @db.Uuid
+  noindex        Boolean  @default(false)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  ogImage MediaAsset? @relation(fields: [ogImageMediaId], references: [id], onDelete: SetNull)
+
+  @@map("seo_metadata")
+}
+
+model Redirect {
+  id         String  @id @default(uuid(7)) @db.Uuid
+  fromPath   String  @unique @map("from_path")
+  toPath     String  @map("to_path")
+  statusCode Int     @default(301) @map("status_code")
+  isActive   Boolean @default(true) @map("is_active")
+
+  @@map("redirects")
+}
+
+model SiteSetting {
+  key         String   @id
+  value       Json
+  /// Thông tin doanh nghiệp/pháp lý: chỉ xuất (JSON-LD…) khi chủ xác nhận.
+  isConfirmed Boolean  @default(false) @map("is_confirmed")
+  updatedBy   String?  @map("updated_by") @db.Uuid
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("site_settings")
+}
+
+// ----------------------------------------------------------------------------- Vận hành
+
+model AuditLog {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  actorId    String?  @map("actor_id") @db.Uuid
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id")
+  before     Json?
+  after      Json?
+  ipHash     String?  @map("ip_hash")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
+
+model NotificationOutbox {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  channel       NotificationChannel
+  /// Chỉ mã yêu cầu, sản phẩm, link Admin – không chứa địa chỉ khách.
+  payload       Json
+  status        NotificationStatus  @default(PENDING)
+  attempts      Int                 @default(0)
+  lastError     String?             @map("last_error")
+  nextAttemptAt DateTime            @default(now()) @map("next_attempt_at") @db.Timestamptz(3)
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([status, nextAttemptAt])
+  @@map("notification_outbox")
+}
+
+model RateLimitBucket {
+  key         String   @id
+  count       Int
+  windowStart DateTime @map("window_start") @db.Timestamptz(3)
+
+  @@index([windowStart])
+  @@map("rate_limit_buckets")
+}

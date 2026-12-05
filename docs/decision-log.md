@@ -24,6 +24,13 @@
 | D-016 | 2026-12-05 | Font: Playfair Display (tiêu đề) + Be Vietnam Pro (nội dung); phương án B: Lora | Proposed |
 | D-017 | 2026-12-05 | Mobile Hero: ảnh 3:2 phía trên, tiêu đề + CTA nằm trong màn hình đầu | Proposed |
 | D-018 | 2026-12-05 | Icon nét mảnh theo bộ Lucide (`lucide-react`) | Proposed |
+| D-019 | 2026-12-05 | `unit_price_snapshot` cho phép NULL (yêu cầu tạo thủ công khi sản phẩm chưa niêm yết giá); form public luôn có giá vì chỉ nhận sản phẩm đã xuất bản | Proposed |
+| D-020 | 2026-12-05 | Chưa seed địa giới hành chính – import khi chủ duyệt nguồn dữ liệu chính thức | Proposed |
+| D-021 | 2026-12-05 | Chưa chọn S3 local cho dev (ảnh MinIO cộng đồng đã ngừng phát hành) – chốt ở Phase 4 | Proposed |
+| D-022 | 2026-12-05 | Không dùng bản RC/major chưa được hệ sinh thái hỗ trợ: Prisma 7.10.1 (không 8.0-rc), TypeScript 6.0.3 (không 7.x), ESLint 9.39.5 (không 10.x) | Accepted |
+| D-023 | 2026-12-05 | Kiểm thử ràng buộc DB bằng PGlite (Postgres WASM) trong Vitest khi chưa có Docker | Accepted |
+| D-024 | 2026-12-05 | Email Admin lưu chữ thường + CHECK thay cho extension `citext` | Accepted |
+| D-025 | 2026-12-05 | Khóa ngoại kép `(product_id, product_code)` để `product_code` snapshot luôn khớp sản phẩm thật | Accepted |
 
 ---
 
@@ -54,5 +61,22 @@
 
 ---
 
-## Phiên bản package
-Sẽ ghi tại Phase 2 khi khởi tạo (tên package – phiên bản – ngày kiểm tra).
+## Phiên bản package (kiểm tra 2026-12-05, khóa bằng `package-lock.json`, cài `--save-exact`)
+
+| Package | Phiên bản | Ghi chú |
+|---|---|---|
+| Node.js | 26.13 (máy dev) | Docker production: image Node LTS cùng major |
+| next / eslint-config-next | 16.5.0 | |
+| react / react-dom | 19.3.1 | |
+| typescript | 6.0.3 | 7.0.2 là `latest` nhưng eslint-config-next yêu cầu < 6.1 |
+| prisma / @prisma/client / @prisma/adapter-pg | 7.10.1 | `latest` trên npm đang là 8.0.0-rc → không dùng RC |
+| pg | 8.23.1 | Driver cho Prisma adapter |
+| zod | 4.6.7 | |
+| vitest / vite | 5.1.2 / 8.4.1 | |
+| eslint | 9.39.5 | eslint-plugin-react chưa hỗ trợ ESLint 10 |
+| prettier | 3.10.2 | |
+| tsx | 4.23.15 | Chạy seed |
+| @electric-sql/pglite | 0.6.1 | Test DB không cần Docker |
+
+Chưa cài (đúng phase sẽ cài): tailwindcss 4.3.5, shadcn/ui, react-hook-form 7.92.0, @hookform/resolvers 7.0.12 (Phase 3); pino 10.4.0, @node-rs/argon2 2.2.2 (Phase 4); Playwright (Phase 3/6).
+`allowScripts` trong package.json chỉ cho phép install script của prisma, @prisma/engines, esbuild.

@@ -1,7 +1,8 @@
 # Landing Page Gà Đông Tảo – Tài liệu dự án
 
 > **Phase 0 – Discovery**: đã duyệt 2026-12-05.
-> **Phase 1 – UX/UI**: prototype HTML trong [../design/](../design/README.md) – **CHỜ REVIEW**. Chưa có code nghiệp vụ.
+> **Phase 1 – UX/UI**: đã duyệt 2026-12-05 ([../design/](../design/README.md)).
+> **Phase 2 – Architecture**: schema, migration, domain logic, test – **CHỜ REVIEW** ([phase-2-architecture.md](phase-2-architecture.md)).
 
 ## Mục lục
 
@@ -21,6 +22,7 @@
 | [deployment-guide.md](deployment-guide.md) | Local, biến môi trường, production, domain Mắt Bão |
 | [implementation-roadmap.md](implementation-roadmap.md) | Phase 0–7, review gate, kế hoạch Phase 1 |
 | [decision-log.md](decision-log.md) | Các quyết định kiến trúc/nghiệp vụ & trạng thái |
+| [phase-2-architecture.md](phase-2-architecture.md) | Phase 2 – kết quả: cấu trúc code, schema, ràng buộc DB, domain logic, test |
 | [photo-shot-list.md](photo-shot-list.md) | Phase 1 – danh sách ảnh thật cần chụp (mã khớp prototype) |
 | [microcopy.md](microcopy.md) | Phase 1 – toàn bộ chữ trên giao diện, thông báo lỗi, nhãn trạng thái |
 | [../design/](../design/README.md) | Phase 1 – prototype HTML: Landing, trang sản phẩm, form, cảm ơn, Admin, style guide, wireframe |

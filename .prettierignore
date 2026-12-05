@@ -1,0 +1,8 @@
+node_modules
+.next
+src/generated
+design
+docs
+prisma/migrations
+package-lock.json
+coverage

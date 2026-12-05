@@ -1,0 +1,33 @@
+# Môi trường DEV local. Cần Docker Desktop (máy hiện chưa cài).
+#   docker compose up -d
+# Mật khẩu dưới đây CHỈ dùng cho máy local – production dùng secret riêng.
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gadongtao
+      POSTGRES_PASSWORD: gadongtao_local
+      POSTGRES_DB: gadongtao
+      TZ: Asia/Ho_Chi_Minh
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gadongtao -d gadongtao"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025" # SMTP
+      - "127.0.0.1:8025:8025" # Giao diện xem email
+
+  # Object storage S3-compatible cho dev: chốt ở Phase 4 (xem decision-log D-021).
+
+volumes:
+  db-data:
