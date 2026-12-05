@@ -50,7 +50,7 @@ Menu chỉ hiện mục người dùng có quyền; mỗi trang và mỗi thao t
 - `npm run check`: typecheck, lint, **194 test** (thêm `tests/integration/admin-services.test.ts` – 24 test phân quyền/quy tắc chủ xác nhận/chuyển hướng/người dùng/vận chuyển/báo cáo/tạo thủ công/CSV; `tests/backend/landing-fields.test.ts`).
 - `next build` production: thành công, 31 route.
 - Trình duyệt (tài khoản Chủ, local): tạo yêu cầu thủ công Gà biếu sống – làm thịt hộ → chi tiết hiện đúng phí 0đ/quy cách; gán nhân viên, xác nhận giao, chuyển Mới → Đang liên hệ → Đã xác nhận → Đang chuẩn bị → Đang làm thịt, đi đủ 5 bước sơ chế; xuất CSV (BOM, cột, dữ liệu đúng); 13 trang Admin mới trả 200.
-- **Chưa kiểm trên trình duyệt:** giao diện mobile của Admin và việc trang công khai đổi ngay sau khi lưu nội dung (đã có test service; phần cache cần xem trên trình duyệt). Kiểm tra theo vai trò không cần (D-046).
+- Trình duyệt (tài khoản Chủ): lưu khối trang chủ, FAQ, mô tả sản phẩm, giờ làm việc → trang công khai đổi ngay ở lần tải kế tiếp; đã hoàn lại dữ liệu thử. Giao diện mobile 375px: tổng quan, danh sách dạng thẻ, chi tiết, menu thu gọn tự đóng khi chuyển trang, không tràn ngang. Kiểm tra theo vai trò không cần (D-046).
 
 ## 5. Kịch bản chủ kinh doanh tự chạy thử (D-046 – vận hành một mình)
 

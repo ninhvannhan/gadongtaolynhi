@@ -8,7 +8,12 @@ import { db } from "@/lib/db";
 import { requireAdminPage } from "@/modules/admin/guard";
 import { can } from "@/modules/auth/domain/permissions";
 import { isLandingSectionKey, parseLandingContent } from "@/modules/content/landing-content";
-import { fieldName, LANDING_FIELDS, type ScalarField } from "@/modules/content/landing-fields";
+import {
+  fieldName,
+  LANDING_FIELDS,
+  LANDING_SECTION_LABELS,
+  type ScalarField,
+} from "@/modules/content/landing-fields";
 import { updateSectionAction } from "../../actions";
 
 export const metadata: Metadata = { title: "Sửa khối trang chủ" };
@@ -95,7 +100,7 @@ export default async function SectionEditPage({ params }: { params: Promise<{ ke
     <>
       <PageHeader
         back={{ href: "/admin/noi-dung", label: "Nội dung trang chủ" }}
-        title={section.title ?? key}
+        title={section.title ?? LANDING_SECTION_LABELS[key]}
         actions={
           <Link href="/" target="_blank" className={btnCls("outline")}>
             Xem trang chủ

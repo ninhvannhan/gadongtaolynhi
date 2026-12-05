@@ -5,6 +5,7 @@ import { formatDateTime } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { requireAdminPage } from "@/modules/admin/guard";
 import { isLandingSectionKey, parseLandingContent } from "@/modules/content/landing-content";
+import { LANDING_SECTION_LABELS } from "@/modules/content/landing-fields";
 
 export const metadata: Metadata = { title: "Nội dung trang chủ" };
 
@@ -35,7 +36,7 @@ export default async function LandingSectionsPage() {
                   <td className="w-20">{s.sortOrder}</td>
                   <td>
                     <Link href={`/admin/noi-dung/muc/${s.key}`} className="font-semibold text-bordeaux-700">
-                      {s.title ?? s.key}
+                      {s.title ?? (isLandingSectionKey(s.key) ? LANDING_SECTION_LABELS[s.key] : s.key)}
                     </Link>
                     <div className="text-xs text-gray-500">{s.key}</div>
                     {!valid && (

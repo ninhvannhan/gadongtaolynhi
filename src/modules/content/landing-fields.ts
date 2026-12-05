@@ -147,6 +147,20 @@ export const LANDING_FIELDS: Record<LandingSectionKey, LandingField[]> = {
   ],
 };
 
+/** Tên hiển thị trong Admin khi khối chưa đặt tên riêng. */
+export const LANDING_SECTION_LABELS: Record<LandingSectionKey, string> = {
+  hero: "Đầu trang (banner)",
+  about: "Giới thiệu",
+  products: "Sản phẩm",
+  butcher_service: "Làm thịt hộ",
+  origin_process: "Nguồn gốc & quy trình",
+  packaging: "Đóng gói & bảo quản",
+  reasons: "Lý do chọn",
+  gallery: "Hình ảnh",
+  faq: "Hỏi đáp",
+  order_form: "Form đặt hàng",
+};
+
 /** Tên ô trong form: "c.title", "c.points.2.body", "c.highlights.1". */
 export const fieldName = (...parts: (string | number)[]) => ["c", ...parts].join(".");
 
