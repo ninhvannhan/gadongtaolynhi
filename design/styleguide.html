@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style guide – Prototype Phase 1</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:ital,wght@0,500;0,600;1,500&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/prototype.css">
+<style>
+  .sg h2 { margin: 56px 0 8px; } .sg h2 + p { color: var(--text-muted); margin-bottom: 24px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; }
+  .sw { border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: #fff; font-size: 13px; }
+  .sw__c { height: 84px; display: flex; align-items: flex-end; padding: 8px 10px; font-weight: 600; }
+  .sw__m { padding: 8px 10px; display: grid; gap: 2px; } .sw__m code { font-size: 12px; color: var(--text-muted); }
+  .cr { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px; justify-self: start; }
+  .cr.ok { background: var(--success-50); color: var(--success-700); } .cr.bad { background: var(--error-50); color: var(--error-700); }
+  .fontcmp { display: grid; gap: 16px; } @media (min-width: 900px){ .fontcmp { grid-template-columns: 1fr 1fr; } }
+  .fontcmp .card { background:#fff; border:1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 16px; }
+  .scale > * { margin-bottom: 12px; }
+  .tok { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--text-subtle); }
+  .spacing { display: grid; gap: 8px; } .spacing div { display: flex; align-items: center; gap: 12px; font-size: 13px; } .spacing span.b { background: var(--bordeaux-100); height: 16px; border-radius: 2px; }
+</style>
+</head>
+<body>
+<div class="container sg" style="padding-bottom:96px">
+  <p style="margin-top:32px"><a href="index.html">← Mục lục prototype</a></p>
+  <span class="eyebrow mt-8">Phase 1 · Design system</span>
+  <h1>Style guide</h1>
+  <p class="lead mt-4" style="max-width:60ch">Định hướng “quiet luxury”: Bordeaux làm màu hành động, Champagne Gold làm điểm nhấn mảnh, nền kem ấm, chữ nâu đậm. Tokens nằm trong <code>assets/tokens.css</code> và sẽ chuyển sang Tailwind theme ở Phase 3.</p>
+
+  <h2>1. Màu sắc</h2>
+  <p>Ô màu hiển thị tỷ lệ tương phản (WCAG) của chữ trên nền – tính tự động. AA cần ≥ 4.5 cho chữ thường, ≥ 3 cho chữ lớn/icon.</p>
+  <div class="swatches" id="sw"></div>
+  <p class="note">Quy tắc: <b>gold-500</b> chỉ dùng cho viền/icon/đường kẻ – không dùng cho chữ nhỏ trên nền kem. Chữ màu vàng trên nền sáng dùng <b>gold-700</b>; trên nền Bordeaux đậm dùng <b>gold-300</b>.</p>
+
+  <h2>2. Typography – chọn font tiêu đề</h2>
+  <p>Hai phương án serif hỗ trợ đầy đủ dấu tiếng Việt. Body dùng <b>Be Vietnam Pro</b> (cả hai phương án). Đề xuất: <b>Playfair Display</b> – sang trọng, tương phản nét cao; Lora mềm và dễ đọc hơn ở cỡ nhỏ.</p>
+  <div class="fontcmp">
+    <div class="card"><span class="tok">A · Playfair Display (đề xuất)</span>
+      <p style="font:600 2.6rem/1.15 'Playfair Display';margin:12px 0">Gà Đông Tảo <i style="color:var(--bordeaux-700)">trang trọng</i> cho mỗi món quà biếu</p>
+      <p style="font:600 1.4rem/1.3 'Playfair Display'">Làm thịt hộ miễn phí – Hút chân không nguyên con</p>
+      <p style="font:500 1rem/1.6 'Playfair Display';margin-top:8px;color:var(--text-muted)">Ấ ầ ẩ ẫ ậ · Ế ề ể ễ ệ · Ợ ờ ở ỡ ợ · Ữ ừ ử ữ ự · Đ đ</p>
+    </div>
+    <div class="card"><span class="tok">B · Lora</span>
+      <p style="font:600 2.6rem/1.15 Lora;margin:12px 0">Gà Đông Tảo <i style="color:var(--bordeaux-700)">trang trọng</i> cho mỗi món quà biếu</p>
+      <p style="font:600 1.4rem/1.3 Lora">Làm thịt hộ miễn phí – Hút chân không nguyên con</p>
+      <p style="font:500 1rem/1.6 Lora;margin-top:8px;color:var(--text-muted)">Ấ ầ ẩ ẫ ậ · Ế ề ể ễ ệ · Ợ ờ ở ỡ ợ · Ữ ừ ử ữ ự · Đ đ</p>
+    </div>
+  </div>
+  <div class="scale mt-10">
+    <h1>H1 · 32 → 56px · Playfair 600</h1>
+    <h2 style="margin:0">H2 · 26 → 40px · Bốn lựa chọn Gà Đông Tảo</h2>
+    <h3>H3 · 20 → 26px · Chân gà Đông Tảo ủ muối</h3>
+    <p class="lead">Lead · 17 → 20px · Giá niêm yết. Nhân viên sẽ gọi xác nhận trước khi chuẩn bị hàng.</p>
+    <p>Body · 16 → 17px · line-height 1.65 · Gà được làm sạch, hút chân không và đóng gói nguyên con, không chặt nhỏ, bảo quản lạnh phù hợp trước khi giao.</p>
+    <p class="small muted">Small · 14px · Chưa gồm phí vận chuyển.</p>
+    <span class="eyebrow">Eyebrow · 12.5px · uppercase · tracking .18em</span>
+  </div>
+
+  <h2>3. Khoảng cách &amp; hình khối</h2>
+  <p>Bước 4px. Section cách nhau 64px (mobile) → 112px (desktop). Container tối đa 1200px. Bo góc nhỏ 6/10/16px.</p>
+  <div class="spacing">
+    <div><span class="tok" style="width:70px">4 · s-1</span><span class="b" style="width:4px"></span></div>
+    <div><span class="tok" style="width:70px">8 · s-2</span><span class="b" style="width:8px"></span></div>
+    <div><span class="tok" style="width:70px">16 · s-4</span><span class="b" style="width:16px"></span></div>
+    <div><span class="tok" style="width:70px">24 · s-6</span><span class="b" style="width:24px"></span></div>
+    <div><span class="tok" style="width:70px">32 · s-8</span><span class="b" style="width:32px"></span></div>
+    <div><span class="tok" style="width:70px">48 · s-12</span><span class="b" style="width:48px"></span></div>
+    <div><span class="tok" style="width:70px">64 · s-16</span><span class="b" style="width:64px"></span></div>
+    <div><span class="tok" style="width:70px">112 · s-28</span><span class="b" style="width:112px"></span></div>
+  </div>
+
+  <h2>4. Nút</h2>
+  <p>Chiều cao tối thiểu 48px (vùng chạm ≥ 44px). Mỗi màn hình chỉ một nút chính Bordeaux.</p>
+  <div class="row">
+    <button class="btn btn--primary">Đặt hàng</button>
+    <button class="btn btn--outline">Xem sản phẩm</button>
+    <button class="btn btn--ghost">Ghost</button>
+    <button class="btn btn--gold">Gold</button>
+    <button class="btn btn--primary is-loading" disabled><span class="spinner"></span> Đang gửi…</button>
+    <button class="btn btn--primary" disabled>Disabled</button>
+  </div>
+  <div class="row" style="background:var(--bordeaux-900);padding:16px;border-radius:12px">
+    <button class="btn btn--on-dark">Trên nền đậm</button><button class="btn btn--outline-light">Viền sáng</button>
+  </div>
+  <div class="row"><button class="btn btn--primary btn--sm">Small 40</button><button class="btn btn--primary">Default 48</button><button class="btn btn--primary btn--lg">Large 56</button></div>
+
+  <h2>5. Nhãn (badge)</h2>
+  <p>Phân biệt loại sản phẩm: Sống / Tươi / Ủ muối; nhấn dịch vụ làm thịt hộ.</p>
+  <div class="row"><span class="badge badge--live">Gà sống</span><span class="badge badge--fresh">Tươi</span><span class="badge badge--salted">Ủ muối · Đã chế biến</span><span class="badge badge--gift">Làm thịt hộ miễn phí</span><span class="badge badge--outline">Outline</span></div>
+
+  <h2>6. Ô nhập &amp; lựa chọn</h2>
+  <p>Cao 50px, viền xám, focus viền Bordeaux + quầng nhạt. Lỗi: viền đỏ + thông báo dưới ô.</p>
+  <div class="grid-2" style="max-width:900px">
+    <div>
+      <div class="field"><label class="label">Mặc định</label><input class="input" placeholder="Nguyễn Văn A"></div>
+      <div class="field is-invalid"><label class="label">Lỗi</label><input class="input" value="0912"><p class="error-msg"><svg class="ic"><use href="#i-alert"/></svg>Số điện thoại chưa đúng.</p></div>
+      <div class="field"><label class="label">Select</label><select class="select"><option>Chọn tỉnh/thành phố</option></select></div>
+    </div>
+    <div>
+      <span class="label">Radio card</span>
+      <div class="rcards rcards--service" style="grid-template-columns:1fr">
+        <label class="rcard"><input type="radio" name="sg"><span class="rcard__icon"><svg class="ic"><use href="#i-leaf"/></svg></span><span><span class="rcard__name">Nhận gà sống</span><br><span class="rcard__meta">Giao gà còn sống</span></span><span class="rcard__dot"></span></label>
+        <label class="rcard"><input type="radio" name="sg" checked><span class="rcard__icon"><svg class="ic"><use href="#i-vacuum"/></svg></span><span><span class="rcard__name">Làm thịt hộ <span class="rcard__free">MIỄN PHÍ</span></span><br><span class="rcard__meta">Hút chân không nguyên con</span></span><span class="rcard__dot"></span></label>
+      </div>
+      <div class="field mt-6"><span class="label">Số lượng</span><div class="stepper"><button type="button">−</button><input value="2" aria-label="Số lượng"><button type="button">+</button></div></div>
+    </div>
+  </div>
+
+  <h2>7. Thông báo</h2>
+  <p>Dùng cho kết quả form và cảnh báo.</p>
+  <div style="max-width:720px">
+    <div class="alert alert--success"><svg class="ic"><use href="#i-check"/></svg><div><strong>Thành công</strong>Đã nhận yêu cầu.</div></div>
+    <div class="alert alert--info"><svg class="ic"><use href="#i-info"/></svg><div><strong>Thông tin</strong>Nhân viên sẽ xác nhận khả năng giao.</div></div>
+    <div class="alert alert--warning"><svg class="ic"><use href="#i-clock"/></svg><div><strong>Cảnh báo</strong>Vui lòng thử lại sau ít phút.</div></div>
+    <div class="alert alert--error"><svg class="ic"><use href="#i-alert"/></svg><div><strong>Lỗi</strong>Chưa gửi được yêu cầu.</div></div>
+  </div>
+
+  <h2>8. Ảnh giữ chỗ</h2>
+  <p>Khi chưa có ảnh thật: khối họa tiết + mã ảnh trong danh sách cần chụp (shot list). Không dùng ảnh AI/ảnh mạng giả làm ảnh sản phẩm thật.</p>
+  <div class="grid-2" style="max-width:720px"><div class="ph" data-shot-id="P-01" data-shot="Mô tả ảnh cần chụp"></div><div class="ph ph--dark" data-shot-id="B-04" data-shot="Biến thể nền tối"></div></div>
+
+  <h2>9. Biểu tượng</h2>
+  <p>Icon nét mảnh 1.6px, bo tròn (dựa trên bộ Lucide – sẽ dùng <code>lucide-react</code> ở Phase 3).</p>
+  <div class="row" id="icons" style="color:var(--bordeaux-700)"></div>
+
+  <h2>10. Chuyển động</h2>
+  <p>Chỉ chuyển màu/nhích nhẹ 180ms khi hover; không có animation cuộn trang, không parallax. Tôn trọng <code>prefers-reduced-motion</code>.</p>
+</div>
+<script src="assets/prototype.js"></script>
+<script>
+(function(){
+  const cs = getComputedStyle(document.documentElement);
+  const colors = [
+    ['bordeaux-950','#ffffff'],['bordeaux-900','#ffffff'],['bordeaux-700','#ffffff'],['bordeaux-600','#ffffff'],['bordeaux-100','bordeaux-800'],['bordeaux-50','bordeaux-700'],
+    ['gold-700','cream-50'],['gold-500','brown-900'],['gold-300','bordeaux-900'],['gold-200','brown-900'],['gold-100','gold-700'],
+    ['cream-50','brown-900'],['cream-100','brown-600'],['cream-200','brown-900'],
+    ['brown-900','cream-50'],['brown-600','#ffffff'],['gray-500','#ffffff'],['gray-200','brown-900'],
+    ['success-700','#ffffff'],['error-700','#ffffff'],['warning-700','#ffffff'],['info-700','#ffffff']];
+  const v = n => n.startsWith('#') ? n : cs.getPropertyValue('--'+n).trim();
+  const lum = h => { const c=h.replace('#',''); const rgb=[0,2,4].map(i=>parseInt(c.substr(i,2),16)/255).map(x=>x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)); return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]; };
+  const ratio = (a,b) => { const [x,y]=[lum(a),lum(b)].sort((p,q)=>q-p); return (x+.05)/(y+.05); };
+  document.getElementById('sw').innerHTML = colors.map(([bg,fg]) => {
+    const B=v(bg), F=v(fg), r=ratio(B,F);
+    const onCream = ratio(B, v('cream-50'));
+    return `<div class="sw"><div class="sw__c" style="background:${B};color:${F}">Aa ${r.toFixed(1)}:1</div><div class="sw__m"><b>${bg}</b><code>${B}</code><span class="cr ${r>=4.5?'ok':'bad'}">Chữ ${fg.replace('#ffffff','trắng')}: ${r>=4.5?'AA':'<AA'}</span><code>trên nền kem: ${onCream.toFixed(1)}:1</code></div></div>`;
+  }).join('');
+  const icons = ['phone','chat','arrow','check','x','gift','truck','snow','box','shield','tag','vacuum','leaf','pin','clock','info','alert','camera'];
+  document.getElementById('icons').innerHTML = icons.map(i=>`<span title="${i}" style="display:grid;justify-items:center;gap:4px;width:64px;font-size:11px;color:var(--text-muted)"><svg class="ic ic--lg" style="color:var(--bordeaux-700)"><use href="#i-${i}"/></svg>${i}</span>`).join('');
+})();
+</script>
+</body>
+</html>

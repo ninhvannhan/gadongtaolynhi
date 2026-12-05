@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gà Đông Tảo biếu (sống) – [Tên thương hiệu] | Prototype</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung</a>
+
+<!-- ================= 1. HEADER ================= -->
+<header class="header">
+  <div class="container header__bar">
+    <a class="logo" href="landing.html#top" aria-label="Trang chủ">
+      <span class="logo__mark">LOGO</span>
+      <span class="logo__text"><span class="logo__name">[Tên thương hiệu]</span><span class="logo__tag">Gà Đông Tảo</span></span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="landing.html#san-pham">Sản phẩm</a>
+      <a href="landing.html#gioi-thieu">Giới thiệu</a>
+      <a href="landing.html#quy-trinh">Quy trình</a>
+      <a href="landing.html#lien-he">Liên hệ</a>
+    </nav>
+    <div class="header__cta">
+      <a class="btn btn--outline btn--sm btn--call-text" href="tel:" data-track="click_phone" data-loc="header"><svg class="ic"><use href="#i-phone"/></svg>[Hotline]</a>
+      <a class="icon-btn" href="tel:" aria-label="Gọi điện" data-track="click_phone" data-loc="header"><svg class="ic"><use href="#i-phone"/></svg></a>
+      <a class="btn btn--primary btn--sm header__order" href="landing.html#dat-hang" data-track="click_order" data-loc="header" data-order="">Đặt hàng</a>
+      <button class="icon-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mnav" aria-label="Mở menu" style="display:grid"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mnav" aria-label="Menu di động">
+    <a href="landing.html#san-pham">Sản phẩm</a>
+    <a href="landing.html#gioi-thieu">Giới thiệu</a>
+    <a href="landing.html#lam-thit-ho">Làm thịt hộ miễn phí</a>
+    <a href="landing.html#quy-trinh">Quy trình</a>
+    <a href="landing.html#hoi-dap">Hỏi đáp</a>
+    <a href="landing.html#lien-he">Liên hệ</a>
+  </nav>
+</header>
+<style>@media (min-width:1024px){[data-menu-toggle]{display:none!important}}</style>
+
+<main id="main">
+<div class="container">
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a href="landing.html">Trang chủ</a><span aria-hidden="true">›</span><a href="landing.html#san-pham">Sản phẩm</a><span aria-hidden="true">›</span><span aria-current="page">Gà Đông Tảo biếu (sống)</span></nav>
+  <p class="note">Mẫu trang sản phẩm SEO <b>/san-pham/ga-dong-tao-bieu-song</b>. 3 sản phẩm còn lại dùng cùng layout (không có khối “Hình thức nhận”). Không có giỏ hàng – mọi CTA đưa về form, Gọi, Zalo. JSON-LD: Product + Offer (chỉ khi có giá thật), BreadcrumbList, FAQPage. Không có rating/review.</p>
+
+  <div class="pdp">
+    <div class="pdp__gallery">
+      <div class="ph ph-main" data-shot-id="P-02" data-shot="Gà Đông Tảo biếu sống – ảnh chính, nền sạch, nhìn rõ dáng và chân."></div>
+      <div class="pdp__thumbs">
+        <div class="ph ph--sm" data-shot="P-02a"></div>
+        <div class="ph ph--sm" data-shot="P-02b"></div>
+        <div class="ph ph--sm" data-shot="P-02c"></div>
+        <div class="ph ph--sm" data-shot="P-02d"></div>
+      </div>
+    </div>
+
+    <div class="pdp__info">
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="badge badge--live">Gà sống</span><span class="badge badge--gift">Làm thịt hộ miễn phí</span></div>
+      <h1 style="font-size:clamp(1.9rem,1.4rem + 2vw,2.8rem)">Gà Đông Tảo biếu (sống)</h1>
+      <p class="lead">Gà Đông Tảo làm quà biếu. Nhận gà sống hoặc để chúng tôi làm thịt hộ miễn phí – làm sạch, hút chân không nguyên con. <span class="todo">[Mô tả – chủ bổ sung]</span></p>
+
+      <div class="pdp__price">
+        <div class="price"><span class="price__value">Chờ cập nhật</span><span class="price__unit">/ [con hoặc kg]</span></div>
+        <p class="small muted mt-4">Giá niêm yết, chưa gồm phí vận chuyển. Nhân viên gọi xác nhận trước khi chuẩn bị hàng.</p>
+        <p class="note" style="margin-bottom:0">Nếu giá theo kg/hạng cân (Q-PRICE-02) → hiển thị “từ … đ/kg” + bảng hạng cân; JSON-LD dùng UnitPriceSpecification.</p>
+      </div>
+
+      <div>
+        <h2 style="font-size:1.25rem;margin-bottom:12px">Hai hình thức nhận</h2>
+        <div class="pdp__options">
+          <div class="opt"><span class="rcard__icon"><svg class="ic"><use href="#i-leaf"/></svg></span><div><h3>Nhận gà sống</h3><p>Gà được giao còn sống. Khả năng giao gà sống tùy khu vực – nhân viên sẽ xác nhận.</p></div></div>
+          <div class="opt opt--hl"><span class="rcard__icon"><svg class="ic"><use href="#i-vacuum"/></svg></span><div><h3>Làm thịt hộ miễn phí <span class="rcard__free">0đ</span></h3><p>Làm sạch, không chế biến, hút chân không nguyên con, không chặt nhỏ. Bảo quản lạnh phù hợp trước khi giao.</p></div></div>
+        </div>
+      </div>
+
+      <div class="pdp__ctas">
+        <a class="btn btn--primary btn--lg btn--block" href="landing.html#dat-hang" data-track="click_order" data-loc="product_page" data-product="GA_BIEU_SONG">Đặt hàng sản phẩm này <svg class="ic"><use href="#i-arrow"/></svg></a>
+        <div class="row">
+          <a class="btn btn--outline" href="tel:" data-track="click_phone" data-loc="product_page"><svg class="ic"><use href="#i-phone"/></svg>Gọi tư vấn</a>
+          <a class="btn btn--outline" href="#" data-track="click_zalo" data-loc="product_page"><svg class="ic"><use href="#i-chat"/></svg>Nhắn Zalo</a>
+        </div>
+        <p class="note" style="margin:0">“Đặt hàng” → <b>/#dat-hang?sp=ga-dong-tao-bieu-song</b>: form chọn sẵn sản phẩm, không chọn sẵn hình thức nhận.</p>
+      </div>
+
+      <table class="spec-table">
+        <tr><th>Loại</th><td>Gà sống</td></tr>
+        <tr><th>Quy cách</th><td><span class="todo">[trọng lượng / hạng cân – chờ cập nhật]</span></td></tr>
+        <tr><th>Làm thịt hộ</th><td>Miễn phí · làm sạch · không chế biến · hút chân không nguyên con</td></tr>
+        <tr><th>Vận chuyển</th><td>Nhân viên xác nhận khả năng giao theo khu vực</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="prose">
+    <h2>Quy trình làm thịt hộ</h2>
+    <p>Khi bạn chọn “Làm thịt hộ miễn phí”, gà được làm thịt và làm sạch, <b>không tẩm ướp, không nấu chín, không chế biến</b>. Gà được hút chân không và đóng gói nguyên con, không chặt nhỏ, sau đó bảo quản lạnh phù hợp trước khi giao.</p>
+    <p><a href="#">Xem chi tiết quy trình sơ chế →</a></p>
+    <h2>Bảo quản &amp; vận chuyển</h2>
+    <p><span class="todo">[Nội dung do chủ kinh doanh xác nhận – nhiệt độ, thời hạn, điều kiện giao gà sống]</span></p>
+    <h2>Hỏi đáp về sản phẩm</h2>
+  </div>
+  <div class="faq" style="margin:0 0 var(--section-y);max-width:72ch">
+    <details><summary>Làm thịt hộ có mất phí không?</summary><div class="faq__a">Không. Phí dịch vụ làm thịt hộ là 0đ.</div></details>
+    <details><summary>Gà làm thịt có được chặt nhỏ không?</summary><div class="faq__a">Không. Gà được đóng gói nguyên con, hút chân không.</div></details>
+    <details><summary>Có giao gà sống đi tỉnh xa không?</summary><div class="faq__a">Tùy khu vực. Nhân viên sẽ xác nhận khả năng giao trước khi xác nhận đơn.</div></details>
+  </div>
+</div>
+
+<section class="section section--alt">
+  <div class="container">
+    <h2 style="margin-bottom:24px">Sản phẩm khác</h2>
+    <div class="related">
+      <a class="pcard" href="product.html" style="text-decoration:none"><div class="ph" data-shot-id="P-01" data-shot="Gà ủ muối"></div><div class="pcard__body"><h3 class="pcard__title">Gà Đông Tảo ủ muối</h3><div class="price"><span class="price__value" style="font-size:1.15rem">Chờ cập nhật</span></div></div></a>
+      <a class="pcard" href="product.html" style="text-decoration:none"><div class="ph" data-shot-id="P-03" data-shot="Chân gà ủ muối"></div><div class="pcard__body"><h3 class="pcard__title">Chân gà Đông Tảo ủ muối</h3><div class="price"><span class="price__value" style="font-size:1.15rem">Chờ cập nhật</span></div></div></a>
+      <a class="pcard" href="product.html" style="text-decoration:none"><div class="ph" data-shot-id="P-04" data-shot="Chân gà tươi"></div><div class="pcard__body"><h3 class="pcard__title">Chân gà Đông Tảo tươi</h3><div class="price"><span class="price__value" style="font-size:1.15rem">Chờ cập nhật</span></div></div></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ================= 12. FOOTER ================= -->
+<footer class="footer" id="lien-he">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a class="logo" href="landing.html#top"><span class="logo__mark">LOGO</span><span class="logo__text"><span class="logo__name">[Tên thương hiệu]</span><span class="logo__tag" style="color:var(--gold-300)">Gà Đông Tảo</span></span></a>
+        <p class="mt-6 small" style="max-width:36ch">[Mô tả ngắn thương hiệu – chủ cung cấp]</p>
+        <div class="socials mt-6"><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Zalo">Za</a><a href="#" aria-label="TikTok">Tk</a><a href="#" aria-label="YouTube">Yt</a></div>
+      </div>
+      <div>
+        <h4>Liên hệ</h4>
+        <ul>
+          <li><svg class="ic"><use href="#i-phone"/></svg><a href="tel:" data-track="click_phone" data-loc="footer">[Hotline]</a></li>
+          <li><svg class="ic"><use href="#i-chat"/></svg><a href="#" data-track="click_zalo" data-loc="footer">Zalo: [link]</a></li>
+          <li><svg class="ic"><use href="#i-pin"/></svg><span>[Địa chỉ]</span></li>
+          <li><svg class="ic"><use href="#i-clock"/></svg><span>[Giờ làm việc]</span></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Sản phẩm</h4>
+        <ul>
+          <li><a href="product.html?sp=ga-dong-tao-u-muoi">Gà Đông Tảo ủ muối</a></li>
+          <li><a href="product.html?sp=ga-dong-tao-bieu-song">Gà Đông Tảo biếu (sống)</a></li>
+          <li><a href="product.html?sp=chan-ga-dong-tao-u-muoi">Chân gà Đông Tảo ủ muối</a></li>
+          <li><a href="product.html?sp=chan-ga-dong-tao-tuoi">Chân gà Đông Tảo tươi</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Thông tin</h4>
+        <ul>
+          <li><a href="#">Giới thiệu</a></li>
+          <li><a href="#">Quy trình sơ chế</a></li>
+          <li><a href="#">Chính sách bảo mật</a></li>
+          <li><a href="#">Chính sách vận chuyển</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 [Tên doanh nghiệp] · MST: [—] · [Thông tin pháp lý]</span>
+      <span>Ảnh trên trang là ảnh chụp thực tế sản phẩm.</span>
+    </div>
+    <p class="note">Mọi mục footer cấu hình trong Admin → Cài đặt; mục trống tự ẩn. Câu “Ảnh … thực tế” chỉ hiển thị khi toàn bộ ảnh đã là ảnh thật (cờ is_real_photo).</p>
+  </div>
+</footer>
+
+<!-- Mobile CTA bar -->
+<nav class="mcta" data-subpage aria-label="Liên hệ nhanh">
+  <a href="tel:" data-track="click_phone" data-loc="mobile_bar"><svg class="ic"><use href="#i-phone"/></svg>Gọi</a>
+  <a class="mcta__zalo" href="#" data-track="click_zalo" data-loc="mobile_bar"><svg class="ic"><use href="#i-chat"/></svg>Zalo</a>
+  <a class="mcta__order" href="landing.html#dat-hang" data-track="click_order" data-loc="mobile_bar" data-order="">Đặt hàng <svg class="ic"><use href="#i-arrow"/></svg></a>
+</nav>
+
+<script src="assets/prototype.js"></script>
+</body>
+</html>

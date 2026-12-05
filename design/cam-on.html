@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cảm ơn – Đã nhận yêu cầu | Prototype</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung</a>
+
+<!-- ================= 1. HEADER ================= -->
+<header class="header">
+  <div class="container header__bar">
+    <a class="logo" href="landing.html#top" aria-label="Trang chủ">
+      <span class="logo__mark">LOGO</span>
+      <span class="logo__text"><span class="logo__name">[Tên thương hiệu]</span><span class="logo__tag">Gà Đông Tảo</span></span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="landing.html#san-pham">Sản phẩm</a>
+      <a href="landing.html#gioi-thieu">Giới thiệu</a>
+      <a href="landing.html#quy-trinh">Quy trình</a>
+      <a href="landing.html#lien-he">Liên hệ</a>
+    </nav>
+    <div class="header__cta">
+      <a class="btn btn--outline btn--sm btn--call-text" href="tel:" data-track="click_phone" data-loc="header"><svg class="ic"><use href="#i-phone"/></svg>[Hotline]</a>
+      <a class="icon-btn" href="tel:" aria-label="Gọi điện" data-track="click_phone" data-loc="header"><svg class="ic"><use href="#i-phone"/></svg></a>
+      <a class="btn btn--primary btn--sm header__order" href="landing.html#dat-hang" data-track="click_order" data-loc="header" data-order="">Đặt hàng</a>
+      <button class="icon-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mnav" aria-label="Mở menu" style="display:grid"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mnav" aria-label="Menu di động">
+    <a href="landing.html#san-pham">Sản phẩm</a>
+    <a href="landing.html#gioi-thieu">Giới thiệu</a>
+    <a href="landing.html#lam-thit-ho">Làm thịt hộ miễn phí</a>
+    <a href="landing.html#quy-trinh">Quy trình</a>
+    <a href="landing.html#hoi-dap">Hỏi đáp</a>
+    <a href="landing.html#lien-he">Liên hệ</a>
+  </nav>
+</header>
+<style>@media (min-width:1024px){[data-menu-toggle]{display:none!important}}</style>
+
+<main id="main">
+<div class="container">
+  <div class="thanks">
+    <div class="thanks__icon"><svg class="ic ic--lg"><use href="#i-check"/></svg></div>
+    <h1 style="font-size:clamp(1.8rem,1.3rem + 2vw,2.6rem)">Đã nhận yêu cầu đặt hàng của bạn</h1>
+    <p class="lead mt-4">Cảm ơn bạn. Nhân viên sẽ gọi lại để xác nhận giá, phí vận chuyển và khả năng giao hàng. Đơn chỉ được chuẩn bị sau khi bạn xác nhận.</p>
+    <div class="code-box">
+      <span class="small muted">Mã yêu cầu của bạn</span>
+      <span class="code-box__value" data-code>GDT-261205-7KQ3</span>
+      <button class="btn btn--ghost btn--sm" type="button" data-copy><svg class="ic"><use href="#i-copy"/></svg>Sao chép mã</button>
+    </div>
+    <div class="next-steps">
+      <h2 style="font-size:1.3rem;margin-bottom:16px">Tiếp theo</h2>
+      <ol class="howto">
+        <li>Giữ máy – nhân viên sẽ gọi cho bạn trong <span class="todo">[giờ làm việc – chờ cập nhật]</span>.</li>
+        <li>Xác nhận sản phẩm, số lượng, hình thức nhận và địa chỉ giao.</li>
+        <li>Đơn được chuẩn bị và giao sau khi bạn xác nhận. Bạn chưa phải thanh toán lúc này.</li>
+      </ol>
+    </div>
+    <p class="muted small">Cần hỗ trợ ngay? Gửi kèm mã yêu cầu khi liên hệ.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px">
+      <a class="btn btn--primary" href="tel:" data-track="click_phone" data-loc="thank_you"><svg class="ic"><use href="#i-phone"/></svg>Gọi [Hotline]</a>
+      <a class="btn btn--outline" href="#" data-track="click_zalo" data-loc="thank_you"><svg class="ic"><use href="#i-chat"/></svg>Nhắn Zalo</a>
+    </div>
+    <p class="mt-8"><a href="landing.html">← Về trang chủ</a></p>
+    <p class="note mt-8">Trang <b>/cam-on</b>: noindex. Chỉ hiển thị mã – không hiển thị tên/SĐT/địa chỉ. Event <b>lead_success</b> bắn 1 lần/mã (chống reload). Không có trạng thái tra cứu đơn trong MVP.</p>
+  </div>
+</div>
+</main>
+
+<!-- ================= 12. FOOTER ================= -->
+<footer class="footer" id="lien-he">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a class="logo" href="landing.html#top"><span class="logo__mark">LOGO</span><span class="logo__text"><span class="logo__name">[Tên thương hiệu]</span><span class="logo__tag" style="color:var(--gold-300)">Gà Đông Tảo</span></span></a>
+        <p class="mt-6 small" style="max-width:36ch">[Mô tả ngắn thương hiệu – chủ cung cấp]</p>
+        <div class="socials mt-6"><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Zalo">Za</a><a href="#" aria-label="TikTok">Tk</a><a href="#" aria-label="YouTube">Yt</a></div>
+      </div>
+      <div>
+        <h4>Liên hệ</h4>
+        <ul>
+          <li><svg class="ic"><use href="#i-phone"/></svg><a href="tel:" data-track="click_phone" data-loc="footer">[Hotline]</a></li>
+          <li><svg class="ic"><use href="#i-chat"/></svg><a href="#" data-track="click_zalo" data-loc="footer">Zalo: [link]</a></li>
+          <li><svg class="ic"><use href="#i-pin"/></svg><span>[Địa chỉ]</span></li>
+          <li><svg class="ic"><use href="#i-clock"/></svg><span>[Giờ làm việc]</span></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Sản phẩm</h4>
+        <ul>
+          <li><a href="product.html?sp=ga-dong-tao-u-muoi">Gà Đông Tảo ủ muối</a></li>
+          <li><a href="product.html?sp=ga-dong-tao-bieu-song">Gà Đông Tảo biếu (sống)</a></li>
+          <li><a href="product.html?sp=chan-ga-dong-tao-u-muoi">Chân gà Đông Tảo ủ muối</a></li>
+          <li><a href="product.html?sp=chan-ga-dong-tao-tuoi">Chân gà Đông Tảo tươi</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Thông tin</h4>
+        <ul>
+          <li><a href="#">Giới thiệu</a></li>
+          <li><a href="#">Quy trình sơ chế</a></li>
+          <li><a href="#">Chính sách bảo mật</a></li>
+          <li><a href="#">Chính sách vận chuyển</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 [Tên doanh nghiệp] · MST: [—] · [Thông tin pháp lý]</span>
+      <span>Ảnh trên trang là ảnh chụp thực tế sản phẩm.</span>
+    </div>
+    <p class="note">Mọi mục footer cấu hình trong Admin → Cài đặt; mục trống tự ẩn. Câu “Ảnh … thực tế” chỉ hiển thị khi toàn bộ ảnh đã là ảnh thật (cờ is_real_photo).</p>
+  </div>
+</footer>
+
+
+<script src="assets/prototype.js"></script>
+</body>
+</html>

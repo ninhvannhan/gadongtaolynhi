@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin – Prototype Phase 1</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/prototype.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body class="adm">
+
+<!-- ============ LOGIN ============ -->
+<div class="screen login" data-screen="login">
+  <div class="card">
+    <div style="display:flex;gap:10px;align-items:center;margin-bottom:24px"><span class="logo__mark">LOGO</span><div><strong>[Tên thương hiệu]</strong><div class="small muted">Quản trị</div></div></div>
+    <h1 style="font-size:1.5rem;margin-bottom:6px">Đăng nhập</h1>
+    <p class="small muted" style="margin-bottom:20px">Dành cho nhân viên được cấp tài khoản.</p>
+    <div class="alert alert--error" style="font-size:14px"><svg class="ic"><use href="#i-alert"/></svg><div>Email hoặc mật khẩu không đúng.</div></div>
+    <div class="field"><label class="label" for="le">Email</label><input class="input" id="le" type="email" autocomplete="username" value="nhanvien@…"></div>
+    <div class="field"><label class="label" for="lp">Mật khẩu</label><input class="input" id="lp" type="password" autocomplete="current-password" value="••••••••••••"></div>
+    <a class="btn btn--primary btn--block" href="#dashboard">Đăng nhập</a>
+    <p class="note">Thông báo lỗi chung (không nói email có tồn tại). Sau 10 lần sai: “Tài khoản tạm khóa 15 phút”. Không có đăng ký; tài khoản do OWNER/ADMIN tạo.</p>
+  </div>
+</div>
+
+<!-- ============ APP SHELL ============ -->
+<div data-shell>
+<aside class="adm-side" id="side">
+  <div class="adm-side__brand"><span class="logo__mark">LOGO</span><div><strong style="color:#fff">[Tên thương hiệu]</strong><div style="font-size:12px;color:var(--gold-300)">Quản trị</div></div></div>
+  <nav aria-label="Admin">
+    <a href="#dashboard" data-nav="dashboard"><svg class="ic"><use href="#i-chart"/></svg>Tổng quan</a>
+    <a href="#inquiries" data-nav="inquiries"><svg class="ic"><use href="#i-file"/></svg>Yêu cầu đặt hàng<span class="count">4</span></a>
+    <div class="adm-side__sec">Nội dung</div>
+    <a href="#product" data-nav="product"><svg class="ic"><use href="#i-tag"/></svg>Sản phẩm</a>
+    <a href="#content" data-nav="content"><svg class="ic"><use href="#i-home"/></svg>Nội dung trang chủ</a>
+    <a href="#content" data-nav="faq"><svg class="ic"><use href="#i-info"/></svg>Hỏi đáp (FAQ)</a>
+    <a href="#content" data-nav="media"><svg class="ic"><use href="#i-image"/></svg>Thư viện ảnh</a>
+    <a href="#content" data-nav="seo"><svg class="ic"><use href="#i-search"/></svg>SEO &amp; chuyển hướng</a>
+    <div class="adm-side__sec">Vận hành</div>
+    <a href="#content" data-nav="shipping"><svg class="ic"><use href="#i-truck"/></svg>Vùng giao hàng</a>
+    <a href="#dashboard" data-nav="reports"><svg class="ic"><use href="#i-chart"/></svg>Báo cáo</a>
+    <a href="#content" data-nav="users"><svg class="ic"><use href="#i-user"/></svg>Người dùng</a>
+    <a href="#settings" data-nav="settings"><svg class="ic"><use href="#i-settings"/></svg>Cài đặt</a>
+  </nav>
+  <div class="adm-side__foot"><a href="#login" style="padding:0"><svg class="ic"><use href="#i-logout"/></svg>Đăng xuất</a></div>
+</aside>
+
+<div class="adm-main">
+  <header class="adm-top">
+    <button class="icon-btn" data-side-toggle aria-label="Mở menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+    <div class="search"><svg class="ic"><use href="#i-search"/></svg><input placeholder="Tìm mã yêu cầu, tên, số điện thoại…"></div>
+    <div class="user"><span class="avatar">NV</span><span class="small">Nhân viên A · <b>STAFF</b></span></div>
+  </header>
+
+  <!-- ============ DASHBOARD ============ -->
+  <div class="screen adm-body" data-screen="dashboard">
+    <div class="adm-head"><div><h1>Tổng quan</h1><p class="small muted">Số liệu mẫu để minh họa bố cục</p></div>
+      <div class="actions-row"><button class="chip-f">7 ngày</button><button class="chip-f is-on">30 ngày</button><button class="chip-f">Tùy chọn…</button></div></div>
+    <div class="kpis">
+      <div class="card kpi kpi--accent"><div class="kpi__label">Yêu cầu mới</div><div class="kpi__value">4</div><div class="kpi__sub">Cần liên hệ</div></div>
+      <div class="card kpi"><div class="kpi__label">Tổng yêu cầu</div><div class="kpi__value">48</div><div class="kpi__sub">30 ngày</div></div>
+      <div class="card kpi"><div class="kpi__label">Đã xác nhận</div><div class="kpi__value">29</div><div class="kpi__sub">từng đạt CONFIRMED</div></div>
+      <div class="card kpi"><div class="kpi__label">Hoàn thành</div><div class="kpi__value">21</div><div class="kpi__sub">&nbsp;</div></div>
+      <div class="card kpi"><div class="kpi__label">Đã hủy</div><div class="kpi__value">6</div><div class="kpi__sub">&nbsp;</div></div>
+      <div class="card kpi"><div class="kpi__label">Tỷ lệ chuyển đổi</div><div class="kpi__value">60%</div><div class="kpi__sub">yêu cầu → xác nhận</div></div>
+    </div>
+    <div class="grid-dash">
+      <div class="card"><div class="card__head"><h2>Yêu cầu mới nhất</h2><a class="btn btn--ghost btn--sm" href="#inquiries">Xem tất cả</a></div>
+        <div class="card__body" style="padding:0">
+          <table class="tbl"><tbody>
+            <tr><td><a class="code" href="#detail">GDT-261205-7KQ3</a><span class="sub">10 phút trước</span></td><td>Khách mẫu 01<span class="sub">Gà biếu sống × 2 · <span class="svc svc--b">Làm thịt hộ</span></span></td><td><span class="st st--NEW">Mới nhận</span></td></tr>
+            <tr><td><a class="code" href="#detail">GDT-261205-M2PA</a><span class="sub">1 giờ trước</span></td><td>Khách mẫu 02<span class="sub">Chân gà ủ muối × 3</span></td><td><span class="st st--NEW">Mới nhận</span></td></tr>
+            <tr><td><a class="code" href="#detail">GDT-261204-X8D1</a><span class="sub">Hôm qua</span></td><td>Khách mẫu 03<span class="sub">Gà biếu sống × 1 · <span class="svc">Nhận sống</span></span></td><td><span class="st st--CONTACTING">Đang liên hệ</span></td></tr>
+          </tbody></table>
+        </div></div>
+      <div class="card"><div class="card__head"><h2>Nguồn khách</h2></div>
+        <div class="card__body bars">
+          <div class="bar"><span>Facebook Ads</span><div class="bar__track"><div class="bar__fill" style="width:72%"></div></div><span>18</span></div>
+          <div class="bar"><span>Google tự nhiên</span><div class="bar__track"><div class="bar__fill" style="width:48%"></div></div><span>12</span></div>
+          <div class="bar"><span>Zalo</span><div class="bar__track"><div class="bar__fill" style="width:32%"></div></div><span>8</span></div>
+          <div class="bar"><span>Trực tiếp</span><div class="bar__track"><div class="bar__fill" style="width:24%"></div></div><span>6</span></div>
+          <div class="bar"><span>Điện thoại (nhập tay)</span><div class="bar__track"><div class="bar__fill" style="width:16%"></div></div><span>4</span></div>
+          <p class="note" style="margin:0">Nguồn lấy từ UTM/referrer lưu trong yêu cầu (server-side), không phụ thuộc GA4. Báo cáo chi tiết theo sản phẩm, hình thức nhận, chiến dịch UTM ở trang Báo cáo.</p>
+        </div></div>
+    </div>
+  </div>
+
+  <!-- ============ INQUIRIES ============ -->
+  <div class="screen adm-body" data-screen="inquiries">
+    <div class="adm-head"><div><h1>Yêu cầu đặt hàng</h1><p class="small muted">Dữ liệu mẫu</p></div>
+      <div class="actions-row"><a class="btn btn--outline btn--sm" href="#"><svg class="ic"><use href="#i-plus"/></svg>Tạo yêu cầu (điện thoại/Zalo)</a><a class="btn btn--ghost btn--sm" href="#">Xuất CSV</a></div></div>
+    <div class="card">
+      <div class="filters">
+        <button class="chip-f is-on">Tất cả <b>48</b></button><button class="chip-f">Mới nhận <b>4</b></button><button class="chip-f">Đang liên hệ <b>3</b></button><button class="chip-f">Đã xác nhận <b>2</b></button><button class="chip-f">Đang xử lý <b>5</b></button><button class="chip-f">Đang giao <b>2</b></button><button class="chip-f">Hoàn thành <b>26</b></button><button class="chip-f">Đã hủy <b>6</b></button>
+        <button class="chip-f"><svg class="ic" style="width:14px;height:14px"><use href="#i-filter"/></svg>Sản phẩm · Hình thức nhận · Nguồn · Nhân viên · Ngày</button>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead><tr><th>Mã / Thời gian</th><th>Khách hàng</th><th>Sản phẩm</th><th>Hình thức nhận</th><th>Khu vực</th><th>Nguồn</th><th>Phụ trách</th><th>Trạng thái</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><a class="code" href="#detail">GDT-261205-7KQ3</a><span class="sub">05/12 14:20</span></td><td>Khách mẫu 01<span class="sub">09xx xxx 123</span></td><td>Gà Đông Tảo biếu (sống) × 2</td><td><span class="svc svc--b">Làm thịt hộ</span></td><td>TP. Hà Nội</td><td>Facebook Ads</td><td class="muted">—</td><td><span class="st st--NEW">Mới nhận</span></td><td><a class="icon-btn" style="width:36px;height:36px" href="tel:" aria-label="Gọi"><svg class="ic"><use href="#i-phone"/></svg></a></td></tr>
+            <tr><td><a class="code" href="#detail">GDT-261205-M2PA</a><span class="sub">05/12 13:05</span></td><td>Khách mẫu 02<span class="sub">09xx xxx 456</span></td><td>Chân gà Đông Tảo ủ muối × 3</td><td class="muted">—</td><td>TP. Hồ Chí Minh</td><td>Google tự nhiên</td><td class="muted">—</td><td><span class="st st--NEW">Mới nhận</span></td><td><a class="icon-btn" style="width:36px;height:36px" href="tel:" aria-label="Gọi"><svg class="ic"><use href="#i-phone"/></svg></a></td></tr>
+            <tr><td><a class="code" href="#detail">GDT-261204-X8D1</a><span class="sub">04/12 19:40</span></td><td>Khách mẫu 03<span class="sub">09xx xxx 789</span></td><td>Gà Đông Tảo biếu (sống) × 1</td><td><span class="svc">Nhận sống</span></td><td>Tỉnh Hưng Yên</td><td>Zalo</td><td>NV A</td><td><span class="st st--CONTACTING">Đang liên hệ</span></td><td><a class="icon-btn" style="width:36px;height:36px" href="tel:" aria-label="Gọi"><svg class="ic"><use href="#i-phone"/></svg></a></td></tr>
+            <tr><td><a class="code" href="#detail">GDT-261203-QW7E</a><span class="sub">03/12 09:12</span></td><td>Khách mẫu 04<span class="sub">09xx xxx 012</span></td><td>Gà Đông Tảo biếu (sống) × 3</td><td><span class="svc svc--b">Làm thịt hộ</span></td><td>TP. Hà Nội</td><td>Trực tiếp</td><td>NV B</td><td><span class="st st--PROCESSING">Đang làm thịt</span></td><td></td></tr>
+            <tr><td><a class="code" href="#detail">GDT-261202-HN4C</a><span class="sub">02/12 16:30</span></td><td>Khách mẫu 05<span class="sub">09xx xxx 345</span></td><td>Gà Đông Tảo ủ muối × 2</td><td class="muted">—</td><td>TP. Hải Phòng</td><td>Facebook Ads</td><td>NV A</td><td><span class="st st--SHIPPING">Đang giao</span></td><td></td></tr>
+            <tr><td><a class="code" href="#detail">GDT-261201-B9TT</a><span class="sub">01/12 08:02</span></td><td>Khách mẫu 06<span class="sub">09xx xxx 678</span></td><td>Chân gà Đông Tảo tươi × 5</td><td class="muted">—</td><td>TP. Hà Nội</td><td>Điện thoại</td><td>NV B</td><td><span class="st st--COMPLETED">Giao thành công</span></td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cards-m">
+        <a class="mcard" href="#detail" style="text-decoration:none"><div class="mcard__top"><span class="code" style="font-family:ui-monospace,Consolas,monospace;font-weight:600;color:var(--bordeaux-700)">GDT-261205-7KQ3</span><span class="st st--NEW">Mới nhận</span></div><strong>Khách mẫu 01 · 09xx xxx 123</strong><span class="small muted">Gà biếu sống × 2 · <span class="svc svc--b">Làm thịt hộ</span> · TP. Hà Nội</span></a>
+        <a class="mcard" href="#detail" style="text-decoration:none"><div class="mcard__top"><span class="code" style="font-family:ui-monospace,Consolas,monospace;font-weight:600;color:var(--bordeaux-700)">GDT-261205-M2PA</span><span class="st st--NEW">Mới nhận</span></div><strong>Khách mẫu 02 · 09xx xxx 456</strong><span class="small muted">Chân gà ủ muối × 3 · TP. Hồ Chí Minh</span></a>
+        <a class="mcard" href="#detail" style="text-decoration:none"><div class="mcard__top"><span class="code" style="font-family:ui-monospace,Consolas,monospace;font-weight:600;color:var(--bordeaux-700)">GDT-261203-QW7E</span><span class="st st--PROCESSING">Đang làm thịt</span></div><strong>Khách mẫu 04 · 09xx xxx 012</strong><span class="small muted">Gà biếu sống × 3 · <span class="svc svc--b">Làm thịt hộ</span></span></a>
+      </div>
+    </div>
+    <p class="note">Desktop: bảng; mobile: thẻ (nhân viên hay xem trên điện thoại). Nhãn trạng thái tiếng Việt, mã enum ở backend. SĐT hiển thị đầy đủ cho STAFF+ (mockup đã che).</p>
+  </div>
+
+  <!-- ============ INQUIRY DETAIL ============ -->
+  <div class="screen adm-body" data-screen="detail">
+    <div class="adm-head">
+      <div><a class="small" href="#inquiries">← Yêu cầu đặt hàng</a><h1 style="margin-top:6px;font-family:ui-monospace,Consolas,monospace;font-size:1.4rem">GDT-261203-QW7E</h1><p class="small muted">Tạo lúc 03/12/2026 09:12 · Nguồn: Trực tiếp · Dữ liệu mẫu</p></div>
+      <span class="st st--PROCESSING" style="font-size:14px;padding:6px 14px">Đang làm thịt</span>
+    </div>
+    <div class="detail">
+      <div style="display:grid;gap:16px">
+        <div class="card"><div class="card__head"><h2>Khách hàng</h2><div class="actions-row"><a class="btn btn--outline btn--sm" href="tel:"><svg class="ic"><use href="#i-phone"/></svg>Gọi</a><a class="btn btn--ghost btn--sm" href="#">Zalo</a></div></div>
+          <div class="card__body"><dl class="kv">
+            <dt>Họ tên</dt><dd>Khách mẫu 04</dd><dt>Số điện thoại</dt><dd>09xx xxx 012</dd>
+            <dt>Địa chỉ</dt><dd>[Địa chỉ chi tiết], Phường …, TP. Hà Nội</dd>
+            <dt>Ghi chú của khách</dt><dd>Giao trước 10h sáng thứ 7.</dd>
+            <dt>UTM</dt><dd class="muted">—</dd>
+          </dl></div></div>
+        <div class="card"><div class="card__head"><h2>Sản phẩm</h2><span class="small muted">Giá chụp lại tại thời điểm gửi</span></div>
+          <div class="card__body"><table class="tbl" style="font-size:14px"><thead><tr><th style="padding-left:0">Sản phẩm</th><th>SL</th><th>Đơn giá (snapshot)</th><th>Hình thức</th></tr></thead><tbody>
+            <tr><td style="padding-left:0">Gà Đông Tảo biếu (sống)</td><td>3</td><td>[giá snapshot]</td><td><span class="svc svc--b">Làm thịt hộ</span></td></tr></tbody></table>
+            <dl class="kv" style="margin-top:16px"><dt>Phí làm thịt hộ</dt><dd style="color:var(--success-700)">0đ (cố định)</dd><dt>Quy cách sơ chế</dt><dd>Làm sạch, không chế biến (CLEANED_RAW)</dd><dt>Đóng gói</dt><dd>Hút chân không nguyên con (VACUUM_SEALED_WHOLE)</dd></dl>
+            <div class="locked" style="margin-top:12px"><svg class="ic"><use href="#i-shield"/></svg>Không có trường nhập phí. Không có bước chế biến / chặt nhỏ.</div>
+          </div></div>
+        <div class="card"><div class="card__head"><h2>Ghi chú nội bộ</h2></div>
+          <div class="card__body"><textarea class="textarea" placeholder="Ghi chú chỉ nhân viên thấy…"></textarea><div style="margin-top:8px;text-align:right"><button class="btn btn--primary btn--sm">Thêm ghi chú</button></div></div></div>
+      </div>
+      <div style="display:grid;gap:16px">
+        <div class="card"><div class="card__head"><h2>Xử lý</h2></div>
+          <div class="card__body" style="display:grid;gap:14px">
+            <div class="field" style="margin:0"><label class="label">Nhân viên phụ trách</label><select class="select"><option>NV B</option></select></div>
+            <div class="locked" style="color:var(--success-700);border-color:#C2DEC8;background:var(--success-50)"><svg class="ic"><use href="#i-check"/></svg>Đã xác nhận khả năng giao – NV B, 03/12 10:05</div>
+            <div><span class="label">Chuyển trạng thái</span><div class="actions-row"><button class="btn btn--primary btn--sm" disabled title="Hoàn tất sơ chế trước">→ Đang đóng gói</button><button class="btn btn--ghost btn--sm" style="color:var(--error-700)">Hủy yêu cầu…</button></div>
+            <p class="hint">Chỉ hiện bước hợp lệ. “Đang đóng gói” mở khi mọi con gà làm thịt hộ đã hút chân không. Hủy bắt buộc nhập lý do.</p></div>
+          </div></div>
+        <div class="card"><div class="card__head"><h2>Sơ chế (làm thịt hộ)</h2><span class="small muted">3 con</span></div>
+          <div class="card__body stages">
+            <div class="stage stage--done"><span class="stage__dot"><svg class="ic"><use href="#i-check"/></svg></span>Chờ sơ chế</div>
+            <div class="stage stage--current"><span class="stage__dot"></span>Đang làm thịt</div>
+            <div class="stage"><span class="stage__dot"></span>Đã làm sạch</div>
+            <div class="stage"><span class="stage__dot"></span>Chờ hút chân không</div>
+            <div class="stage"><span class="stage__dot"></span>Đã hút chân không</div>
+            <button class="btn btn--outline btn--sm" style="margin-top:8px">Đánh dấu: Đã làm sạch</button>
+          </div></div>
+        <div class="card"><div class="card__head"><h2>Lịch sử</h2></div>
+          <div class="card__body"><ul class="timeline">
+            <li><div><b>Đang làm thịt</b> – NV B<div class="when">05/12 08:30</div></div></li>
+            <li><div><b>Đang chuẩn bị → Đang xử lý</b> – NV B<div class="when">04/12 17:10</div></div></li>
+            <li><div><b>Khách đã xác nhận</b> – NV B · “Khách đồng ý giá, giao thứ 7”<div class="when">03/12 10:06</div></div></li>
+            <li><div><b>Đang liên hệ</b> – NV B<div class="when">03/12 09:40</div></div></li>
+            <li><div><b>Mới nhận</b> – Khách gửi form<div class="when">03/12 09:12</div></div></li>
+          </ul></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ PRODUCT EDIT ============ -->
+  <div class="screen adm-body" data-screen="product">
+    <div class="adm-head"><div><a class="small" href="#product">← Sản phẩm (4)</a><h1 style="margin-top:6px">Gà Đông Tảo biếu (sống)</h1><p class="small muted">Mã GA_BIEU_SONG · slug /san-pham/ga-dong-tao-bieu-song (cố định)</p></div>
+      <div class="actions-row"><a class="btn btn--ghost btn--sm" href="product.html" target="_blank">Xem trang</a><button class="btn btn--primary btn--sm">Lưu thay đổi</button></div></div>
+    <div class="detail">
+      <div style="display:grid;gap:16px">
+        <div class="card"><div class="card__head"><h2>Thông tin hiển thị</h2></div><div class="card__body">
+          <div class="field"><label class="label">Tên sản phẩm</label><input class="input" value="Gà Đông Tảo biếu (sống)"></div>
+          <div class="field"><label class="label">Mô tả ngắn (card)</label><textarea class="textarea" style="min-height:72px">Chọn nhận gà sống hoặc làm thịt hộ miễn phí – làm sạch, hút chân không nguyên con.</textarea></div>
+          <div class="field"><label class="label">Mô tả chi tiết</label><textarea class="textarea" placeholder="Markdown đơn giản: tiêu đề, danh sách, in đậm"></textarea></div>
+          <div class="field" style="margin:0"><label class="label">Quy cách</label><input class="input" placeholder="vd: trọng lượng/hạng cân…"></div>
+        </div></div>
+        <div class="card"><div class="card__head"><h2>Ảnh sản phẩm</h2><span class="small muted">Bắt buộc nhập mô tả ảnh (alt)</span></div><div class="card__body">
+          <div class="img-grid"><div class="ph ph--sm" data-shot="Ảnh chính"></div><div class="ph ph--sm" data-shot="2"></div><div class="ph ph--sm" data-shot="3"></div><label class="upload"><span><svg class="ic"><use href="#i-plus"/></svg><br>Tải ảnh</span></label></div>
+          <label class="check" style="margin-top:12px"><input type="checkbox" checked><span>Đây là ảnh chụp thật của cơ sở (không phải ảnh mạng/AI)</span></label>
+        </div></div>
+        <div class="card"><div class="card__head"><h2>Bảo quản &amp; vận chuyển</h2></div><div class="card__body">
+          <div class="field"><label class="label">Thông tin bảo quản</label><textarea class="textarea" placeholder="Chỉ nhập thông tin đã kiểm chứng"></textarea></div>
+          <label class="check"><input type="checkbox"><span><b>Chủ kinh doanh đã xác nhận</b> thông tin bảo quản (chỉ OWNER). Chưa xác nhận → không hiển thị trên trang.</span></label>
+        </div></div>
+      </div>
+      <div style="display:grid;gap:16px">
+        <div class="card"><div class="card__head"><h2>Giá</h2><span class="small muted">ADMIN+</span></div><div class="card__body">
+          <div class="row-2"><div class="field"><label class="label">Giá (VNĐ)</label><input class="input" inputmode="numeric" placeholder="vd 1.250.000"></div><div class="field"><label class="label">Đơn vị</label><select class="select"><option>con</option><option>kg</option><option>hộp</option><option>gói</option></select></div></div>
+          <div class="field" style="margin:0"><label class="label">Ghi chú giá (tùy chọn)</label><input class="input" placeholder="vd: Giá theo trọng lượng thực tế"></div>
+          <p class="hint">Đổi giá không ảnh hưởng yêu cầu cũ (đã lưu giá snapshot). Mọi thay đổi giá ghi nhật ký.</p>
+        </div></div>
+        <div class="card"><div class="card__head"><h2>Đặt hàng</h2></div><div class="card__body">
+          <div class="row-2"><div class="field"><label class="label">SL tối thiểu</label><input class="input" value="1"></div><div class="field"><label class="label">SL tối đa</label><input class="input" value="50"></div></div>
+          <div class="locked"><svg class="ic"><use href="#i-shield"/></svg>Làm thịt hộ: bật cố định cho sản phẩm này · Phí 0đ (không chỉnh được)</div>
+        </div></div>
+        <div class="card"><div class="card__head"><h2>Hiển thị</h2></div><div class="card__body" style="display:grid;gap:12px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span>Hiển thị trên website</span><span class="switch switch--off"></span></div>
+          <div class="alert alert--warning" style="margin:0;font-size:13px"><svg class="ic"><use href="#i-alert"/></svg><div>Chưa thể bật: sản phẩm chưa có giá.</div></div>
+        </div></div>
+      </div>
+    </div>
+    <p class="note">Không có nút “Thêm sản phẩm” (D-012) – chỉ sửa 4 sản phẩm cố định.</p>
+  </div>
+
+  <!-- ============ CONTENT (placeholder list) ============ -->
+  <div class="screen adm-body" data-screen="content">
+    <div class="adm-head"><div><h1>Nội dung trang chủ</h1><p class="small muted">Sửa từng khối bằng form có cấu trúc – không phải trình kéo thả</p></div></div>
+    <div class="card"><table class="tbl"><thead><tr><th>Khối</th><th>Trạng thái</th><th>Cập nhật</th><th></th></tr></thead><tbody>
+      <tr><td>Banner / Hero</td><td><span class="switch" style="display:inline-block;vertical-align:middle"></span></td><td class="muted">—</td><td><a href="#">Sửa</a></td></tr>
+      <tr><td>Giới thiệu</td><td><span class="switch" style="display:inline-block;vertical-align:middle"></span></td><td class="muted">—</td><td><a href="#">Sửa</a></td></tr>
+      <tr><td>Làm thịt hộ miễn phí</td><td><span class="switch" style="display:inline-block;vertical-align:middle"></span></td><td class="muted">Nội dung nghiệp vụ cố định</td><td><a href="#">Sửa ảnh</a></td></tr>
+      <tr><td>Nguồn gốc &amp; quy trình</td><td><span class="switch switch--off" style="display:inline-block;vertical-align:middle"></span></td><td class="muted">Chờ chủ xác nhận</td><td><a href="#">Sửa</a></td></tr>
+      <tr><td>Đóng gói &amp; bảo quản</td><td><span class="switch" style="display:inline-block;vertical-align:middle"></span></td><td class="muted">—</td><td><a href="#">Sửa</a></td></tr>
+      <tr><td>Lý do lựa chọn</td><td><span class="switch" style="display:inline-block;vertical-align:middle"></span></td><td class="muted">—</td><td><a href="#">Sửa</a></td></tr>
+      <tr><td>Hình ảnh thực tế</td><td><span class="switch switch--off" style="display:inline-block;vertical-align:middle"></span></td><td class="muted">Chưa có ảnh thật</td><td><a href="#">Sửa</a></td></tr>
+      <tr><td>Hỏi đáp</td><td><span class="switch" style="display:inline-block;vertical-align:middle"></span></td><td class="muted">10 câu · 2 câu nháp</td><td><a href="#">Sửa</a></td></tr>
+    </tbody></table></div>
+    <p class="note">Các mục FAQ, Thư viện ảnh, SEO, Vùng giao hàng, Người dùng dùng cùng mẫu bảng + form; sẽ chi tiết khi code Phase 5.</p>
+  </div>
+
+  <!-- ============ SETTINGS ============ -->
+  <div class="screen adm-body" data-screen="settings">
+    <div class="adm-head"><div><h1>Cài đặt</h1><p class="small muted">Thông tin trống sẽ tự ẩn trên website</p></div><button class="btn btn--primary btn--sm">Lưu</button></div>
+    <div class="detail">
+      <div class="card"><div class="card__head"><h2>Thương hiệu &amp; liên hệ</h2></div><div class="card__body">
+        <div class="field"><label class="label">Tên thương hiệu</label><input class="input" placeholder="Chưa cập nhật"></div>
+        <div class="row-2"><div class="field"><label class="label">Hotline</label><input class="input" placeholder="Chưa cập nhật"></div><div class="field"><label class="label">Link Zalo</label><input class="input" placeholder="https://zalo.me/…"></div></div>
+        <div class="field"><label class="label">Địa chỉ</label><input class="input" placeholder="Chưa cập nhật"></div>
+        <div class="row-2"><div class="field"><label class="label">Giờ làm việc</label><input class="input"></div><div class="field"><label class="label">Khu vực phục vụ</label><input class="input"></div></div>
+        <label class="check"><input type="checkbox"><span><b>Chủ kinh doanh xác nhận</b> thông tin trên là chính xác (bật dữ liệu có cấu trúc Organization/LocalBusiness)</span></label>
+      </div></div>
+      <div style="display:grid;gap:16px">
+        <div class="card"><div class="card__head"><h2>Tracking</h2></div><div class="card__body">
+          <div class="field"><label class="label">Google Tag Manager ID</label><input class="input" placeholder="GTM-XXXXXXX"></div>
+          <div class="field"><label class="label">GA4 Measurement ID</label><input class="input" placeholder="G-XXXXXXXXXX"></div>
+          <div class="field" style="margin:0"><label class="label">Meta Pixel ID</label><input class="input"></div>
+        </div></div>
+        <div class="card"><div class="card__head"><h2>Thông báo đơn mới</h2></div><div class="card__body" style="display:grid;gap:12px">
+          <div style="display:flex;justify-content:space-between"><span>Email</span><span class="switch"></span></div>
+          <div style="display:flex;justify-content:space-between"><span>Telegram</span><span class="switch switch--off"></span></div>
+          <p class="hint" style="margin:0">Nội dung thông báo chỉ gồm mã, sản phẩm, link Admin – không gửi địa chỉ khách.</p>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script src="assets/prototype.js"></script>
+<script>
+(function(){
+  const shell = document.querySelector('[data-shell]');
+  const side = document.getElementById('side');
+  document.querySelector('[data-side-toggle]').addEventListener('click', () => side.classList.toggle('is-open'));
+  function show(){
+    const id = (location.hash || '#dashboard').slice(1);
+    const name = document.querySelector(`[data-screen="${id}"]`) ? id : 'dashboard';
+    document.querySelectorAll('[data-screen]').forEach(s => s.classList.toggle('is-active', s.dataset.screen === name));
+    shell.style.display = name === 'login' ? 'none' : '';
+    const navKey = name === 'detail' ? 'inquiries' : name;
+    document.querySelectorAll('[data-nav]').forEach(a => a.classList.toggle('is-active', a.dataset.nav === navKey));
+    side.classList.remove('is-open'); window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange', show); show();
+})();
+</script>
+</body>
+</html>

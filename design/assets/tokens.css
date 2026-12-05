@@ -1,0 +1,97 @@
+/* =========================================================
+   Design tokens – Gà Đông Tảo (Phase 1 prototype)
+   Sẽ chuyển sang Tailwind theme (@theme) ở Phase 3.
+   ========================================================= */
+:root {
+  /* Bordeaux / Burgundy */
+  --bordeaux-950: #2A0A12;
+  --bordeaux-900: #3F0F1B;
+  --bordeaux-800: #551626;
+  --bordeaux-700: #6B1E2E;
+  --bordeaux-600: #82283B;
+  --bordeaux-100: #F1DFE2;
+  --bordeaux-50:  #F7ECEE;
+
+  /* Champagne Gold – KHÔNG dùng gold-500 cho chữ nhỏ trên nền sáng */
+  --gold-700: #8A6A2F;   /* chữ gold trên nền kem (≈4.9:1) */
+  --gold-500: #B8975A;   /* viền, icon, đường kẻ */
+  --gold-300: #D9C392;   /* chữ gold trên nền bordeaux đậm */
+  --gold-200: #EADDBE;
+  --gold-100: #F4ECDA;
+
+  /* Cream White */
+  --cream-50:  #FBF8F2;
+  --cream-100: #F4EDE1;
+  --cream-200: #EAE0CF;
+
+  /* Dark Brown */
+  --brown-900: #2E211A;
+  --brown-700: #4A382D;
+  --brown-600: #5C4A3E;
+
+  /* Neutral Gray */
+  --gray-500: #7A736C;
+  --gray-300: #C9C3BB;
+  --gray-200: #E3DED7;
+  --white: #FFFFFF;
+
+  /* Trạng thái */
+  --success-700: #2F6B3A; --success-50: #EAF3EC;
+  --error-700:   #A8261B; --error-50:   #FBEDEB;
+  --warning-700: #8A5A00; --warning-50: #FFF6E0;
+  --info-700:    #2D5677; --info-50:    #EAF1F7;
+
+  /* Ngữ nghĩa */
+  --bg: var(--cream-50);
+  --bg-alt: var(--cream-100);
+  --surface: var(--white);
+  --text: var(--brown-900);
+  --text-muted: var(--brown-600);
+  --text-subtle: var(--gray-500);
+  --border: var(--gray-200);
+  --border-strong: var(--gray-300);
+  --primary: var(--bordeaux-700);
+  --primary-hover: var(--bordeaux-800);
+  --accent: var(--gold-500);
+  --focus: var(--gold-500);
+
+  /* Typography */
+  --font-heading: "Playfair Display", "Times New Roman", serif;
+  --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --fs-h1: clamp(2rem, 1.35rem + 2.8vw, 3.5rem);       /* 32 → 56 */
+  --fs-h2: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);     /* 26 → 40 */
+  --fs-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);    /* 20 → 26 */
+  --fs-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);  /* 17 → 20 */
+  --fs-body: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);   /* 16 → 17 */
+  --fs-small: 0.875rem;
+  --fs-xs: 0.78rem;
+  --lh-tight: 1.2;
+  --lh-body: 1.65;
+
+  /* Spacing (bước 4px) */
+  --s-1: 4px;  --s-2: 8px;  --s-3: 12px; --s-4: 16px; --s-5: 20px;
+  --s-6: 24px; --s-8: 32px; --s-10: 40px; --s-12: 48px; --s-16: 64px;
+  --s-20: 80px; --s-28: 112px;
+  --section-y: clamp(64px, 40px + 6vw, 112px);
+  --container: 1200px;
+  --gutter: clamp(20px, 4vw, 48px);
+
+  /* Hình khối */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(46, 33, 26, .06);
+  --shadow: 0 6px 24px -8px rgba(46, 33, 26, .18);
+  --shadow-lg: 0 18px 48px -16px rgba(63, 15, 27, .28);
+
+  /* Chuyển động */
+  --ease: cubic-bezier(.2, .7, .2, 1);
+  --dur: 180ms;
+
+  --header-h: 72px;
+  --mobile-cta-h: 60px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
+}

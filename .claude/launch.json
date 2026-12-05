@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "prototype", "runtimeExecutable": "node", "runtimeArgs": ["design/serve.mjs"], "port": 4173 }
+  ]
+}

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phase 1 – UX/UI Prototype · Gà Đông Tảo</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/prototype.css">
+<style>
+  .hub { padding: 48px 0 96px; }
+  .tiles { display: grid; gap: 16px; margin-top: 32px; }
+  @media (min-width: 720px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1100px) { .tiles { grid-template-columns: repeat(3, 1fr); } }
+  .tile { display: grid; gap: 8px; padding: 24px; border-radius: 16px; background: #fff; border: 1px solid var(--border); text-decoration: none; transition: border-color var(--dur), box-shadow var(--dur); }
+  .tile:hover { border-color: var(--gold-500); box-shadow: var(--shadow); }
+  .tile .n { font: 600 .8rem/1 var(--font-body); letter-spacing: .14em; color: var(--gold-700); }
+  .tile h2 { font-size: 1.3rem; }
+  .tile p { color: var(--text-muted); font-size: .95rem; }
+  .devices { display: flex; gap: 32px; align-items: flex-start; overflow-x: auto; padding: 8px 4px 24px; margin-top: 24px; }
+  .device { flex: none; }
+  .device__frame { border: 10px solid var(--brown-900); border-radius: 28px; overflow: hidden; background: #fff; box-shadow: var(--shadow-lg); }
+  .device__frame iframe { display: block; border: 0; }
+  .device--desk .device__frame { border-width: 8px; border-radius: 12px; }
+  .device--desk .scale { width: calc(1440px * .5); height: calc(900px * .5); overflow: hidden; }
+  .device--desk iframe { width: 1440px; height: 900px; transform: scale(.5); transform-origin: 0 0; }
+  .device span { display: block; text-align: center; margin-top: 12px; font-size: 13px; color: var(--text-muted); }
+  .checklist { display: grid; gap: 8px; margin-top: 16px; }
+  .checklist label { display: grid; grid-template-columns: 22px 1fr; gap: 10px; align-items: start; }
+</style>
+</head>
+<body data-no-toggle>
+<div class="container hub">
+  <span class="eyebrow">Phase 1 · UX/UI · Chờ review</span>
+  <h1>Prototype giao diện Gà Đông Tảo</h1>
+  <p class="lead mt-4" style="max-width:68ch">Bản prototype HTML tĩnh để duyệt thiết kế trước khi code nghiệp vụ. Mọi thông tin chưa được cung cấp (tên thương hiệu, hotline, giá, ảnh) hiển thị dạng <span class="todo">[chờ cập nhật]</span>. Bật/tắt <b>chú thích review</b> bằng nút vàng ở góc trái dưới mỗi trang.</p>
+
+  <div class="tiles">
+    <a class="tile" href="landing.html"><span class="n">01 · HI-FI</span><h2>Landing Page</h2><p>12 section, form tương tác, thanh CTA mobile. Xem trên điện thoại thật để đánh giá tốt nhất.</p></a>
+    <a class="tile" href="product.html"><span class="n">02 · HI-FI</span><h2>Trang sản phẩm</h2><p>Mẫu Gà Đông Tảo biếu (sống) – 2 hình thức nhận, CTA về form/Gọi/Zalo.</p></a>
+    <a class="tile" href="form-states.html"><span class="n">03 · HI-FI</span><h2>Trạng thái form</h2><p>Chọn hình thức nhận, làm thịt hộ, lỗi, đang gửi, lỗi máy chủ, rate limit, vùng giao.</p></a>
+    <a class="tile" href="cam-on.html"><span class="n">04 · HI-FI</span><h2>Trang cảm ơn</h2><p>Mã yêu cầu, bước tiếp theo, liên hệ nhanh.</p></a>
+    <a class="tile" href="admin.html#dashboard"><span class="n">05 · HI-FI</span><h2>Admin Dashboard</h2><p>Đăng nhập · Tổng quan · Danh sách & chi tiết yêu cầu · Sơ chế · Sửa sản phẩm · Cài đặt.</p></a>
+    <a class="tile" href="styleguide.html"><span class="n">06 · DESIGN SYSTEM</span><h2>Style guide</h2><p>Màu (kèm tỷ lệ tương phản), so sánh 2 font tiêu đề, nút, form, thông báo, icon.</p></a>
+    <a class="tile" href="wireframe.html"><span class="n">07 · LO-FI</span><h2>Wireframe</h2><p>Cấu trúc 12 section trên mobile và desktop.</p></a>
+  </div>
+
+  <h2 class="mt-10" style="margin-top:64px">Xem nhanh trên thiết bị</h2>
+  <div class="devices">
+    <div class="device"><div class="device__frame"><iframe src="landing.html?notes=0" width="375" height="740" title="Landing mobile"></iframe></div><span>Mobile 375 × 740</span></div>
+    <div class="device device--desk"><div class="device__frame"><div class="scale"><iframe src="landing.html?notes=0" title="Landing desktop"></iframe></div></div><span>Desktop 1440 × 900 (thu nhỏ 50%)</span></div>
+  </div>
+
+  <h2 style="margin-top:48px">Cần anh/chị quyết định khi review</h2>
+  <div class="checklist">
+    <label><input type="checkbox"><span><b>Font tiêu đề:</b> Playfair Display (đề xuất) hay Lora? – xem Style guide mục 2.</span></label>
+    <label><input type="checkbox"><span><b>Bảng màu</b> Bordeaux / Champagne Gold / Cream có đúng cảm giác mong muốn?</span></label>
+    <label><input type="checkbox"><span><b>Thứ tự section</b> trên Landing (wireframe) – có muốn đưa Sản phẩm lên trước Giới thiệu?</span></label>
+    <label><input type="checkbox"><span><b>Form:</b> 1 sản phẩm / lần gửi; hình thức nhận không chọn sẵn; Phường/Xã có bắt buộc?</span></label>
+    <label><input type="checkbox"><span><b>Nội dung nháp</b> (Hero, Giới thiệu, Lý do lựa chọn, FAQ) – sửa câu chữ nào?</span></label>
+    <label><input type="checkbox"><span><b>Admin:</b> các màn hình và trường thông tin đã đủ cho nhân viên chưa?</span></label>
+  </div>
+</div>
+<script src="assets/prototype.js"></script>
+</body>
+</html>

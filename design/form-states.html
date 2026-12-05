@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trạng thái form đặt hàng | Prototype</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/prototype.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Bỏ qua tới nội dung</a>
+
+<!-- ================= 1. HEADER ================= -->
+<header class="header">
+  <div class="container header__bar">
+    <a class="logo" href="landing.html#top" aria-label="Trang chủ">
+      <span class="logo__mark">LOGO</span>
+      <span class="logo__text"><span class="logo__name">[Tên thương hiệu]</span><span class="logo__tag">Gà Đông Tảo</span></span>
+    </a>
+    <nav class="nav" aria-label="Điều hướng chính">
+      <a href="landing.html#san-pham">Sản phẩm</a>
+      <a href="landing.html#gioi-thieu">Giới thiệu</a>
+      <a href="landing.html#quy-trinh">Quy trình</a>
+      <a href="landing.html#lien-he">Liên hệ</a>
+    </nav>
+    <div class="header__cta">
+      <a class="btn btn--outline btn--sm btn--call-text" href="tel:" data-track="click_phone" data-loc="header"><svg class="ic"><use href="#i-phone"/></svg>[Hotline]</a>
+      <a class="icon-btn" href="tel:" aria-label="Gọi điện" data-track="click_phone" data-loc="header"><svg class="ic"><use href="#i-phone"/></svg></a>
+      <a class="btn btn--primary btn--sm header__order" href="landing.html#dat-hang" data-track="click_order" data-loc="header" data-order="">Đặt hàng</a>
+      <button class="icon-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="mnav" aria-label="Mở menu" style="display:grid"><svg class="ic"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <nav class="mobile-nav" id="mnav" aria-label="Menu di động">
+    <a href="landing.html#san-pham">Sản phẩm</a>
+    <a href="landing.html#gioi-thieu">Giới thiệu</a>
+    <a href="landing.html#lam-thit-ho">Làm thịt hộ miễn phí</a>
+    <a href="landing.html#quy-trinh">Quy trình</a>
+    <a href="landing.html#hoi-dap">Hỏi đáp</a>
+    <a href="landing.html#lien-he">Liên hệ</a>
+  </nav>
+</header>
+<style>@media (min-width:1024px){[data-menu-toggle]{display:none!important}}</style>
+
+<main id="main">
+<style>
+  .states { display:grid; gap:24px; padding-bottom: var(--section-y); }
+  @media (min-width:900px){ .states{ grid-template-columns:1fr 1fr; } }
+  .state h2 { font: 700 .8rem/1 var(--font-body); letter-spacing:.14em; text-transform:uppercase; color:var(--gold-700); margin-bottom:12px; }
+  .state .form-card { box-shadow: var(--shadow-sm); }
+  .state .service-box, .state .service-group { display:block; }
+</style>
+<div class="container">
+  <div class="section__head" style="margin-top:48px">
+    <span class="eyebrow">Phase 1 · Form đặt hàng</span>
+    <h1 style="font-size:var(--fs-h2)">Các trạng thái của form</h1>
+    <p>Ảnh chụp tĩnh từng trạng thái để review. Form tương tác đầy đủ ở <a href="landing.html#dat-hang">Landing Page</a>.</p>
+  </div>
+
+  <div class="states">
+    <!-- 1 -->
+    <section class="state">
+      <h2>1 · Chọn Gà biếu sống – chưa chọn hình thức nhận</h2>
+      <div class="form-card">
+        <fieldset class="fieldset service-group is-visible">
+          <legend class="legend">Hình thức nhận <span class="req">*</span></legend>
+          <div class="rcards rcards--service">
+            <label class="rcard"><input type="radio" name="s1"><span class="rcard__icon"><svg class="ic"><use href="#i-leaf"/></svg></span><span><span class="rcard__name">Nhận gà sống</span><br><span class="rcard__meta">Giao gà còn sống</span></span><span class="rcard__dot"></span></label>
+            <label class="rcard"><input type="radio" name="s1"><span class="rcard__icon"><svg class="ic"><use href="#i-vacuum"/></svg></span><span><span class="rcard__name">Làm thịt hộ <span class="rcard__free">MIỄN PHÍ</span></span><br><span class="rcard__meta">Hút chân không nguyên con</span></span><span class="rcard__dot"></span></label>
+          </div>
+        </fieldset>
+        <p class="note">Không chọn sẵn (D-014). Nhóm này chỉ xuất hiện khi sản phẩm là Gà Đông Tảo biếu (sống).</p>
+      </div>
+    </section>
+    <!-- 2 -->
+    <section class="state">
+      <h2>2 · Đã chọn Làm thịt hộ miễn phí</h2>
+      <div class="form-card">
+        <fieldset class="fieldset">
+          <legend class="legend">Hình thức nhận <span class="req">*</span></legend>
+          <div class="rcards rcards--service">
+            <label class="rcard"><input type="radio" name="s2"><span class="rcard__icon"><svg class="ic"><use href="#i-leaf"/></svg></span><span><span class="rcard__name">Nhận gà sống</span><br><span class="rcard__meta">Giao gà còn sống</span></span><span class="rcard__dot"></span></label>
+            <label class="rcard"><input type="radio" name="s2" checked><span class="rcard__icon"><svg class="ic"><use href="#i-vacuum"/></svg></span><span><span class="rcard__name">Làm thịt hộ <span class="rcard__free">MIỄN PHÍ</span></span><br><span class="rcard__meta">Hút chân không nguyên con</span></span><span class="rcard__dot"></span></label>
+          </div>
+          <div class="service-box is-visible"><p>Làm sạch, không chế biến, hút chân không nguyên con, không chặt nhỏ.</p><div class="fee"><span>Phí dịch vụ làm thịt hộ</span><b>0đ</b></div></div>
+        </fieldset>
+        <div class="summary" style="margin-bottom:0">
+          <div class="summary__row"><span>Sản phẩm</span><span>Gà Đông Tảo biếu (sống)</span></div>
+          <div class="summary__row"><span>Số lượng</span><span>2 [đơn vị]</span></div>
+          <div class="summary__row"><span>Hình thức nhận</span><span>Làm thịt hộ miễn phí</span></div>
+          <div class="summary__row"><span>Phí làm thịt hộ</span><span style="color:var(--success-700)">0đ</span></div>
+          <div class="summary__row summary__total"><span>Tạm tính</span><span>Nhân viên báo giá</span></div>
+        </div>
+      </div>
+    </section>
+    <!-- 3 -->
+    <section class="state">
+      <h2>3 · Lỗi kiểm tra dữ liệu (validation)</h2>
+      <div class="form-card">
+        <div class="alert alert--error" role="alert"><svg class="ic"><use href="#i-alert"/></svg><div><strong>Vui lòng kiểm tra lại 2 thông tin</strong>Các ô được đánh dấu đỏ bên dưới.</div></div>
+        <div class="field is-invalid"><label class="label">Số điện thoại <span class="req">*</span></label><input class="input" value="091234"><p class="error-msg"><svg class="ic"><use href="#i-alert"/></svg>Số điện thoại chưa đúng (10 số, bắt đầu bằng 0).</p></div>
+        <div class="field is-invalid" style="margin-bottom:0"><label class="label">Địa chỉ chi tiết <span class="req">*</span></label><input class="input" placeholder="Số nhà, ngõ, đường, thôn/xóm"><p class="error-msg"><svg class="ic"><use href="#i-alert"/></svg>Vui lòng nhập địa chỉ chi tiết.</p></div>
+        <p class="note">Lỗi hiện dưới từng ô, focus vào ô lỗi đầu tiên, dữ liệu đã nhập được giữ nguyên. Server dùng cùng schema Zod.</p>
+      </div>
+    </section>
+    <!-- 4 -->
+    <section class="state">
+      <h2>4 · Đang gửi (loading)</h2>
+      <div class="form-card">
+        <div class="summary" style="margin-top:0"><div class="summary__row"><span>Sản phẩm</span><span>Chân gà Đông Tảo tươi</span></div><div class="summary__row"><span>Số lượng</span><span>3 [đơn vị]</span></div></div>
+        <button class="btn btn--primary btn--lg btn--block is-loading" disabled><span class="spinner"></span> Đang gửi…</button>
+        <p class="note">Nút bị khóa để chống gửi 2 lần (+ idempotency key). Mọi ô nhập bị khóa trong lúc gửi.</p>
+      </div>
+    </section>
+    <!-- 5 -->
+    <section class="state">
+      <h2>5 · Lỗi máy chủ / mất mạng</h2>
+      <div class="form-card">
+        <div class="alert alert--error" role="alert"><svg class="ic"><use href="#i-alert"/></svg><div><strong>Chưa gửi được yêu cầu</strong>Có lỗi kết nối. Thông tin bạn nhập vẫn được giữ – vui lòng thử lại, hoặc gọi <a href="tel:">[Hotline]</a> / nhắn <a href="#">Zalo</a> để đặt ngay.</div></div>
+        <button class="btn btn--primary btn--lg btn--block">Thử gửi lại</button>
+        <p class="note">Không bắn form_submit / lead_success khi backend chưa lưu thành công.</p>
+      </div>
+    </section>
+    <!-- 6 -->
+    <section class="state">
+      <h2>6 · Gửi quá nhiều lần (rate limit)</h2>
+      <div class="form-card">
+        <div class="alert alert--warning" role="alert"><svg class="ic"><use href="#i-clock"/></svg><div><strong>Bạn vừa gửi nhiều yêu cầu</strong>Vui lòng thử lại sau ít phút, hoặc gọi <a href="tel:">[Hotline]</a> để được hỗ trợ ngay.</div></div>
+        <p class="note">Thông điệp lịch sự, không tiết lộ cơ chế chống spam. Nghi spam (honeypot) → trả về giống thành công nhưng không lưu? <b>Không</b> – đề xuất trả lỗi chung để không lừa người dùng thật bị nhận nhầm.</p>
+      </div>
+    </section>
+    <!-- 7 -->
+    <section class="state">
+      <h2>7 · Khu vực chưa xác nhận giao (cảnh báo mềm)</h2>
+      <div class="form-card">
+        <div class="field" style="margin-bottom:12px"><label class="label">Tỉnh/Thành phố <span class="req">*</span></label><select class="select"><option>Tỉnh … (ví dụ)</option></select></div>
+        <div class="alert alert--info" style="margin-bottom:0"><svg class="ic"><use href="#i-info"/></svg><div>Khu vực này cần nhân viên xác nhận khả năng giao <b>gà sống</b>. Bạn vẫn có thể gửi yêu cầu – chúng tôi sẽ gọi lại tư vấn.</div></div>
+        <p class="note">FR-F13 (Should). Không chặn khách; chỉ hiện khi vùng × nhóm vận chuyển = CONTACT/NOT_SUPPORTED trong Admin.</p>
+      </div>
+    </section>
+    <!-- 8 -->
+    <section class="state">
+      <h2>8 · Thành công</h2>
+      <div class="form-card center">
+        <div class="thanks__icon" style="margin-bottom:16px"><svg class="ic ic--lg"><use href="#i-check"/></svg></div>
+        <strong>Chuyển sang trang cảm ơn</strong>
+        <p class="small muted mt-4">Hiển thị mã yêu cầu, các bước tiếp theo, nút Gọi/Zalo.</p>
+        <a class="btn btn--outline btn--sm mt-6" href="cam-on.html">Xem trang cảm ơn</a>
+      </div>
+    </section>
+  </div>
+</div>
+</main>
+
+<!-- ================= 12. FOOTER ================= -->
+<footer class="footer" id="lien-he">
+  <div class="container">
+    <div class="footer__grid">
+      <div class="footer__brand">
+        <a class="logo" href="landing.html#top"><span class="logo__mark">LOGO</span><span class="logo__text"><span class="logo__name">[Tên thương hiệu]</span><span class="logo__tag" style="color:var(--gold-300)">Gà Đông Tảo</span></span></a>
+        <p class="mt-6 small" style="max-width:36ch">[Mô tả ngắn thương hiệu – chủ cung cấp]</p>
+        <div class="socials mt-6"><a href="#" aria-label="Facebook">f</a><a href="#" aria-label="Zalo">Za</a><a href="#" aria-label="TikTok">Tk</a><a href="#" aria-label="YouTube">Yt</a></div>
+      </div>
+      <div>
+        <h4>Liên hệ</h4>
+        <ul>
+          <li><svg class="ic"><use href="#i-phone"/></svg><a href="tel:" data-track="click_phone" data-loc="footer">[Hotline]</a></li>
+          <li><svg class="ic"><use href="#i-chat"/></svg><a href="#" data-track="click_zalo" data-loc="footer">Zalo: [link]</a></li>
+          <li><svg class="ic"><use href="#i-pin"/></svg><span>[Địa chỉ]</span></li>
+          <li><svg class="ic"><use href="#i-clock"/></svg><span>[Giờ làm việc]</span></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Sản phẩm</h4>
+        <ul>
+          <li><a href="product.html?sp=ga-dong-tao-u-muoi">Gà Đông Tảo ủ muối</a></li>
+          <li><a href="product.html?sp=ga-dong-tao-bieu-song">Gà Đông Tảo biếu (sống)</a></li>
+          <li><a href="product.html?sp=chan-ga-dong-tao-u-muoi">Chân gà Đông Tảo ủ muối</a></li>
+          <li><a href="product.html?sp=chan-ga-dong-tao-tuoi">Chân gà Đông Tảo tươi</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Thông tin</h4>
+        <ul>
+          <li><a href="#">Giới thiệu</a></li>
+          <li><a href="#">Quy trình sơ chế</a></li>
+          <li><a href="#">Chính sách bảo mật</a></li>
+          <li><a href="#">Chính sách vận chuyển</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 [Tên doanh nghiệp] · MST: [—] · [Thông tin pháp lý]</span>
+      <span>Ảnh trên trang là ảnh chụp thực tế sản phẩm.</span>
+    </div>
+    <p class="note">Mọi mục footer cấu hình trong Admin → Cài đặt; mục trống tự ẩn. Câu “Ảnh … thực tế” chỉ hiển thị khi toàn bộ ảnh đã là ảnh thật (cờ is_real_photo).</p>
+  </div>
+</footer>
+
+<!-- Mobile CTA bar -->
+<nav class="mcta" data-subpage aria-label="Liên hệ nhanh">
+  <a href="tel:" data-track="click_phone" data-loc="mobile_bar"><svg class="ic"><use href="#i-phone"/></svg>Gọi</a>
+  <a class="mcta__zalo" href="#" data-track="click_zalo" data-loc="mobile_bar"><svg class="ic"><use href="#i-chat"/></svg>Zalo</a>
+  <a class="mcta__order" href="landing.html#dat-hang" data-track="click_order" data-loc="mobile_bar" data-order="">Đặt hàng <svg class="ic"><use href="#i-arrow"/></svg></a>
+</nav>
+
+<script src="assets/prototype.js"></script>
+</body>
+</html>

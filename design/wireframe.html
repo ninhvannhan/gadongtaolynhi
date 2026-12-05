@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireframe lo-fi – Prototype Phase 1</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  body { margin: 0; font: 14px/1.5 system-ui, "Segoe UI", sans-serif; background: #F2F2F0; color: #333; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 32px 20px 80px; }
+  h1 { font-size: 24px; margin: 8px 0; } p.intro { color: #666; max-width: 70ch; }
+  .cols { display: grid; gap: 40px; grid-template-columns: 1fr; margin-top: 24px; }
+  @media (min-width: 1000px) { .cols { grid-template-columns: 340px 1fr; align-items: start; } }
+  .frame { background: #fff; border: 2px solid #999; border-radius: 12px; padding: 10px; }
+  .frame h2 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #777; margin: 0 0 10px; }
+  .s { border: 1.5px dashed #AAA; border-radius: 6px; padding: 8px; margin-bottom: 8px; background: #FAFAFA; position: relative; }
+  .s > .t { position: absolute; top: -9px; left: 8px; background: #fff; padding: 0 6px; font-size: 11px; font-weight: 700; color: #6B1E2E; }
+  .b { background: #DDD; border-radius: 4px; display: grid; place-items: center; color: #777; font-size: 11px; text-align: center; }
+  .l { height: 8px; background: #CCC; border-radius: 4px; margin: 6px 0; } .l.h { height: 16px; background: #999; } .l.w60 { width: 60%; } .l.w40 { width: 40%; } .l.w80 { width: 80%; }
+  .btn { display: inline-block; height: 22px; min-width: 70px; border-radius: 4px; background: #6B1E2E; color: #fff; font-size: 10px; line-height: 22px; text-align: center; padding: 0 6px; margin: 4px 4px 0 0; }
+  .btn.o { background: #fff; color: #6B1E2E; border: 1px solid #6B1E2E; }
+  .g { display: grid; gap: 6px; } .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3,1fr); } .g4 { grid-template-columns: repeat(4,1fr); } .g6 { grid-template-columns: repeat(6,1fr); }
+  .dark { background: #3F0F1B; } .dark .l { background: #7a4a55; } .dark .l.h { background: #D9C392; } .dark .b { background: #5a2333; color: #D9C392; }
+  .bar { position: sticky; bottom: 0; display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 2px; margin-top: 8px; }
+  .bar span { background: #fff; border: 1px solid #999; height: 30px; display: grid; place-items: center; font-size: 10px; } .bar span:last-child { background: #6B1E2E; color: #fff; }
+  .cols > * { min-width: 0; } .desk { overflow-x: auto; } .desk > .s { min-width: 860px; }
+  .ann { font-size: 11px; color: #8A5A00; background: #FFF4B8; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a href="index.html">← Mục lục prototype</a>
+  <h1>Wireframe lo-fi – Landing Page</h1>
+  <p class="intro">Bố cục và thứ tự 12 section, không màu sắc/ảnh. Dùng để duyệt <b>cấu trúc thông tin</b> trước khi xem bản hi-fi. Bên trái: mobile 375px · Bên phải: desktop 1440px.</p>
+  <div class="cols">
+    <!-- MOBILE -->
+    <div class="frame"><h2>Mobile 375</h2>
+      <div class="s"><span class="t">1 Header</span><div class="g" style="grid-template-columns:1fr auto auto"><div class="l h w60"></div><span class="btn o" style="min-width:24px">☎</span><span class="btn o" style="min-width:24px">≡</span></div></div>
+      <div class="s"><span class="t">2 Hero</span><div class="b" style="height:120px">Ảnh gà 3:2</div><div class="l w40"></div><div class="l h"></div><div class="l h w60"></div><div class="l"></div><div class="l w80"></div><span class="btn" style="width:100%">Tư vấn &amp; đặt hàng</span><span class="btn o" style="width:100%">Xem sản phẩm</span><div class="l w60"></div></div>
+      <div class="s"><span class="t">3 Giới thiệu</span><div class="b" style="height:90px">Ảnh chân gà</div><div class="l h w80"></div><div class="l"></div><div class="l"></div><div class="l w60"></div><div class="b" style="height:30px">Nguồn gốc (ẩn nếu chưa xác minh)</div></div>
+      <div class="s"><span class="t">4 Sản phẩm ×4 (1 cột)</span><div class="g"><div class="b" style="height:70px">Card 1</div><div class="b" style="height:70px;outline:2px solid #B8975A">Card 2 – Gà biếu (nhấn)</div><div class="b" style="height:70px">Card 3</div><div class="b" style="height:70px">Card 4</div></div><span class="ann">Mỗi card: ảnh · tên · mô tả · quy cách · giá · [Chi tiết] [Đặt hàng]</span></div>
+      <div class="s dark"><span class="t">5 Làm thịt hộ miễn phí</span><div class="l h w80"></div><div class="l"></div><div class="g">
+        <div class="b" style="height:26px">01 Chọn gà</div><div class="b" style="height:26px">02 Yêu cầu làm thịt hộ</div><div class="b" style="height:26px">03 Làm sạch</div><div class="b" style="height:26px">04 Hút chân không</div><div class="b" style="height:26px">05 Bảo quản lạnh</div><div class="b" style="height:26px">06 Bàn giao</div></div><div class="b" style="height:30px;margin-top:6px">Bao gồm / Không bao gồm</div><span class="btn" style="width:100%;background:#FBF8F2;color:#6B1E2E">Đặt gà biếu</span></div>
+      <div class="s"><span class="t">6 Nguồn gốc &amp; quy trình (tabs)</span><div class="g g3"><span class="btn o">Lựa chọn</span><span class="btn o">Chuẩn bị</span><span class="btn o">Sơ chế</span></div><div class="b" style="height:70px">Ảnh</div><div class="l"></div></div>
+      <div class="s"><span class="t">7 Đóng gói &amp; bảo quản</span><div class="g"><div class="b" style="height:40px">Sống</div><div class="b" style="height:40px">Tươi &amp; đã sơ chế</div><div class="b" style="height:40px">Ủ muối</div></div><div class="l w80"></div></div>
+      <div class="s"><span class="t">8 Lý do lựa chọn</span><div class="g"><div class="b" style="height:24px">×6 lợi ích</div></div></div>
+      <div class="s"><span class="t">9 Hình ảnh thực tế</span><div class="g g2"><div class="b" style="height:60px"></div><div class="b" style="height:60px"></div><div class="b" style="height:60px"></div><div class="b" style="height:60px"></div></div></div>
+      <div class="s"><span class="t">10 FAQ</span><div class="g"><div class="l h"></div><div class="l h"></div><div class="l h"></div><div class="l h w80"></div></div></div>
+      <div class="s"><span class="t">11 Form đặt hàng</span><div class="l h w80"></div><div class="b" style="height:24px">Gọi · Zalo</div><div class="b" style="height:110px">Form: Sản phẩm → (Hình thức nhận) → SL → Tên → SĐT → Tỉnh → Phường → Địa chỉ → Ghi chú → Tóm tắt → Đồng ý → [Gửi]</div></div>
+      <div class="s dark"><span class="t">12 Footer</span><div class="l w60"></div><div class="l"></div><div class="l w80"></div></div>
+      <div class="bar"><span>☎ Gọi</span><span>Zalo</span><span>Đặt hàng →</span></div>
+      <span class="ann">Thanh CTA cố định đáy, ẩn khi form trong màn hình</span>
+    </div>
+
+    <!-- DESKTOP -->
+    <div class="frame desk"><h2>Desktop 1440 (cuộn ngang trên màn hình nhỏ)</h2>
+      <div class="s"><span class="t">1 Header sticky</span><div class="g" style="grid-template-columns:200px 1fr auto auto;align-items:center"><div class="l h"></div><div style="display:flex;gap:12px;justify-content:center"><div class="l" style="width:60px"></div><div class="l" style="width:60px"></div><div class="l" style="width:60px"></div><div class="l" style="width:60px"></div></div><span class="btn o">☎ Hotline</span><span class="btn">Đặt hàng</span></div></div>
+      <div class="s"><span class="t">2 Hero</span><div class="g g2" style="align-items:center"><div><div class="l w40"></div><div class="l h"></div><div class="l h w80"></div><div class="l"></div><div class="l w80"></div><span class="btn">Tư vấn &amp; đặt hàng</span><span class="btn o">Xem sản phẩm</span><div class="l w60" style="margin-top:12px"></div></div><div class="b" style="height:220px">Ảnh gà (LCP) + nhãn “Làm thịt hộ miễn phí”</div></div></div>
+      <div class="s"><span class="t">3 Giới thiệu</span><div class="g" style="grid-template-columns:.9fr 1.1fr"><div class="b" style="height:160px">Ảnh</div><div><div class="l h w80"></div><div class="l"></div><div class="g g3" style="margin-top:8px"><div class="b" style="height:40px">Là gì</div><div class="b" style="height:40px">Giá trị</div><div class="b" style="height:40px">Khác biệt</div></div><div class="b" style="height:28px;margin-top:6px">Nguồn gốc đã xác minh</div></div></div></div>
+      <div class="s"><span class="t">4 Sản phẩm – 4 cột</span><div class="g g4"><div class="b" style="height:130px">Ủ muối</div><div class="b" style="height:130px;outline:2px solid #B8975A">Gà biếu sống</div><div class="b" style="height:130px">Chân ủ muối</div><div class="b" style="height:130px">Chân tươi</div></div></div>
+      <div class="s dark"><span class="t">5 Làm thịt hộ miễn phí</span><div style="text-align:center"><div class="l h" style="width:40%;margin:6px auto"></div><div class="l" style="width:60%;margin:6px auto"></div></div><div class="g g3"><div class="b" style="height:60px">01</div><div class="b" style="height:60px">02</div><div class="b" style="height:60px">03</div><div class="b" style="height:60px">04</div><div class="b" style="height:60px">05</div><div class="b" style="height:60px">06</div></div><div class="g g2" style="margin-top:6px"><div class="b" style="height:30px">Bao gồm</div><div class="b" style="height:30px">Không bao gồm</div></div></div>
+      <div class="s"><span class="t">6 Nguồn gốc &amp; quy trình</span><div class="g g2"><div class="b" style="height:100px">Ảnh tab</div><div><div class="l h w60"></div><div class="l"></div><div class="l w80"></div></div></div></div>
+      <div class="s"><span class="t">7 Đóng gói &amp; bảo quản – 3 cột so sánh</span><div class="g g3"><div class="b" style="height:80px">Sống</div><div class="b" style="height:80px">Tươi &amp; sơ chế</div><div class="b" style="height:80px">Ủ muối</div></div><div class="l w80"></div></div>
+      <div class="s"><span class="t">8 Lý do lựa chọn – 3×2</span><div class="g g3"><div class="b" style="height:40px"></div><div class="b" style="height:40px"></div><div class="b" style="height:40px"></div><div class="b" style="height:40px"></div><div class="b" style="height:40px"></div><div class="b" style="height:40px"></div></div></div>
+      <div class="s"><span class="t">9 Hình ảnh thực tế (lọc theo tab)</span><div class="g g4"><div class="b" style="height:130px;grid-row:span 2">Dọc</div><div class="b" style="height:60px"></div><div class="b" style="height:60px"></div><div class="b" style="height:60px"></div><div class="b" style="height:60px"></div><div class="b" style="height:60px;grid-column:span 2"></div></div></div>
+      <div class="s"><span class="t">10 FAQ – accordion giữa trang</span><div style="width:65%;margin:0 auto"><div class="l h"></div><div class="l h"></div><div class="l h"></div></div></div>
+      <div class="s"><span class="t">11 Form đặt hàng</span><div class="g" style="grid-template-columns:.8fr 1.2fr"><div><div class="l h w80"></div><div class="l"></div><div class="b" style="height:50px">3 bước</div><div class="b" style="height:40px;margin-top:6px">Gọi · Zalo</div><span class="ann">Cột trái dính khi cuộn</span></div><div class="b" style="height:220px">Form (sản phẩm dạng thẻ 2 cột, hình thức nhận 2 thẻ, tên/SĐT 2 cột, tỉnh/phường 2 cột) + Tóm tắt + [Gửi]</div></div></div>
+      <div class="s dark"><span class="t">12 Footer – 4 cột</span><div class="g g4"><div class="l"></div><div class="l"></div><div class="l"></div><div class="l"></div></div></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
