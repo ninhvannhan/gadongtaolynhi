@@ -41,6 +41,18 @@ describe("createInquiryInputSchema", () => {
     expect(r.items[0]).not.toHaveProperty("unitPrice");
   });
 
+  it("báo thiếu hình thức nhận cùng lúc với lỗi các trường khác (hồi quy Phase 3)", () => {
+    const e = errorsOf({
+      ...valid,
+      customerName: "",
+      address: "",
+      items: [{ productCode: "GA_BIEU_SONG", quantity: 1, serviceType: null }],
+    });
+    expect(e["items.0.serviceType"]).toBe("Vui lòng chọn hình thức nhận.");
+    expect(e.customerName).toBe("Vui lòng nhập họ tên.");
+    expect(e.address).toBe("Vui lòng nhập địa chỉ chi tiết.");
+  });
+
   it("gà biếu sống thiếu hình thức nhận", () => {
     expect(errorsOf({ ...valid, items: [{ productCode: "GA_BIEU_SONG", quantity: 1 }] })).toEqual({
       "items.0.serviceType": "Vui lòng chọn hình thức nhận.",

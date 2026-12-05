@@ -8,8 +8,8 @@
 |---|---|---|---|
 | 0 | Discovery | Bộ tài liệu `docs/` | ✅ Đã duyệt 2026-12-05 |
 | 1 | UX/UI | Design system, wireframe, mockup Landing (desktop/mobile), form, CTA, Admin, shot list ảnh | ✅ Đã duyệt 2026-12-05 |
-| 2 | Architecture | Khởi tạo repo, schema Prisma + migration, Zod schemas, state machine + unit test, auth design | ⏳ Đã bàn giao – chờ duyệt schema & API |
-| 3 | Frontend | Landing, responsive, form, CTA, trang cảm ơn, 4 trang sản phẩm, trang nội dung (blog nếu duyệt) | ✋ Demo local |
+| 2 | Architecture | Khởi tạo repo, schema Prisma + migration, Zod schemas, state machine + unit test, auth design | ✅ Đã duyệt 2026-12-05 (tag `phase-2-approved`) |
+| 3 | Frontend | Landing, responsive, form, CTA, trang cảm ơn, 4 trang sản phẩm, trang nội dung (blog nếu duyệt) | ⏳ Đã bàn giao – chờ demo local ([phase-3-frontend.md](phase-3-frontend.md)) |
 | 4 | Backend | Form submission, inquiry, product, content, user, notification, tracking | ✋ Demo luồng end-to-end |
 | 5 | Admin | Dashboard, yêu cầu, sơ chế, sản phẩm, nội dung, người dùng, báo cáo, vận chuyển | ✋ UAT với nhân viên |
 | 6 | Testing | Responsive, form, validation, spam, quyền, SEO, Lighthouse, security, backup/restore | ✋ Báo cáo kiểm thử có số đo thật |
@@ -67,5 +67,5 @@ Hình thức trình bày (chọn 1 – `[CẦN XÁC NHẬN]`):
 
 - Chưa có ảnh thật → UI dùng placeholder, cần buổi chụp ảnh trước go-live.
 - Chưa có giá / mô hình giá gà sống → chặn hoàn thiện card & form.
-- Chưa có Docker → chặn Phase 2 (dev DB).
+- Chưa có Docker → dev dùng `prisma dev` (D-028); Docker vẫn cần cho Phase 7.
 - Dữ liệu địa giới 2 cấp cần nguồn chuẩn.

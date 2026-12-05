@@ -4,18 +4,31 @@
  */
 import { z } from "zod";
 
-const serverEnvSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  SITE_URL: z.url(),
-  DATABASE_URL: z.string().startsWith("postgres"),
-  SESSION_SECRET: z.string().min(32, "SESSION_SECRET cần ≥ 32 ký tự ngẫu nhiên"),
-  IP_HASH_SALT: z.string().min(16),
-  ROBOTS_ALLOW_INDEX: z
-    .enum(["true", "false"])
-    .default("false")
-    .transform((v) => v === "true"),
-  LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
-});
+const serverEnvSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    SITE_URL: z.url(),
+    DATABASE_URL: z.string().startsWith("postgres"),
+    SESSION_SECRET: z.string().min(32, "SESSION_SECRET cần ≥ 32 ký tự ngẫu nhiên"),
+    IP_HASH_SALT: z.string().min(16),
+    ROBOTS_ALLOW_INDEX: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
+    LOG_LEVEL: z.enum(["fatal", "error", "warn", "info", "debug", "trace"]).default("info"),
+    /**
+     * Chế độ xem trước (D-026): hiển thị cả sản phẩm chưa xuất bản/chưa có giá và FAQ nháp
+     * để review giao diện. Bị cấm ở production.
+     */
+    CONTENT_PREVIEW: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
+  })
+  .refine((env) => !(env.NODE_ENV === "production" && env.CONTENT_PREVIEW), {
+    path: ["CONTENT_PREVIEW"],
+    message: "Không được bật CONTENT_PREVIEW ở production",
+  });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
 

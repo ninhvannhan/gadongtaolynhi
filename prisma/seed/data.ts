@@ -4,6 +4,10 @@
  */
 import { PRODUCT_CATALOG } from "../../src/modules/product/domain/catalog";
 import { BUTCHER_SERVICE_DESCRIPTION } from "../../src/modules/inquiry/domain/service-rules";
+import type { LandingSectionKey, landingContentSchemas } from "../../src/modules/content/landing-content";
+import type { z } from "zod";
+
+type LandingContentInput<K extends LandingSectionKey> = z.input<(typeof landingContentSchemas)[K]>;
 
 export const ROLE_SEED = [
   { code: "OWNER", name: "Chủ kinh doanh", description: "Toàn quyền, xác nhận thông tin pháp lý/nguồn gốc" },
@@ -25,6 +29,114 @@ export const PRODUCT_SEED = PRODUCT_CATALOG.map((p) => ({
   isPublished: false,
 }));
 
+/**
+ * Nội dung nháp các section – lấy nguyên văn từ docs/microcopy.md (Phase 1, đã duyệt).
+ * Chỉ dựa trên nghiệp vụ đã chốt: KHÔNG có nguồn gốc, chứng nhận, nhiệt độ/hạn bảo quản, vùng giao.
+ * Admin sửa được ở Phase 5; chủ kinh doanh duyệt câu chữ trước go-live.
+ */
+export const LANDING_CONTENT_SEED: { [K in LandingSectionKey]: LandingContentInput<K> } = {
+  hero: {
+    eyebrow: "Đặc sản Gà Đông Tảo",
+    title: "Gà Đông Tảo trang trọng cho mỗi món quà biếu",
+    titleEmphasis: "trang trọng",
+    description:
+      "Gà biếu sống, gà ủ muối, chân gà ủ muối và chân gà tươi – giá niêm yết rõ ràng. Nhận gà sống hoặc để chúng tôi làm thịt hộ miễn phí, hút chân không nguyên con.",
+    primaryCtaLabel: "Tư vấn & đặt hàng",
+    secondaryCtaLabel: "Xem sản phẩm",
+    highlights: ["Giá niêm yết minh bạch", "Làm thịt hộ miễn phí", "Nhân viên gọi xác nhận trước khi giao"],
+  },
+  about: {
+    eyebrow: "Giới thiệu",
+    title: "Gà Đông Tảo – đặc sản được chọn làm quà biếu",
+    points: [
+      {
+        title: "Điểm khác biệt",
+        body: "4 nhóm sản phẩm rõ ràng, giá niêm yết, làm thịt hộ miễn phí – làm sạch, không chế biến, hút chân không nguyên con.",
+      },
+    ],
+    origin: { confirmed: false },
+  },
+  products: {
+    eyebrow: "Sản phẩm",
+    title: "Bốn lựa chọn Gà Đông Tảo",
+    description:
+      "Giá niêm yết. Nhân viên sẽ gọi xác nhận giá, phí vận chuyển và khả năng giao trước khi chuẩn bị hàng.",
+  },
+  butcher_service: { eyebrow: "Dịch vụ dành cho Gà Đông Tảo biếu", title: "Làm thịt hộ miễn phí" },
+  origin_process: {
+    eyebrow: "Nguồn gốc & quy trình",
+    title: "Từ lựa chọn đến sơ chế",
+    tabs: [],
+  },
+  packaging: {
+    eyebrow: "Đóng gói & bảo quản",
+    title: "Mỗi loại sản phẩm, một cách bảo quản riêng",
+    description: "Phân biệt rõ sản phẩm sống, tươi/đã sơ chế và đã chế biến.",
+    columns: [
+      { title: "Gà sống", badge: "Sống", appliesTo: "Gà Đông Tảo biếu – nhận gà sống" },
+      {
+        title: "Tươi & đã sơ chế",
+        badge: "Bảo quản lạnh",
+        appliesTo: "Gà làm thịt hộ · Chân gà tươi",
+        packaging: "Gà làm thịt hộ: hút chân không nguyên con, không chặt nhỏ.",
+      },
+      { title: "Ủ muối", badge: "Đã chế biến", appliesTo: "Gà ủ muối · Chân gà ủ muối" },
+    ],
+    policyTitle: "Chính sách vận chuyển",
+    policyBody:
+      "Không phải mọi địa chỉ đều giao được mọi sản phẩm. Nhân viên sẽ xác nhận khả năng giao, đơn vị vận chuyển và phí vận chuyển khi gọi lại cho bạn.",
+  },
+  reasons: {
+    eyebrow: "Lý do lựa chọn",
+    title: "Rõ ràng từ lúc đặt đến lúc nhận",
+    items: [
+      {
+        icon: "tag",
+        title: "Giá niêm yết minh bạch",
+        body: "Giá từng sản phẩm hiển thị công khai trên trang.",
+      },
+      {
+        icon: "gift",
+        title: "Làm thịt hộ miễn phí",
+        body: "Phí dịch vụ 0đ cho Gà Đông Tảo biếu khi bạn chọn làm thịt hộ.",
+      },
+      {
+        icon: "vacuum",
+        title: "Hút chân không nguyên con",
+        body: "Làm sạch, không chế biến, không chặt nhỏ – giữ nguyên con để biếu tặng.",
+      },
+      {
+        icon: "phone",
+        title: "Xác nhận trước khi giao",
+        body: "Nhân viên gọi xác nhận thông tin, khả năng giao và phí vận chuyển.",
+      },
+      {
+        icon: "user",
+        title: "Đặt hàng đơn giản",
+        body: "Gọi điện, nhắn Zalo hoặc gửi form – không cần tạo tài khoản.",
+      },
+      {
+        icon: "box",
+        title: "Bốn lựa chọn rõ ràng",
+        body: "Sống, tươi, ủ muối – mỗi loại có thông tin bảo quản riêng.",
+      },
+    ],
+  },
+  gallery: { eyebrow: "Hình ảnh thực tế", title: "Sản phẩm, đóng gói và giao hàng" },
+  faq: { eyebrow: "Hỏi đáp", title: "Câu hỏi thường gặp" },
+  order_form: {
+    eyebrow: "Đặt hàng",
+    title: "Gửi yêu cầu, chúng tôi gọi lại xác nhận",
+    description:
+      "Bạn chưa cần thanh toán. Nhân viên sẽ liên hệ để xác nhận giá, phí vận chuyển và khả năng giao hàng.",
+    steps: [
+      "Chọn sản phẩm, số lượng và hình thức nhận.",
+      "Để lại tên, số điện thoại và địa chỉ giao.",
+      "Nhân viên gọi xác nhận trước khi chuẩn bị hàng.",
+    ],
+  },
+};
+
 export const LANDING_SECTION_SEED = [
   { key: "hero", sortOrder: 1, isVisible: true },
   { key: "about", sortOrder: 2, isVisible: true },
@@ -36,7 +148,7 @@ export const LANDING_SECTION_SEED = [
   { key: "gallery", sortOrder: 8, isVisible: false },
   { key: "faq", sortOrder: 9, isVisible: true },
   { key: "order_form", sortOrder: 10, isVisible: true },
-] as const;
+] as const satisfies readonly { key: LandingSectionKey; sortOrder: number; isVisible: boolean }[];
 
 /** FAQ trả lời trực tiếp từ nghiệp vụ đã chốt – trạng thái DRAFT chờ chủ duyệt. */
 export const FAQ_SEED = [

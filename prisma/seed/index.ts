@@ -6,6 +6,7 @@
 import { db } from "../../src/lib/db";
 import {
   FAQ_SEED,
+  LANDING_CONTENT_SEED,
   LANDING_SECTION_SEED,
   PAGE_SEED,
   PRODUCT_SEED,
@@ -22,7 +23,10 @@ async function main() {
     await db.product.upsert({ where: { code: p.code }, update: {}, create: p });
   }
   for (const s of LANDING_SECTION_SEED) {
-    await db.landingSection.upsert({ where: { key: s.key }, update: {}, create: s });
+    const content = LANDING_CONTENT_SEED[s.key];
+    await db.landingSection.upsert({ where: { key: s.key }, update: {}, create: { ...s, content } });
+    // Chỉ điền nội dung nháp cho section còn trống – không ghi đè nội dung Admin đã sửa.
+    await db.landingSection.updateMany({ where: { key: s.key, content: { equals: {} } }, data: { content } });
   }
   if ((await db.faq.count()) === 0) {
     await db.faq.createMany({ data: FAQ_SEED.map((f) => ({ ...f, status: "DRAFT" as const })) });

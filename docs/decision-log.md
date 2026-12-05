@@ -31,6 +31,12 @@
 | D-023 | 2026-12-05 | Kiểm thử ràng buộc DB bằng PGlite (Postgres WASM) trong Vitest khi chưa có Docker | Accepted |
 | D-024 | 2026-12-05 | Email Admin lưu chữ thường + CHECK thay cho extension `citext` | Accepted |
 | D-025 | 2026-12-05 | Khóa ngoại kép `(product_id, product_code)` để `product_code` snapshot luôn khớp sản phẩm thật | Accepted |
+| D-026 | 2026-12-05 | Trang public dựng theo request + cache dữ liệu bằng `unstable_cache` có tag (revalidate 300s); build không cần DB | Proposed |
+| D-027 | 2026-12-05 | Chế độ xem trước `CONTENT_PREVIEW` (chỉ dev/staging, bị chặn ở production) để review giao diện khi chưa có giá/nội dung duyệt | Proposed |
+| D-028 | 2026-12-05 | DB dev dùng `prisma dev` (Postgres cục bộ tích hợp trong Prisma CLI) khi chưa có Docker; production vẫn PostgreSQL thật | Proposed |
+| D-029 | 2026-12-05 | Quy cách làm thịt hộ (các bước, gồm/không gồm, phí 0đ) là hằng số domain trong code, Admin không sửa được | Proposed |
+| D-030 | 2026-12-05 | Văn bản marketing Landing lưu `landing_sections.content` (JSON, kiểm tra bằng Zod theo từng section); section sai cấu trúc bị bỏ qua thay vì làm hỏng trang | Proposed |
+| D-031 | 2026-12-05 | Ô Tỉnh/Thành dùng `<select>` gốc (chưa phải combobox tìm kiếm như UX doc) – đổi khi có dữ liệu địa giới đầy đủ | Proposed |
 
 ---
 
@@ -56,6 +62,18 @@
 ### D-008 – 1 sản phẩm / lần gửi
 - Đơn giản trên mobile, tăng tỉ lệ hoàn thành. Khách cần nhiều sản phẩm ghi vào ghi chú hoặc gửi thêm; nhân viên gộp khi gọi. **Cần chủ xác nhận** – nếu khách thường mua combo (vd gà + chân gà làm quà) thì nên cho chọn nhiều sản phẩm.
 
+### D-026 – Dựng theo request + cache có tag
+- Giá, nội dung, liên hệ do Admin sửa ở Phase 5 phải lên trang ngay mà không cần build lại. Mỗi truy vấn đọc qua `cachedQuery()` (`src/lib/cache.ts`): `unstable_cache` với tag (`products`, `settings`, `landing`, `faqs`, `pages`, `seo`, `locations`), hết hạn 300 giây; Admin sẽ gọi `revalidateTag` khi lưu.
+- Giá trị cache phải an toàn với JSON: giá là `number`, ngày là chuỗi ISO.
+- `await connection()` đảm bảo build không chạm DB → build Docker không cần DB.
+
+### D-027 – CONTENT_PREVIEW
+- Seed để mọi sản phẩm **chưa xuất bản, chưa có giá** (đúng BR-P02), nên trang thật sẽ trống cho tới khi chủ nhập giá. Để demo giao diện, `CONTENT_PREVIEW=true` hiện cả sản phẩm/FAQ/trang nháp, có banner "Chế độ xem trước" và nhãn "Chưa xuất bản"/"Nháp".
+- Zod chặn bật ở `NODE_ENV=production`. Sitemap không bao giờ dùng chế độ xem trước.
+
+### D-029 – Quy cách làm thịt hộ là hằng số
+- Brief đã chốt: phí 0đ, làm sạch, không chế biến, hút chân không nguyên con, không chặt. Đây là nghiệp vụ, không phải nội dung marketing → nằm ở `src/modules/inquiry/domain/butcher-service.ts`, DB cũng có CHECK (D-007). Admin chỉ sửa tiêu đề/đoạn dẫn của section.
+
 ### D-014 – Không chọn sẵn hình thức nhận
 - Brief: "Không tự động thay đổi lựa chọn". Chọn sẵn có thể khiến khách gửi nhầm. Bắt khách chọn chủ động đảm bảo dữ liệu đúng ý khách.
 
@@ -78,5 +96,12 @@
 | tsx | 4.23.15 | Chạy seed |
 | @electric-sql/pglite | 0.6.1 | Test DB không cần Docker |
 
-Chưa cài (đúng phase sẽ cài): tailwindcss 4.3.5, shadcn/ui, react-hook-form 7.92.0, @hookform/resolvers 7.0.12 (Phase 3); pino 10.4.0, @node-rs/argon2 2.2.2 (Phase 4); Playwright (Phase 3/6).
+| tailwindcss / @tailwindcss/postcss | 4.3.5 | Phase 3 |
+| react-hook-form / @hookform/resolvers | 7.92.0 / 7.0.12 | Phase 3 |
+| radix-ui | 1.8.2 | Primitive cho component kiểu shadcn/ui (Accordion, Tabs, Slot) – component tự viết trong `src/components/ui` |
+| class-variance-authority / clsx / tailwind-merge | 0.7.1 / 2.1.1 / 3.7.3 | Phase 3 |
+| lucide-react | 1.88.0 | Phase 3 (D-018) |
+| @playwright/test | 1.65.2 | Cài sẵn, chưa tải trình duyệt – E2E ở Phase 6 |
+
+Chưa cài (đúng phase sẽ cài): pino 10.4.0, @node-rs/argon2 2.2.2 (Phase 4).
 `allowScripts` trong package.json chỉ cho phép install script của prisma, @prisma/engines, esbuild.

@@ -1,0 +1,145 @@
+@import "tailwindcss";
+
+/* =========================================================
+   Design tokens – chuyển từ design/assets/tokens.css (Phase 1, đã duyệt)
+   ========================================================= */
+@theme {
+  --color-bordeaux-950: #2a0a12;
+  --color-bordeaux-900: #3f0f1b;
+  --color-bordeaux-800: #551626;
+  --color-bordeaux-700: #6b1e2e;
+  --color-bordeaux-600: #82283b;
+  --color-bordeaux-100: #f1dfe2;
+  --color-bordeaux-50: #f7ecee;
+
+  /* gold-500 KHÔNG dùng cho chữ nhỏ trên nền sáng – dùng gold-700 */
+  --color-gold-700: #8a6a2f;
+  --color-gold-500: #b8975a;
+  --color-gold-300: #d9c392;
+  --color-gold-200: #eaddbe;
+  --color-gold-100: #f4ecda;
+
+  --color-cream-50: #fbf8f2;
+  --color-cream-100: #f4ede1;
+  --color-cream-200: #eae0cf;
+
+  --color-brown-900: #2e211a;
+  --color-brown-700: #4a382d;
+  --color-brown-600: #5c4a3e;
+
+  --color-gray-500: #7a736c;
+  --color-gray-300: #c9c3bb;
+  --color-gray-200: #e3ded7;
+
+  --color-success-700: #2f6b3a;
+  --color-success-50: #eaf3ec;
+  --color-error-700: #a8261b;
+  --color-error-50: #fbedeb;
+  --color-warning-700: #8a5a00;
+  --color-warning-50: #fff6e0;
+  --color-info-700: #2d5677;
+  --color-info-50: #eaf1f7;
+  --color-zalo: #0068ff;
+
+  --font-serif: var(--font-heading), "Times New Roman", serif;
+  --font-sans: var(--font-body), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --text-h1: clamp(2rem, 1.35rem + 2.8vw, 3.5rem);
+  --text-h1--line-height: 1.2;
+  --text-h2: clamp(1.625rem, 1.2rem + 1.8vw, 2.5rem);
+  --text-h2--line-height: 1.2;
+  --text-h3: clamp(1.25rem, 1.1rem + 0.6vw, 1.625rem);
+  --text-h3--line-height: 1.25;
+  --text-lead: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+  --text-lead--line-height: 1.6;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-sm: 0 1px 2px rgba(46, 33, 26, 0.06);
+  --shadow-md: 0 6px 24px -8px rgba(46, 33, 26, 0.18);
+  --shadow-lg: 0 18px 48px -16px rgba(63, 15, 27, 0.28);
+  --shadow-cta: 0 6px 16px -8px rgba(107, 30, 46, 0.7);
+
+  --ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+:root {
+  --header-h: 72px;
+  --mobile-cta-h: 60px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --section-y: clamp(64px, 40px + 6vw, 112px);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: calc(var(--header-h) + 12px);
+    -webkit-text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0ms !important;
+      animation-duration: 0ms !important;
+    }
+  }
+  body {
+    @apply bg-cream-50 font-sans text-brown-900 antialiased;
+    font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+    line-height: 1.65;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-serif font-semibold tracking-[-0.01em] text-balance text-brown-900;
+  }
+  h1 {
+    @apply text-h1;
+  }
+  /* Playfair mặc định dùng chữ số kiểu cổ ("0" giống "o") → giá "0đ" dễ đọc nhầm. Luôn dùng số thẳng hàng. */
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-serif {
+    font-variant-numeric: lining-nums;
+  }
+  h2 {
+    @apply text-h2;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold-500);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: calc(1200px + var(--gutter) * 2);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+@utility section-y {
+  padding-block: var(--section-y);
+}
+
+/* Khối ảnh tạm – KHÔNG dùng ảnh AI/ảnh mạng giả làm ảnh thật */
+@utility img-placeholder {
+  background:
+    repeating-linear-gradient(135deg, rgba(184, 151, 90, 0.1) 0 1px, transparent 1px 14px),
+    linear-gradient(160deg, var(--color-cream-100), var(--color-cream-200));
+}
+@utility img-placeholder-dark {
+  background:
+    repeating-linear-gradient(135deg, rgba(217, 195, 146, 0.1) 0 1px, transparent 1px 14px),
+    linear-gradient(160deg, var(--color-bordeaux-800), var(--color-bordeaux-950));
+}

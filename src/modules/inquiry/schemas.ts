@@ -22,15 +22,34 @@ const optionalText = (max: number) =>
     .nullable()
     .transform((v) => (v ? v : null));
 
-export const inquiryItemInputSchema = z.object({
-  productCode: z.enum(PRODUCT_CODES, { error: "Vui lòng chọn sản phẩm." }),
-  quantity: z.coerce
-    .number({ error: "Vui lòng nhập số lượng." })
-    .int("Số lượng phải là số nguyên.")
-    .min(1, "Số lượng tối thiểu là 1.")
-    .max(999, "Số lượng quá lớn – vui lòng gọi hotline."),
-  serviceType: z.enum(SERVICE_TYPES).optional().nullable(),
-});
+/**
+ * Quy tắc hình thức nhận đặt ở CẤP DÒNG (không phải cấp form): Zod bỏ qua refine của object
+ * khi object đó đã có lỗi, nên nếu đặt ở cấp form thì lỗi "chọn hình thức nhận" chỉ hiện
+ * sau khi khách sửa xong mọi trường khác.
+ */
+export const inquiryItemInputSchema = z
+  .object({
+    productCode: z.enum(PRODUCT_CODES, { error: "Vui lòng chọn sản phẩm." }),
+    quantity: z.coerce
+      .number({ error: "Vui lòng nhập số lượng." })
+      .int("Số lượng phải là số nguyên.")
+      .min(1, "Số lượng tối thiểu là 1.")
+      .max(999, "Số lượng quá lớn – vui lòng gọi hotline."),
+    serviceType: z.enum(SERVICE_TYPES).optional().nullable(),
+  })
+  .superRefine((item, ctx) => {
+    const requires = productRequiresServiceType(item.productCode);
+    if (requires && !item.serviceType) {
+      ctx.addIssue({ code: "custom", path: ["serviceType"], message: "Vui lòng chọn hình thức nhận." });
+    }
+    if (!requires && item.serviceType) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["serviceType"],
+        message: "Sản phẩm này không có lựa chọn hình thức nhận.",
+      });
+    }
+  });
 
 export const trackingInputSchema = z
   .object({
@@ -88,23 +107,6 @@ export const createInquiryInputSchema = z
     idempotencyKey: z.uuid().optional().nullable(),
   })
   .superRefine((data, ctx) => {
-    data.items.forEach((item, i) => {
-      const requires = productRequiresServiceType(item.productCode);
-      if (requires && !item.serviceType) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["items", i, "serviceType"],
-          message: "Vui lòng chọn hình thức nhận.",
-        });
-      }
-      if (!requires && item.serviceType) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["items", i, "serviceType"],
-          message: "Sản phẩm này không có lựa chọn hình thức nhận.",
-        });
-      }
-    });
     const codes = data.items.map((it) => it.productCode);
     if (new Set(codes).size !== codes.length) {
       ctx.addIssue({ code: "custom", path: ["items"], message: "Sản phẩm bị lặp." });
