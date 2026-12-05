@@ -52,6 +52,7 @@
 | D-044 | 2026-12-05 | Không phải OWNER sửa nội dung đã được chủ xác nhận (bảo quản, nguồn gốc, trang cần xác nhận, cài đặt) → hệ thống lưu nội dung và tự bỏ xác nhận, không chặn thao tác; chỉ chặn khi cố tự bật xác nhận | Proposed |
 | D-045 | 2026-12-05 | Xuất CSV yêu cầu: tối đa 5.000 yêu cầu/lần, UTF-8 có BOM (mở đúng trong Excel), chống CSV injection, ghi nhật ký (chỉ bộ lọc + số dòng) | Proposed |
 | D-046 | 2026-12-05 | Chủ kinh doanh vận hành một mình: giữ nguyên phân quyền trong code, chỉ dùng 1 tài khoản OWNER (tạo bằng `npm run user:create-owner`); không tạo tài khoản khác; bỏ UAT theo vai trò, thay bằng chủ tự chạy thử. Cần thêm người → tạo tài khoản trong mục Người dùng, không sửa code | Accepted (chủ đồng ý 2026-12-05) |
+| D-047 | 2026-12-05 | Mỗi sản phẩm có nhiều loại/giá; khách chọn nhiều loại, mỗi loại một số lượng trong một yêu cầu (thay D-008). Thiết kế: bảng chọn ±, tóm tắt + tạm tính, gà biếu 2 ô số lượng sống/làm thịt hộ – xem docs/proposal-variants-multi-item.md | Proposed – chờ chủ trả lời 6 câu hỏi |
 
 ---
 

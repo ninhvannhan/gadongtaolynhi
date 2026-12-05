@@ -17,6 +17,7 @@ Mở http://localhost:4173. Để xem trên điện thoại thật trong cùng m
 | `index.html` | Mục lục + xem nhanh mobile/desktop + checklist quyết định |
 | `landing.html` | Landing Page hi-fi 12 section, form tương tác, CTA mobile |
 | `product.html` | Trang sản phẩm mẫu (Gà Đông Tảo biếu sống) |
+| `order-multi.html` | Đề xuất: nhiều loại giá + chọn nhiều sản phẩm (số liệu minh họa) |
 | `form-states.html` | 8 trạng thái form |
 | `cam-on.html` | Trang cảm ơn |
 | `admin.html` | Admin: đăng nhập, tổng quan, danh sách/chi tiết yêu cầu, sơ chế, sửa sản phẩm, nội dung, cài đặt (điều hướng bằng `#hash`) |
