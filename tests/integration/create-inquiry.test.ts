@@ -1,0 +1,209 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  createInquiry,
+  findIdempotentReplay,
+  type CreateInquiryContext,
+} from "@/modules/inquiry/server/create-inquiry";
+import { createInquiryInputSchema, type CreateInquiryInput } from "@/modules/inquiry/schemas";
+import { dispatchPendingNotifications } from "@/modules/notification/server/outbox";
+import { publishAllProducts, startTestDb, type TestDb } from "./test-db";
+
+let t: TestDb;
+beforeAll(async () => {
+  t = await startTestDb();
+}, 60_000);
+afterAll(async () => t?.stop());
+
+const NOW = new Date("2026-12-05T03:00:00Z");
+const ctx = (over: Partial<CreateInquiryContext> = {}): CreateInquiryContext => ({
+  now: NOW,
+  ipHash: "iphash",
+  userAgent: "vitest",
+  siteHost: "gadongtao.test",
+  siteUrl: "https://gadongtao.test",
+  allowUnpublished: false,
+  notifyChannels: [],
+  ...over,
+});
+
+const input = (over: Partial<CreateInquiryInput> = {}) =>
+  createInquiryInputSchema.parse({
+    customerName: "Nguyễn Văn A",
+    phone: "+84 912 345 678",
+    items: [{ productCode: "GA_BIEU_SONG", quantity: 2, serviceType: "BUTCHER" }],
+    provinceCode: "01",
+    wardCode: "00004",
+    address: "Số 1 ngõ 2 phố Thử",
+    consent: true,
+    tracking: { utmSource: "facebook", utmMedium: "cpc", landingPath: "/" },
+    antiSpam: { hp: "", startedAt: NOW.getTime() - 10_000 },
+    idempotencyKey: crypto.randomUUID(),
+    ...over,
+  });
+
+describe("tạo yêu cầu – sản phẩm chưa xuất bản", () => {
+  it("từ chối khi không ở chế độ xem trước (BR-P02)", async () => {
+    const r = await createInquiry(t.db, input(), ctx());
+    expect(r).toMatchObject({ ok: false, kind: "validation" });
+    expect(r.ok === false && r.kind === "validation" && r.fields["items.0.productCode"]).toBeTruthy();
+  });
+
+  it("chế độ xem trước: nhận, giá snapshot NULL, có ghi chú hệ thống", async () => {
+    const r = await createInquiry(t.db, input(), ctx({ allowUnpublished: true }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const inq = await t.db.inquiry.findUniqueOrThrow({
+      where: { inquiryCode: r.inquiryCode },
+      include: { items: true, notes: true },
+    });
+    expect(inq.items[0]?.unitPriceSnapshot).toBeNull();
+    expect(inq.notes[0]?.body).toContain("chế độ xem trước");
+  });
+});
+
+describe("tạo yêu cầu – sản phẩm đã xuất bản", () => {
+  beforeEach(async () => publishAllProducts(t.db, 1_250_000n));
+
+  it("làm thịt hộ: server tự gán phí 0, quy cách cố định, snapshot tên & giá, bước sơ chế WAITING", async () => {
+    const r = await createInquiry(t.db, input(), ctx({ notifyChannels: ["TELEGRAM"] }));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const inq = await t.db.inquiry.findUniqueOrThrow({
+      where: { inquiryCode: r.inquiryCode },
+      include: { items: { include: { processing: true } }, statusHistories: true, customer: true },
+    });
+    expect(inq).toMatchObject({
+      status: "NEW",
+      phone: "0912345678",
+      source: "FACEBOOK_ADS",
+      provinceName: "Thành phố Hà Nội",
+      wardName: "Phường Ba Đình",
+    });
+    const item = inq.items[0]!;
+    expect(item).toMatchObject({
+      productCode: "GA_BIEU_SONG",
+      productNameSnapshot: "Gà Đông Tảo biếu (sống)",
+      unitPriceSnapshot: 1_250_000n,
+      serviceType: "BUTCHER",
+      serviceFee: 0n,
+      processingType: "CLEANED_RAW",
+      packagingType: "VACUUM_SEALED_WHOLE",
+      quantity: 2,
+    });
+    expect(item.processing?.stage).toBe("WAITING");
+    expect(inq.statusHistories).toHaveLength(1);
+    expect(inq.statusHistories[0]).toMatchObject({ fromStatus: null, toStatus: "NEW", changedBy: null });
+
+    // Đổi giá sau khi gửi không ảnh hưởng snapshot
+    await t.db.product.update({ where: { code: "GA_BIEU_SONG" }, data: { price: 2_000_000n } });
+    const again = await t.db.inquiryItem.findUniqueOrThrow({ where: { id: item.id } });
+    expect(again.unitPriceSnapshot).toBe(1_250_000n);
+
+    // Outbox không chứa dữ liệu cá nhân
+    const outbox = await t.db.notificationOutbox.findMany();
+    const payload = JSON.stringify(outbox.map((o) => o.payload));
+    expect(payload).toContain(r.inquiryCode);
+    expect(payload).not.toMatch(/0912345678|Nguyễn Văn A|ngõ 2/);
+  });
+
+  it("nhận sống: không có quy cách, không có bước sơ chế", async () => {
+    const r = await createInquiry(
+      t.db,
+      input({ items: [{ productCode: "GA_BIEU_SONG", quantity: 1, serviceType: "LIVE" }] }),
+      ctx(),
+    );
+    if (!r.ok) throw new Error("expected ok");
+    const item = await t.db.inquiryItem.findFirstOrThrow({
+      where: { inquiry: { inquiryCode: r.inquiryCode } },
+      include: { processing: true },
+    });
+    expect(item).toMatchObject({ serviceType: "LIVE", processingType: null, packagingType: null });
+    expect(item.processing).toBeNull();
+  });
+
+  it("số lượng ngoài giới hạn sản phẩm → lỗi tại ô số lượng", async () => {
+    await t.db.product.update({ where: { code: "CHAN_GA_TUOI" }, data: { minQuantity: 2, maxQuantity: 5 } });
+    const r = await createInquiry(
+      t.db,
+      input({ items: [{ productCode: "CHAN_GA_TUOI", quantity: 9 }] }),
+      ctx(),
+    );
+    expect(r).toEqual({
+      ok: false,
+      kind: "validation",
+      fields: { "items.0.quantity": "Số lượng từ 2 đến 5." },
+    });
+  });
+
+  it("phường/xã không thuộc tỉnh → lỗi", async () => {
+    const r = await createInquiry(t.db, input({ provinceCode: "33", wardCode: "00004" }), ctx());
+    expect(r).toMatchObject({ ok: false, fields: { wardCode: expect.any(String) } });
+  });
+
+  it("idempotency: cùng khóa + cùng SĐT trả lại mã cũ; khác SĐT → conflict", async () => {
+    const data = input();
+    const first = await createInquiry(t.db, data, ctx());
+    if (!first.ok) throw new Error("expected ok");
+    expect(await findIdempotentReplay(t.db, data.idempotencyKey, data.phone)).toEqual({
+      inquiryCode: first.inquiryCode,
+    });
+    expect(await findIdempotentReplay(t.db, data.idempotencyKey, "0987654321")).toBe("conflict");
+    // Gửi trùng đồng thời (lọt qua kiểm tra trước) → vẫn chỉ 1 bản ghi
+    const second = await createInquiry(t.db, data, ctx());
+    expect(second).toEqual({ ok: true, inquiryCode: first.inquiryCode, replayed: true });
+    expect(await t.db.inquiry.count({ where: { idempotencyKey: data.idempotencyKey } })).toBe(1);
+  });
+
+  it("trùng mã yêu cầu → tự sinh mã khác", async () => {
+    const codes = ["GDT-261205-AAAA", "GDT-261205-AAAA", "GDT-261205-BBBB"];
+    const generateCode = () => codes.shift()!;
+    const a = await createInquiry(t.db, input(), ctx({ generateCode }));
+    const b = await createInquiry(t.db, input(), ctx({ generateCode }));
+    expect(a).toMatchObject({ inquiryCode: "GDT-261205-AAAA" });
+    expect(b).toMatchObject({ inquiryCode: "GDT-261205-BBBB" });
+  });
+
+  it("khách cũ: cập nhật số lần đặt", async () => {
+    const before = await t.db.customer.findUniqueOrThrow({ where: { phone: "0912345678" } });
+    await createInquiry(t.db, input(), ctx());
+    const after = await t.db.customer.findUniqueOrThrow({ where: { phone: "0912345678" } });
+    expect(after.inquiryCount).toBe(before.inquiryCount + 1);
+  });
+});
+
+describe("gửi thông báo từ outbox", () => {
+  it("gửi thành công → SENT; lỗi → thử lại có giãn cách; kênh chưa cấu hình → FAILED", async () => {
+    await t.db.notificationOutbox.deleteMany();
+    await publishAllProducts(t.db);
+    await createInquiry(t.db, input(), ctx({ notifyChannels: ["TELEGRAM", "EMAIL"] }));
+    const sent: string[] = [];
+    const later = new Date(Date.now() + 1000);
+
+    const r1 = await dispatchPendingNotifications(
+      t.db,
+      {
+        TELEGRAM: async (m) => void sent.push(m.text),
+        EMAIL: async () => {
+          throw new Error("SMTP down");
+        },
+      },
+      { now: later },
+    );
+    expect(r1).toEqual({ sent: 1, failed: 0, retried: 1 });
+    expect(sent[0]).toContain("Làm thịt hộ");
+    const email = await t.db.notificationOutbox.findFirstOrThrow({ where: { channel: "EMAIL" } });
+    expect(email).toMatchObject({ status: "PENDING", attempts: 1, lastError: "SMTP down" });
+    expect(email.nextAttemptAt.getTime()).toBeGreaterThan(later.getTime());
+
+    // Chưa tới giờ thử lại → không gửi
+    expect(await dispatchPendingNotifications(t.db, {}, { now: later })).toEqual({
+      sent: 0,
+      failed: 0,
+      retried: 0,
+    });
+
+    // Tới giờ, kênh không còn cấu hình → FAILED
+    const r3 = await dispatchPendingNotifications(t.db, {}, { now: new Date(later.getTime() + 10 * 60_000) });
+    expect(r3.failed).toBe(1);
+  });
+});

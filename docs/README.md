@@ -2,7 +2,7 @@
 
 > **Phase 0 – Discovery**: đã duyệt 2026-12-05.
 > **Phase 1 – UX/UI**: đã duyệt 2026-12-05 ([../design/](../design/README.md)).
-> **Phase 3 – Frontend**: Landing, form, trang sản phẩm/nội dung, SEO – **CHỜ DEMO LOCAL** ([phase-3-frontend.md](phase-3-frontend.md)).
+> **Phase 4 – Backend**: nhận yêu cầu, thông báo, xác thực, xử lý yêu cầu – **CHỜ DEMO END-TO-END** ([phase-4-backend.md](phase-4-backend.md)).
 
 ## Mục lục
 
@@ -24,6 +24,7 @@
 | [decision-log.md](decision-log.md) | Các quyết định kiến trúc/nghiệp vụ & trạng thái |
 | [phase-2-architecture.md](phase-2-architecture.md) | Phase 2 – kết quả: cấu trúc code, schema, ràng buộc DB, domain logic, test |
 | [phase-3-frontend.md](phase-3-frontend.md) | Phase 3 – kết quả: trang public, form, tracking, SEO, việc còn chờ |
+| [phase-4-backend.md](phase-4-backend.md) | Phase 4 – kết quả: API nhận yêu cầu, chống spam, thông báo, xác thực, xử lý yêu cầu |
 | [photo-shot-list.md](photo-shot-list.md) | Phase 1 – danh sách ảnh thật cần chụp (mã khớp prototype) |
 | [microcopy.md](microcopy.md) | Phase 1 – toàn bộ chữ trên giao diện, thông báo lỗi, nhãn trạng thái |
 | [../design/](../design/README.md) | Phase 1 – prototype HTML: Landing, trang sản phẩm, form, cảm ơn, Admin, style guide, wireframe |

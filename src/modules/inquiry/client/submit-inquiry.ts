@@ -1,6 +1,6 @@
 /**
  * Gửi form đặt hàng tới POST /api/inquiries (api-specification §2) và chuẩn hóa kết quả.
- * Route Handler được hiện thực ở Phase 4; trước đó mọi lỗi kết nối → "server_error".
+ * 422 (spam), 409, 5xx và lỗi mạng → "server_error" (thông điệp chung, dữ liệu form được giữ).
  */
 import type { CreateInquiryInput } from "../schemas";
 

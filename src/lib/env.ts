@@ -4,6 +4,10 @@
  */
 import { z } from "zod";
 
+/** Chuỗi rỗng trong .env coi như chưa cấu hình. */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (typeof v === "string" && v.trim() === "" ? undefined : v), schema.optional());
+
 const serverEnvSchema = z
   .object({
     NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -24,6 +28,24 @@ const serverEnvSchema = z
       .enum(["true", "false"])
       .default("false")
       .transform((v) => v === "true"),
+    /** true khi chạy sau Nginx: đọc IP khách từ X-Real-IP. Bắt buộc true ở production (rate limit theo IP). */
+    TRUST_PROXY: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
+    // Thông báo Admin (tùy chọn – kênh nào chưa cấu hình thì bỏ qua)
+    SMTP_HOST: optional(z.string()),
+    SMTP_PORT: optional(z.coerce.number().int().min(1).max(65535)),
+    SMTP_SECURE: z
+      .enum(["true", "false"])
+      .default("false")
+      .transform((v) => v === "true"),
+    SMTP_USER: optional(z.string()),
+    SMTP_PASSWORD: optional(z.string()),
+    NOTIFY_EMAIL_FROM: optional(z.email()),
+    NOTIFY_EMAIL_TO: optional(z.string()),
+    TELEGRAM_BOT_TOKEN: optional(z.string().regex(/^\d+:[\w-]{20,}$/, "TELEGRAM_BOT_TOKEN sai định dạng")),
+    TELEGRAM_CHAT_ID: optional(z.string().regex(/^-?\d+$|^@\w+$/, "TELEGRAM_CHAT_ID sai định dạng")),
   })
   .refine((env) => !(env.NODE_ENV === "production" && env.CONTENT_PREVIEW), {
     path: ["CONTENT_PREVIEW"],

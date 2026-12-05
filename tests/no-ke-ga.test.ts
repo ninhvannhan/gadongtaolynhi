@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { FAQ_SEED, PAGE_SEED, PRODUCT_SEED } from "../prisma/seed/data";
 
 const ROOT = join(import.meta.dirname, "..");
-const SCAN_DIRS = ["src", "prisma", "design", "public"];
+const SCAN_DIRS = ["src", "prisma", "design", "public", "scripts"];
 const SKIP = new Set(["node_modules", "generated", ".next"]);
 const EXTS = new Set([
   ".ts",

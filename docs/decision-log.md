@@ -37,6 +37,12 @@
 | D-029 | 2026-12-05 | Quy cách làm thịt hộ (các bước, gồm/không gồm, phí 0đ) là hằng số domain trong code, Admin không sửa được | Proposed |
 | D-030 | 2026-12-05 | Văn bản marketing Landing lưu `landing_sections.content` (JSON, kiểm tra bằng Zod theo từng section); section sai cấu trúc bị bỏ qua thay vì làm hỏng trang | Proposed |
 | D-031 | 2026-12-05 | Ô Tỉnh/Thành dùng `<select>` gốc (chưa phải combobox tìm kiếm như UX doc) – đổi khi có dữ liệu địa giới đầy đủ | Proposed |
+| D-032 | 2026-12-05 | Ở chế độ xem trước (dev/staging), API nhận yêu cầu cho sản phẩm chưa xuất bản/chưa có giá: giá snapshot NULL, ghi chú hệ thống "[Hệ thống] Tạo ở chế độ xem trước", thông báo gắn nhãn [XEM TRƯỚC]. Production luôn từ chối (BR-P02) | Proposed |
+| D-033 | 2026-12-05 | Chỉ cập nhật bước sơ chế khi yêu cầu ở trạng thái PROCESSING ("Đang làm thịt"); mỗi lần tiến đúng 1 bước | Proposed – cần chủ xác nhận |
+| D-034 | 2026-12-05 | Service ghi sản phẩm/nội dung/cài đặt/người dùng làm cùng giao diện Admin ở Phase 5 (theo lát cắt roadmap); Phase 4 làm: nhận yêu cầu, thông báo, xác thực, xử lý yêu cầu | Proposed |
+| D-035 | 2026-12-05 | Thông báo Admin: outbox ghi cùng transaction; gửi ngay sau phản hồi bằng `after()` của Next.js và thử lại bằng `npm run jobs:maintenance` (cron ở Phase 7). Nội dung chỉ có mã yêu cầu, sản phẩm, nguồn, link Admin | Proposed |
+| D-036 | 2026-12-05 | Test tích hợp chạy trên PGlite qua `@electric-sql/pglite-socket` (Postgres thật qua TCP, không cần Docker) | Accepted |
+| D-037 | 2026-12-05 | Idempotency: cùng `idempotencyKey` + cùng SĐT → trả lại mã cũ (200) không giới hạn 10 phút (khóa là duy nhất trong DB); khác SĐT → 409 | Proposed |
 
 ---
 
@@ -103,5 +109,10 @@
 | lucide-react | 1.88.0 | Phase 3 (D-018) |
 | @playwright/test | 1.65.2 | Cài sẵn, chưa tải trình duyệt – E2E ở Phase 6 |
 
-Chưa cài (đúng phase sẽ cài): pino 10.4.0, @node-rs/argon2 2.2.2 (Phase 4).
+| pino | 10.4.0 | Phase 4 – log JSON, redact dữ liệu cá nhân |
+| @node-rs/argon2 | 2.2.2 | Phase 4 – argon2id (binary dựng sẵn, không cần install script) |
+| nodemailer / @types/nodemailer | 10.6.3 / 8.0.2 | Phase 4 – email thông báo qua SMTP |
+| @electric-sql/pglite-socket | 0.3.1 | Phase 4, chỉ dev – kéo theo 7 gói extension PGlite (peer dependency, không dùng) |
+
+`npm audit`: 3 lỗi high nằm trong `effect` ← `@prisma/config` ← Prisma CLI (công cụ dòng lệnh, không chạy trong ứng dụng); chờ Prisma phát hành bản sửa. Gói thêm ở Phase 4 không có cảnh báo.
 `allowScripts` trong package.json chỉ cho phép install script của prisma, @prisma/engines, esbuild.

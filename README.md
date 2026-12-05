@@ -4,7 +4,7 @@ Landing Page bán hàng + quản lý yêu cầu đặt hàng (Next.js, PostgreSQ
 
 - Tài liệu: [docs/](docs/README.md)
 - Prototype giao diện: [design/](design/README.md) – `npm run prototype`
-- Trạng thái: Phase 3 (Frontend) – chờ demo local. Xem [docs/phase-3-frontend.md](docs/phase-3-frontend.md).
+- Trạng thái: Phase 4 (Backend) – chờ demo end-to-end. Xem [docs/phase-4-backend.md](docs/phase-4-backend.md).
 
 ## Bắt đầu
 
@@ -22,6 +22,14 @@ npm run db:deploy                # áp migration
 npm run db:seed                  # 4 sản phẩm, nội dung nháp
 npm run db:seed:demo             # (tùy chọn) 3 tỉnh/thành mẫu cho ô địa chỉ – chỉ dev
 npm run dev                      # http://localhost:3000
+```
+
+Lệnh vận hành:
+
+```powershell
+npm run user:create-owner        # tạo tài khoản OWNER đầu tiên (nhập tương tác, chỉ chạy được 1 lần)
+npm run jobs:maintenance         # gửi lại thông báo còn chờ, dọn rate limit/phiên hết hạn (cron ở production)
+npm run db:studio                # xem dữ liệu (yêu cầu đặt hàng…) khi chưa có giao diện Admin
 ```
 
 Docker Compose (khi có Docker Desktop): xem [docs/phase-2-architecture.md §7](docs/phase-2-architecture.md).

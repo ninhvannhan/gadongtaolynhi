@@ -1,0 +1,216 @@
+/**
+ * Tạo yêu cầu đặt hàng từ form public (FR-F01…F12, api-specification.md §2).
+ * Mọi giá trị nghiệp vụ (giá, tên, phí, quy cách, trạng thái, nguồn) do server tự gán – không nhận từ client.
+ * Một transaction: khách hàng, yêu cầu, dòng sản phẩm (snapshot), bước sơ chế, lịch sử, outbox thông báo.
+ */
+import { Prisma, type PrismaClient } from "@/generated/prisma/client";
+import type { NotificationChannelName } from "@/modules/notification/domain";
+import { enqueueNotifications } from "@/modules/notification/server/outbox";
+import { isPubliclyVisible } from "@/modules/product/domain/visibility";
+import { SERVICE_TYPE_SHORT_LABELS } from "../domain/butcher-service";
+import { generateInquiryCode } from "../domain/inquiry-code";
+import { resolveServiceFields } from "../domain/service-rules";
+import { attributeSource } from "../domain/source";
+import type { CreateInquiryData } from "../schemas";
+
+export interface CreateInquiryContext {
+  now: Date;
+  ipHash: string | null;
+  userAgent: string | null;
+  /** Host của site – referrer cùng host không tính là REFERRAL. */
+  siteHost: string | null;
+  /** Base URL cho link Admin trong thông báo. */
+  siteUrl: string;
+  /** Chế độ xem trước (D-032, chỉ dev/staging): nhận cả sản phẩm chưa xuất bản/chưa có giá. */
+  allowUnpublished: boolean;
+  notifyChannels: readonly NotificationChannelName[];
+  /** Cho test: sinh mã cố định. */
+  generateCode?: () => string;
+}
+
+export type CreateInquiryOutcome =
+  | { ok: true; inquiryCode: string; replayed: boolean }
+  | { ok: false; kind: "validation"; fields: Record<string, string> }
+  | { ok: false; kind: "conflict" };
+
+/** Cùng idempotencyKey (FR-F12): trả lại mã cũ nếu cùng SĐT; khác SĐT → xung đột. */
+export async function findIdempotentReplay(
+  db: Pick<PrismaClient, "inquiry">,
+  key: string | null | undefined,
+  phone: string,
+): Promise<{ inquiryCode: string } | "conflict" | null> {
+  if (!key) return null;
+  const existing = await db.inquiry.findUnique({
+    where: { idempotencyKey: key },
+    select: { inquiryCode: true, phone: true },
+  });
+  if (!existing) return null;
+  return existing.phone === phone ? { inquiryCode: existing.inquiryCode } : "conflict";
+}
+
+const MAX_CODE_ATTEMPTS = 5;
+
+export async function createInquiry(
+  db: PrismaClient,
+  data: CreateInquiryData,
+  ctx: CreateInquiryContext,
+): Promise<CreateInquiryOutcome> {
+  // ---- Kiểm tra theo dữ liệu DB (Zod đã kiểm tra hình thức)
+  const fields: Record<string, string> = {};
+  const products = await db.product.findMany({
+    where: { code: { in: data.items.map((i) => i.productCode) } },
+  });
+  const byCode = new Map(products.map((p) => [p.code, p]));
+  let previewItem = false;
+
+  const lines = data.items.map((item, i) => {
+    const product = byCode.get(item.productCode);
+    if (!product) {
+      fields[`items.${i}.productCode`] = "Sản phẩm không tồn tại.";
+      return null;
+    }
+    const publicOk = isPubliclyVisible(product);
+    if (!publicOk && !ctx.allowUnpublished) {
+      fields[`items.${i}.productCode`] =
+        "Sản phẩm này hiện chưa nhận đặt hàng. Vui lòng gọi hotline để được tư vấn.";
+      return null;
+    }
+    if (!publicOk) previewItem = true;
+    if (item.quantity < product.minQuantity || item.quantity > product.maxQuantity) {
+      fields[`items.${i}.quantity`] = `Số lượng từ ${product.minQuantity} đến ${product.maxQuantity}.`;
+    }
+    const service = resolveServiceFields(product.code, item.serviceType);
+    if (!service.ok) {
+      fields[`items.${i}.serviceType`] =
+        service.error === "SERVICE_TYPE_REQUIRED"
+          ? "Vui lòng chọn hình thức nhận."
+          : "Sản phẩm này không có lựa chọn hình thức nhận.";
+      return null;
+    }
+    return { product, quantity: item.quantity, service: service.value };
+  });
+
+  const province = await db.province.findFirst({ where: { code: data.provinceCode, isActive: true } });
+  if (!province) fields.provinceCode = "Tỉnh/thành phố không hợp lệ. Vui lòng chọn lại.";
+  let ward: { code: string; name: string } | null = null;
+  if (data.wardCode && province) {
+    ward = await db.ward.findFirst({
+      where: { code: data.wardCode, provinceCode: province.code, isActive: true },
+      select: { code: true, name: true },
+    });
+    if (!ward) fields.wardCode = "Phường/xã không thuộc tỉnh/thành đã chọn.";
+  }
+
+  if (Object.keys(fields).length > 0 || !province) return { ok: false, kind: "validation", fields };
+  const items = lines.filter((l): l is NonNullable<typeof l> => l !== null);
+
+  const t = data.tracking ?? {};
+  const source = attributeSource(t, ctx.siteHost);
+  const genCode = ctx.generateCode ?? (() => generateInquiryCode(ctx.now));
+
+  // ---- Ghi DB (thử lại nếu trùng mã – rất hiếm)
+  for (let attempt = 1; attempt <= MAX_CODE_ATTEMPTS; attempt++) {
+    const inquiryCode = genCode();
+    try {
+      await db.$transaction(async (tx) => {
+        const customer = await tx.customer.upsert({
+          where: { phone: data.phone },
+          create: {
+            phone: data.phone,
+            name: data.customerName,
+            firstSeenAt: ctx.now,
+            lastSeenAt: ctx.now,
+            inquiryCount: 1,
+          },
+          update: { name: data.customerName, lastSeenAt: ctx.now, inquiryCount: { increment: 1 } },
+        });
+
+        await tx.inquiry.create({
+          data: {
+            inquiryCode,
+            customerId: customer.id,
+            customerName: data.customerName,
+            phone: data.phone,
+            provinceCode: province.code,
+            provinceName: province.name,
+            wardCode: ward?.code ?? null,
+            wardName: ward?.name ?? null,
+            address: data.address,
+            note: data.note,
+            source,
+            utmSource: t.utmSource ?? null,
+            utmMedium: t.utmMedium ?? null,
+            utmCampaign: t.utmCampaign ?? null,
+            utmTerm: t.utmTerm ?? null,
+            utmContent: t.utmContent ?? null,
+            referrer: t.referrer ?? null,
+            landingPath: t.landingPath ?? null,
+            gclid: t.gclid ?? null,
+            fbclid: t.fbclid ?? null,
+            status: "NEW",
+            idempotencyKey: data.idempotencyKey ?? null,
+            ipHash: ctx.ipHash,
+            userAgent: ctx.userAgent?.slice(0, 300) ?? null,
+            createdAt: ctx.now,
+            items: {
+              create: items.map(({ product, quantity, service }) => ({
+                productId: product.id,
+                productCode: product.code,
+                productNameSnapshot: product.name,
+                unitPriceSnapshot: product.price,
+                priceUnitSnapshot: product.priceUnit,
+                quantity,
+                serviceType: service.serviceType,
+                serviceFee: service.serviceFee,
+                processingType: service.processingType,
+                packagingType: service.packagingType,
+                processing:
+                  service.serviceType === "BUTCHER"
+                    ? {
+                        create: {
+                          stage: "WAITING",
+                          history: [{ stage: "WAITING", at: ctx.now.toISOString(), by: null }],
+                        },
+                      }
+                    : undefined,
+              })),
+            },
+            statusHistories: {
+              create: { fromStatus: null, toStatus: "NEW", note: "Khách gửi form", createdAt: ctx.now },
+            },
+            notes: previewItem
+              ? {
+                  create: {
+                    body: "[Hệ thống] Tạo ở chế độ xem trước: sản phẩm chưa xuất bản hoặc chưa có giá tại thời điểm gửi.",
+                    createdAt: ctx.now,
+                  },
+                }
+              : undefined,
+          },
+        });
+
+        await enqueueNotifications(tx, ctx.notifyChannels, {
+          type: "NEW_INQUIRY",
+          inquiryCode,
+          items: items.map(({ product, quantity, service }) => ({
+            productName: product.name,
+            quantity,
+            serviceLabel: service.serviceType ? SERVICE_TYPE_SHORT_LABELS[service.serviceType] : null,
+          })),
+          source,
+          adminUrl: `${ctx.siteUrl.replace(/\/$/, "")}/admin/yeu-cau/${inquiryCode}`,
+          preview: previewItem,
+        });
+      });
+      return { ok: true, inquiryCode, replayed: false };
+    } catch (e) {
+      if (!(e instanceof Prisma.PrismaClientKnownRequestError) || e.code !== "P2002") throw e;
+      // Trùng idempotencyKey do 2 request đồng thời → trả kết quả của request kia.
+      const replay = await findIdempotentReplay(db, data.idempotencyKey, data.phone);
+      if (replay === "conflict") return { ok: false, kind: "conflict" };
+      if (replay) return { ok: true, inquiryCode: replay.inquiryCode, replayed: true };
+      // Ngược lại: trùng mã yêu cầu → sinh mã mới.
+    }
+  }
+  throw new Error("Không sinh được mã yêu cầu duy nhất");
+}
