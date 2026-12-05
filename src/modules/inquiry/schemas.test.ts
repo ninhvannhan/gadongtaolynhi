@@ -89,12 +89,29 @@ describe("createInquiryInputSchema", () => {
     });
   });
 
-  it("MVP chỉ cho 1 sản phẩm mỗi lần gửi", () => {
-    const errs = errorsOf({
+  it("nhận nhiều sản phẩm; cùng gà biếu được 2 dòng khác hình thức nhận (D-047)", () => {
+    const r = createInquiryInputSchema.parse({
       ...valid,
-      items: [valid.items[0], { productCode: "CHAN_GA_TUOI", quantity: 1 }],
+      items: [
+        { productCode: "GA_BIEU_SONG", quantity: 1, serviceType: "LIVE" },
+        { productCode: "GA_BIEU_SONG", quantity: 2, serviceType: "BUTCHER" },
+        { productCode: "CHAN_GA_TUOI", quantity: 1 },
+      ],
     });
-    expect(errs).toHaveProperty("items", "Mỗi lần gửi chỉ chọn một sản phẩm.");
+    expect(r.items).toHaveLength(3);
+  });
+
+  it("trùng (sản phẩm, hình thức nhận) → lỗi; danh sách rỗng → lỗi", () => {
+    expect(
+      errorsOf({
+        ...valid,
+        items: [
+          { productCode: "CHAN_GA_TUOI", quantity: 1 },
+          { productCode: "CHAN_GA_TUOI", quantity: 2 },
+        ],
+      }),
+    ).toHaveProperty("items", "Sản phẩm bị lặp.");
+    expect(errorsOf({ ...valid, items: [] })).toHaveProperty("items", "Vui lòng chọn ít nhất một sản phẩm.");
   });
 
   it("số lượng phải là số nguyên dương", () => {

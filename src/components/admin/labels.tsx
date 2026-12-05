@@ -26,3 +26,28 @@ export function ServicePill({ serviceType }: { serviceType: "LIVE" | "BUTCHER" |
     </Pill>
   );
 }
+
+type ItemLike = { productNameSnapshot: string; quantity: number; serviceType: "LIVE" | "BUTCHER" | null };
+
+/** Tóm tắt các dòng của yêu cầu: "Gà biếu (Làm thịt hộ) × 2, Chân gà tươi × 1". */
+export function itemsSummary(items: ItemLike[]): string {
+  return items
+    .map(
+      (i) =>
+        `${i.productNameSnapshot}${i.serviceType ? ` (${SERVICE_TYPE_SHORT_LABELS[i.serviceType]})` : ""} × ${i.quantity}`,
+    )
+    .join(", ");
+}
+
+/** Các hình thức nhận có trong yêu cầu (không trùng). */
+export function ServicePills({ items }: { items: ItemLike[] }) {
+  const types = [...new Set(items.map((i) => i.serviceType).filter((t) => t !== null))];
+  if (types.length === 0) return <span className="text-gray-500">—</span>;
+  return (
+    <span className="inline-flex flex-wrap gap-1">
+      {types.map((t) => (
+        <ServicePill key={t} serviceType={t} />
+      ))}
+    </span>
+  );
+}

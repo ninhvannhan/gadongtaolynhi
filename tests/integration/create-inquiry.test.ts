@@ -135,6 +135,57 @@ describe("tạo yêu cầu – sản phẩm đã xuất bản", () => {
     });
   });
 
+  it("nhiều sản phẩm một lần: gà biếu chia sống + làm thịt hộ, kèm chân gà (D-047)", async () => {
+    await t.db.product.update({ where: { code: "CHAN_GA_TUOI" }, data: { minQuantity: 1, maxQuantity: 50 } });
+    const r = await createInquiry(
+      t.db,
+      input({
+        items: [
+          { productCode: "GA_BIEU_SONG", quantity: 2, serviceType: "LIVE" },
+          { productCode: "GA_BIEU_SONG", quantity: 3, serviceType: "BUTCHER" },
+          { productCode: "CHAN_GA_TUOI", quantity: 4 },
+        ],
+      }),
+      ctx(),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const inq = await t.db.inquiry.findUniqueOrThrow({
+      where: { inquiryCode: r.inquiryCode },
+      include: { items: { include: { processing: true } } },
+    });
+    expect(inq.items).toHaveLength(3);
+    const live = inq.items.find((i) => i.serviceType === "LIVE")!;
+    const butcher = inq.items.find((i) => i.serviceType === "BUTCHER")!;
+    const chan = inq.items.find((i) => i.productCode === "CHAN_GA_TUOI")!;
+    expect(live).toMatchObject({ quantity: 2, processingType: null });
+    expect(live.processing).toBeNull();
+    expect(butcher).toMatchObject({ quantity: 3, serviceFee: 0n, processingType: "CLEANED_RAW" });
+    expect(butcher.processing?.stage).toBe("WAITING");
+    expect(chan).toMatchObject({ quantity: 4, serviceType: null });
+    expect(chan.productNameSnapshot).toBeTruthy();
+  });
+
+  it("giới hạn số lượng tính theo tổng của sản phẩm khi chia nhiều dòng", async () => {
+    await t.db.product.update({ where: { code: "GA_BIEU_SONG" }, data: { minQuantity: 1, maxQuantity: 4 } });
+    const r = await createInquiry(
+      t.db,
+      input({
+        items: [
+          { productCode: "GA_BIEU_SONG", quantity: 3, serviceType: "LIVE" },
+          { productCode: "GA_BIEU_SONG", quantity: 2, serviceType: "BUTCHER" },
+        ],
+      }),
+      ctx(),
+    );
+    expect(r).toEqual({
+      ok: false,
+      kind: "validation",
+      fields: { "items.0.quantity": "Tổng số lượng từ 1 đến 4." },
+    });
+    await t.db.product.update({ where: { code: "GA_BIEU_SONG" }, data: { minQuantity: 1, maxQuantity: 50 } });
+  });
+
   it("phường/xã không thuộc tỉnh → lỗi", async () => {
     const r = await createInquiry(t.db, input({ provinceCode: "33", wardCode: "00004" }), ctx());
     expect(r).toMatchObject({ ok: false, fields: { wardCode: expect.any(String) } });

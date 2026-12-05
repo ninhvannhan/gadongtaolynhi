@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ServicePill, StatusPill } from "@/components/admin/labels";
+import { itemsSummary, ServicePills, StatusPill } from "@/components/admin/labels";
 import { btnCls, Card, EmptyState, formatDateTime, Kpi, Notice, PageHeader } from "@/components/admin/ui";
 import { db } from "@/lib/db";
 import { requireAdminPage } from "@/modules/admin/guard";
@@ -96,10 +96,8 @@ export default async function DashboardPage({
                         <span className="font-mono font-semibold text-bordeaux-800">{r.inquiryCode}</span>
                         <span className="text-gray-500">{formatDateTime(r.createdAt)}</span>
                         <span className="text-brown-900">{r.customerName}</span>
-                        <span className="text-brown-700">
-                          {r.items.map((i) => `${i.productNameSnapshot} × ${i.quantity}`).join(", ")}
-                        </span>
-                        <ServicePill serviceType={r.items[0]?.serviceType ?? null} />
+                        <span className="text-brown-700">{itemsSummary(r.items)}</span>
+                        <ServicePills items={r.items} />
                         <span className="ml-auto">
                           <StatusPill status={r.status} />
                         </span>

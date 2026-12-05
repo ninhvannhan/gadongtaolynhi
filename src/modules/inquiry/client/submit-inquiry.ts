@@ -59,6 +59,8 @@ export interface LeadInfo {
   itemId: string;
   serviceType: string;
   quantity: number;
+  /** Số dòng sản phẩm (nhiều sản phẩm/hình thức nhận trong một yêu cầu). */
+  lineCount?: number;
   tracked?: boolean;
 }
 

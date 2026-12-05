@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ServicePill, StatusPill } from "@/components/admin/labels";
+import { itemsSummary, ServicePills, StatusPill } from "@/components/admin/labels";
 import {
   btnCls,
   Card,
@@ -196,9 +196,9 @@ export default async function InquiriesPage({ searchParams }: { searchParams: Pr
                         {r.customerName}
                         <div className="text-xs text-brown-600">{r.phone}</div>
                       </td>
-                      <td>{r.items.map((i) => `${i.productNameSnapshot} × ${i.quantity}`).join(", ")}</td>
+                      <td>{itemsSummary(r.items)}</td>
                       <td>
-                        <ServicePill serviceType={r.items[0]?.serviceType ?? null} />
+                        <ServicePills items={r.items} />
                       </td>
                       <td>{r.provinceName}</td>
                       <td>{INQUIRY_SOURCE_LABELS[r.source]}</td>
@@ -226,9 +226,9 @@ export default async function InquiriesPage({ searchParams }: { searchParams: Pr
                       {r.customerName} · {r.phone}
                     </div>
                     <div className="text-brown-700">
-                      {r.items.map((i) => `${i.productNameSnapshot} × ${i.quantity}`).join(", ")}
-                      {r.items[0]?.serviceType &&
-                        ` · ${SERVICE_TYPE_SHORT_LABELS[r.items[0].serviceType]}`} · {r.provinceName}
+                      {itemsSummary(r.items)}
+                      {" · "}
+                      {r.provinceName}
                     </div>
                   </Link>
                 </li>

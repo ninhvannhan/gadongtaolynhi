@@ -55,6 +55,10 @@ export async function findIdempotentReplay(
 
 const MAX_CODE_ATTEMPTS = 5;
 
+function quantityRangeMessage(p: { minQuantity: number; maxQuantity: number }, combined: boolean): string {
+  return `${combined ? "Tổng số lượng" : "Số lượng"} từ ${p.minQuantity} đến ${p.maxQuantity}.`;
+}
+
 export async function createInquiry(
   db: PrismaClient,
   data: CreateInquiryData,
@@ -81,9 +85,6 @@ export async function createInquiry(
       return null;
     }
     if (!publicOk && !ctx.manual) previewItem = true;
-    if (item.quantity < product.minQuantity || item.quantity > product.maxQuantity) {
-      fields[`items.${i}.quantity`] = `Số lượng từ ${product.minQuantity} đến ${product.maxQuantity}.`;
-    }
     const service = resolveServiceFields(product.code, item.serviceType);
     if (!service.ok) {
       fields[`items.${i}.serviceType`] =
@@ -94,6 +95,24 @@ export async function createInquiry(
     }
     return { product, quantity: item.quantity, service: service.value };
   });
+
+  // Giới hạn số lượng tính theo TỔNG mỗi sản phẩm (gà biếu chia sống/làm thịt hộ vẫn tính chung).
+  const totals = new Map<string, { first: number; sum: number }>();
+  data.items.forEach((item, i) => {
+    const t = totals.get(item.productCode);
+    if (t) t.sum += item.quantity;
+    else totals.set(item.productCode, { first: i, sum: item.quantity });
+  });
+  for (const [code, { first, sum }] of totals) {
+    const product = byCode.get(code as (typeof data.items)[number]["productCode"]);
+    if (!product || fields[`items.${first}.productCode`]) continue;
+    if (sum < product.minQuantity || sum > product.maxQuantity) {
+      fields[`items.${first}.quantity`] = quantityRangeMessage(
+        product,
+        data.items.filter((it) => it.productCode === code).length > 1,
+      );
+    }
+  }
 
   const province = await db.province.findFirst({ where: { code: data.provinceCode, isActive: true } });
   if (!province) fields.provinceCode = "Tỉnh/thành phố không hợp lệ. Vui lòng chọn lại.";

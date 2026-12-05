@@ -435,6 +435,8 @@ export async function createManualInquiry(
 export async function countInquiriesByStatus(db: PrismaClient, actor: Actor) {
   assertCan(actor, "inquiry.view");
   const rows = await db.inquiry.groupBy({ by: ["status"], _count: { _all: true } });
-  return Object.fromEntries(rows.map((r) => [r.status, r._count._all])) as Partial<Record<InquiryStatusName, number>>;
+  return Object.fromEntries(rows.map((r) => [r.status, r._count._all])) as Partial<
+    Record<InquiryStatusName, number>
+  >;
 }
 type InquiryStatusName = (typeof INQUIRY_STATUSES)[number];

@@ -13,7 +13,7 @@
 | D-005 | 2026-12-05 | Không Redis/queue ở MVP; rate limit bằng Postgres + Nginx; thông báo qua outbox table | Proposed |
 | D-006 | 2026-12-05 | Không dùng headless CMS; Admin tự xây với form có cấu trúc | Proposed |
 | D-007 | 2026-12-05 | `ProductCode` là enum cố định 4 giá trị; CHECK constraint cho service_fee=0 và quy cách BUTCHER | Proposed |
-| D-008 | 2026-12-05 | Form MVP chọn 1 sản phẩm / lần gửi; DB hỗ trợ nhiều dòng | Proposed |
+| D-008 | 2026-12-05 | Form MVP chọn 1 sản phẩm / lần gửi; DB hỗ trợ nhiều dòng | Superseded bởi D-047 (2026-12-05) |
 | D-009 | 2026-12-05 | Địa giới 2 cấp Tỉnh/Thành – Phường/Xã | Proposed |
 | D-010 | 2026-12-05 | Thêm trang chính sách (bảo mật, vận chuyển, đổi trả) ngoài sitemap brief | Proposed |
 | D-011 | 2026-12-05 | Admin có "Tạo yêu cầu thủ công" cho đơn qua điện thoại/Zalo | Implemented (Phase 5) – nguồn PHONE/ZALO_CHAT, giá vẫn do hệ thống chụp lại |
@@ -52,7 +52,7 @@
 | D-044 | 2026-12-05 | Không phải OWNER sửa nội dung đã được chủ xác nhận (bảo quản, nguồn gốc, trang cần xác nhận, cài đặt) → hệ thống lưu nội dung và tự bỏ xác nhận, không chặn thao tác; chỉ chặn khi cố tự bật xác nhận | Proposed |
 | D-045 | 2026-12-05 | Xuất CSV yêu cầu: tối đa 5.000 yêu cầu/lần, UTF-8 có BOM (mở đúng trong Excel), chống CSV injection, ghi nhật ký (chỉ bộ lọc + số dòng) | Proposed |
 | D-046 | 2026-12-05 | Chủ kinh doanh vận hành một mình: giữ nguyên phân quyền trong code, chỉ dùng 1 tài khoản OWNER (tạo bằng `npm run user:create-owner`); không tạo tài khoản khác; bỏ UAT theo vai trò, thay bằng chủ tự chạy thử. Cần thêm người → tạo tài khoản trong mục Người dùng, không sửa code | Accepted (chủ đồng ý 2026-12-05) |
-| D-047 | 2026-12-05 | Mỗi sản phẩm có nhiều loại/giá; khách chọn nhiều loại, mỗi loại một số lượng trong một yêu cầu (thay D-008). Thiết kế: bảng chọn ±, tóm tắt + tạm tính, gà biếu 2 ô số lượng sống/làm thịt hộ – xem docs/proposal-variants-multi-item.md. Chủ đã chốt: giá cố định theo loại; hiện tạm tính kèm ghi chú; gà biếu chia sống/làm thịt hộ trong cùng loại; chưa cần tạm hết/giới hạn theo loại; chưa giảm giá theo số lượng | Proposed – chờ danh sách loại (câu 1) |
+| D-047 | 2026-12-05 | Mỗi sản phẩm có nhiều loại/giá; khách chọn nhiều loại, mỗi loại một số lượng trong một yêu cầu (thay D-008). Thiết kế: bảng chọn ±, tóm tắt + tạm tính, gà biếu 2 ô số lượng sống/làm thịt hộ – xem docs/proposal-variants-multi-item.md. Chủ đã chốt: giá cố định theo loại; hiện tạm tính kèm ghi chú; gà biếu chia sống/làm thịt hộ trong cùng loại; chưa cần tạm hết/giới hạn theo loại; chưa giảm giá theo số lượng | Đang làm: ✅ chọn nhiều sản phẩm/số lượng/chia sống–làm thịt hộ (2026-12-05, chủ yêu cầu); ⏳ nhiều loại/giá chờ danh sách loại (câu 1) |
 
 ---
 

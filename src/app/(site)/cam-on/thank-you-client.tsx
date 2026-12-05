@@ -42,6 +42,7 @@ export function LeadSuccessTracker({ code }: { code: string }) {
         item_id: lead.itemId,
         service_type: lead.serviceType,
         quantity: lead.quantity,
+        line_count: lead.lineCount ?? 1,
         currency: "VND",
       });
     }

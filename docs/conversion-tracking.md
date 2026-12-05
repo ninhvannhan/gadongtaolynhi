@@ -20,7 +20,7 @@
 | `click_zalo` | Bấm link Zalo | `cta_location` | `Contact` |
 | `click_order` | Bấm nút Đặt hàng | `cta_location`, `item_id?` | — |
 | `form_start` | Lần tương tác đầu với form (1 lần/phiên trang) | `item_id?` | — |
-| `form_submit` | **Sau khi** API trả 201 (đã lưu DB) | `item_id`, `service_type` (LIVE/BUTCHER/none), `quantity` | — |
+| `form_submit` | **Sau khi** API trả 201 (đã lưu DB) | `item_id` (các mã sản phẩm, cách nhau dấu phẩy), `service_type` (LIVE/BUTCHER/none, cách nhau dấu phẩy), `quantity` (tổng), `line_count` (số dòng) – D-047 | — |
 | `lead_success` | Trang cảm ơn hiển thị với mã hợp lệ (chống nhân đôi khi reload bằng cờ sessionStorage) | `item_id`, `value` (giá tham khảo × số lượng – `[CẦN XÁC NHẬN có gửi value không]`), `currency` | `Lead` |
 | `form_error` (bổ sung) | Validation/server lỗi | `error_type` (validation/rate_limited/server) | — |
 

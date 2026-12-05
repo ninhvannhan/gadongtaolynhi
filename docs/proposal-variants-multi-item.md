@@ -1,6 +1,7 @@
 # Đề xuất: nhiều loại giá mỗi sản phẩm & chọn nhiều sản phẩm một lần
 
-> Trạng thái: **ĐỀ XUẤT – chưa code**. Đã chốt câu 2–6; chờ danh sách loại (câu 1).
+> Trạng thái: **Đang làm.** ✅ Đã làm (2026-12-05, theo yêu cầu chủ): chọn nhiều sản phẩm một lần, mỗi sản phẩm một số lượng, gà biếu chia nhận sống/làm thịt hộ, tóm tắt + tạm tính, Admin hiện đủ các dòng. Giới hạn số lượng sản phẩm tính theo tổng các dòng của sản phẩm đó.
+> ⏳ Chưa làm: **nhiều loại/giá mỗi sản phẩm** – chờ danh sách loại (câu 1). Tạo đơn thủ công trong Admin vẫn 1 dòng.
 > Mockup tương tác: `design/order-multi.html` (chạy `node design/serve.mjs` → http://localhost:4173/order-multi.html).
 > Tên loại, quy cách, giá trong mockup là số liệu minh họa.
 

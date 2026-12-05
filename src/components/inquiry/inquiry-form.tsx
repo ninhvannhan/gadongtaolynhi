@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { CircleAlert, Info, Leaf, LoaderCircle, PackageCheck, Phone } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useForm, useWatch, type FieldErrors, type FieldPath } from "react-hook-form";
 import { buttonVariants } from "@/components/ui/button";
 import { ImagePlaceholder } from "@/components/site/image-placeholder";
@@ -85,18 +85,6 @@ function Label({
   );
 }
 
-const radioCardCls =
-  "relative grid cursor-pointer items-center gap-3 rounded-md border border-gray-300 bg-white p-3 transition-[border-color,box-shadow,background] hover:border-gold-500 has-checked:border-bordeaux-700 has-checked:bg-[#FFFCFA] has-checked:shadow-[0_0_0_1px_var(--color-bordeaux-700)] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-gold-500";
-
-function RadioDot() {
-  return (
-    <span
-      aria-hidden
-      className="grid size-[22px] place-items-center rounded-full border-2 border-gray-300 group-has-checked:border-bordeaux-700 after:size-2.5 after:rounded-full after:content-[''] group-has-checked:after:bg-bordeaux-700"
-    />
-  );
-}
-
 /** Đếm số trường lỗi (lá) để hiện "Vui lòng kiểm tra lại {n} thông tin". */
 function countErrors(errors: FieldErrors): number {
   let n = 0;
@@ -118,11 +106,13 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
   const uid = useId();
   const id = (name: string) => `${uid}-${name}`;
   const [banner, setBanner] = useState<Banner>(null);
-  const [highlightService, setHighlightService] = useState(false);
+  /** Sản phẩm vừa được chọn từ nút "Đặt hàng" nơi khác – làm nổi bật để khách tự nhập số lượng/hình thức. */
+  const [highlight, setHighlight] = useState<ProductCode | null>(null);
+  /** Số lượng theo dòng: "CODE" hoặc "CODE|LIVE" / "CODE|BUTCHER" (gà biếu). Bắt đầu từ 0 = chưa chọn. */
+  const [qty, setQty] = useState<Record<string, number>>({});
   // Kết quả tải phường/xã gắn với tỉnh đã tải; trạng thái suy ra từ đó (không setState đồng bộ trong effect).
   const [wardsResult, setWardsResult] = useState<{ province: string; list: Option[] | null } | null>(null);
   const started = useRef(false);
-  const serviceRef = useRef<HTMLFieldSetElement>(null);
   const bannerRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -138,7 +128,7 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
     mode: "onSubmit",
     reValidateMode: "onChange",
     defaultValues: {
-      items: [{ productCode: undefined, quantity: 1, serviceType: null }],
+      items: [],
       customerName: "",
       phone: "",
       provinceCode: "",
@@ -151,45 +141,74 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
     },
   });
 
-  const productCode = useWatch({ control, name: "items.0.productCode" });
-  const serviceType = useWatch({ control, name: "items.0.serviceType" });
-  const quantityRaw = useWatch({ control, name: "items.0.quantity" });
   const provinceCode = useWatch({ control, name: "provinceCode" });
-  const product = useMemo(() => products.find((p) => p.code === productCode), [products, productCode]);
-  const quantity = Math.max(1, Math.trunc(Number(quantityRaw)) || 1);
+
+  // Các dòng đã chọn (số lượng > 0), theo thứ tự sản phẩm; gà biếu: Nhận sống trước, Làm thịt hộ sau.
+  const lines = useMemo(() => buildLines(products, qty), [products, qty]);
+
+  // Đồng bộ các dòng vào form để Zod kiểm tra và gửi đi.
+  useEffect(() => {
+    setValue(
+      "items",
+      lines.map(({ product, quantity, serviceType }) => ({
+        productCode: product.code,
+        quantity,
+        serviceType,
+      })),
+      { shouldValidate: submitCount > 0 },
+    );
+  }, [lines, setValue, submitCount]);
+
+  /**
+   * Khách bấm "Đặt hàng" cho một sản phẩm ở nơi khác: sản phẩm KHÔNG có hình thức nhận → đặt số lượng
+   * tối thiểu nếu chưa chọn. Gà biếu → chỉ làm nổi bật, KHÔNG chọn thay khách (FR-F02).
+   */
+  const preselect = useCallback(
+    (code: ProductCode) => {
+      const p = products.find((x) => x.code === code);
+      if (!p) return;
+      if (!p.supportsButcherService) {
+        setQty((q) => (q[code] ? q : { ...q, [code]: p.minQuantity }));
+      }
+      setHighlight(code);
+    },
+    [products],
+  );
 
   // Mốc thời gian chống spam + khóa chống gửi trùng (FR-F08, FR-F12).
   useEffect(() => {
     setValue("antiSpam.startedAt", Date.now());
     setValue("idempotencyKey", crypto.randomUUID());
-    // Chọn sẵn sản phẩm khi đến từ trang sản phẩm: /?sp=<slug>#dat-hang
+    // Đến từ trang sản phẩm: /?sp=<slug>#dat-hang
     const sp = new URLSearchParams(window.location.search).get("sp");
     const fromSlug = products.find((p) => p.slug === sp);
-    if (fromSlug) setValue("items.0.productCode", fromSlug.code);
-  }, [products, setValue]);
+    if (!fromSlug) return;
+    // Sau lần vẽ đầu (tránh lệch hydrate): chọn như khi bấm nút "Đặt hàng" của sản phẩm đó.
+    const t = setTimeout(() => preselect(fromSlug.code), 0);
+    return () => clearTimeout(t);
+  }, [products, setValue, preselect]);
 
-  // Nút "Đặt hàng" ở nơi khác trên trang → chỉ chọn sẵn sản phẩm, KHÔNG chọn sẵn hình thức nhận.
   useEffect(() => {
     function onIntent(e: Event) {
-      const intent = (e as CustomEvent<OrderIntent>).detail;
-      if (!products.some((p) => p.code === intent.productCode)) return;
-      setValue("items.0.productCode", intent.productCode, { shouldValidate: submitCount > 0 });
-      setHighlightService(intent.highlightService);
+      preselect((e as CustomEvent<OrderIntent>).detail.productCode);
     }
     window.addEventListener(ORDER_INTENT_EVENT, onIntent);
     return () => window.removeEventListener(ORDER_INTENT_EVENT, onIntent);
-  }, [products, setValue, submitCount]);
+  }, [preselect]);
 
-  // Đổi sản phẩm: bỏ hình thức nhận nếu sản phẩm mới không có; giữ số lượng trong giới hạn.
-  useEffect(() => {
-    if (!product) return;
-    if (!product.supportsButcherService && getValues("items.0.serviceType") != null) {
-      setValue("items.0.serviceType", null);
-    }
-    const q = Number(getValues("items.0.quantity")) || 1;
-    const clamped = Math.min(product.maxQuantity, Math.max(product.minQuantity, q));
-    if (clamped !== q) setValue("items.0.quantity", clamped);
-  }, [product, getValues, setValue]);
+  /** Đổi số lượng 1 dòng, giữ TỔNG của sản phẩm trong [min, max] (chia sống/làm thịt hộ tính chung). */
+  function changeQty(p: FormProduct, key: string, raw: number) {
+    setQty((q) => {
+      const current = q[key] ?? 0;
+      const others = productTotal(p, q) - current;
+      let next = Math.max(0, Math.min(Math.trunc(raw) || 0, p.maxQuantity - others));
+      // Từ 0 bấm + → nhảy tới mức tối thiểu; giảm xuống dưới mức tối thiểu → bỏ dòng.
+      if (next > 0 && others + next < p.minQuantity) {
+        next = next > current ? p.minQuantity - others : 0;
+      }
+      return { ...q, [key]: next };
+    });
+  }
 
   // Phường/xã phụ thuộc tỉnh/thành (ô phường/xã được xóa ở onChange của ô tỉnh).
   const wardsLoaded = !!provinceCode && wardsResult?.province === provinceCode;
@@ -213,9 +232,6 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
     return () => ctrl.abort();
   }, [provinceCode]);
 
-  // Chỉ làm nổi bật nhóm "Hình thức nhận" cho tới khi khách tự chọn.
-  const showServiceHighlight = highlightService && !serviceType;
-
   useEffect(() => {
     if (banner === "server_error" || banner === "rate_limited") {
       bannerRef.current?.focus({ preventScroll: true });
@@ -226,14 +242,7 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
   function onFirstInteraction() {
     if (started.current) return;
     started.current = true;
-    track("form_start", { item_id: getValues("items.0.productCode") });
-  }
-
-  function stepQuantity(delta: number) {
-    const min = product?.minQuantity ?? 1;
-    const max = product?.maxQuantity ?? 999;
-    const next = Math.min(max, Math.max(min, quantity + delta));
-    setValue("items.0.quantity", next, { shouldValidate: submitCount > 0 });
+    track("form_start", { item_id: lines[0]?.product.code });
   }
 
   async function onValid(data: CreateInquiryData) {
@@ -245,18 +254,15 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
     const result = await submitInquiry(payload);
     switch (result.kind) {
       case "success": {
-        const item = data.items[0]!;
-        // form_submit CHỈ sau khi server đã lưu (201).
-        track("form_submit", {
-          item_id: item.productCode,
-          service_type: item.serviceType ?? "none",
-          quantity: item.quantity,
-        });
+        // form_submit CHỈ sau khi server đã lưu (201). Chỉ mã sản phẩm/số lượng – không dữ liệu cá nhân.
+        const summary = trackingSummary(data.items);
+        track("form_submit", summary);
         rememberLead({
           code: result.inquiryCode,
-          itemId: item.productCode,
-          serviceType: item.serviceType ?? "none",
-          quantity: item.quantity,
+          itemId: summary.item_id,
+          serviceType: summary.service_type,
+          quantity: summary.quantity,
+          lineCount: summary.line_count,
         });
         router.push(result.redirectTo);
         return;
@@ -283,10 +289,15 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
     track("form_error", { error_type: "validation" });
   }
 
+  // Lỗi theo dòng (items.N.*) → gắn vào đúng ô số lượng của dòng đó.
+  const lineErrors: Record<string, string> = {};
+  lines.forEach((l, i) => {
+    const e = errors.items?.[i];
+    const m = e?.productCode?.message ?? e?.quantity?.message ?? e?.serviceType?.message;
+    if (m) lineErrors[l.key] = m;
+  });
   const err = {
-    product: errors.items?.[0]?.productCode?.message ?? errors.items?.message ?? errors.items?.root?.message,
-    service: errors.items?.[0]?.serviceType?.message,
-    quantity: errors.items?.[0]?.quantity?.message,
+    product: errors.items?.message ?? errors.items?.root?.message,
     name: errors.customerName?.message,
     phone: errors.phone?.message,
     province: errors.provinceCode?.message,
@@ -296,8 +307,9 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
     consent: errors.consent?.message,
   };
   const errorCount = countErrors(errors);
-  const showService = !!product?.supportsButcherService;
-  const unitPrice = product?.price ?? null;
+  const totalQty = lines.reduce((s, l) => s + l.quantity, 0);
+  const missingPrice = lines.some((l) => l.product.price === null);
+  const subtotal = lines.reduce((s, l) => s + (l.product.price ?? 0) * l.quantity, 0);
 
   const contactLinks = (
     <>
@@ -381,181 +393,127 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
         )}
       </div>
 
-      {/* ---------------- Sản phẩm */}
+      {/* ---------------- Sản phẩm: chọn nhiều, mỗi dòng một số lượng (D-047) */}
       <fieldset className="mb-6 min-w-0" aria-describedby={err.product ? id("product-err") : undefined}>
-        <legend id={id("product-legend")} className="mb-2 block text-[0.95rem] font-semibold text-brown-900">
-          Sản phẩm{" "}
+        <legend className="mb-1 block text-[0.95rem] font-semibold text-brown-900">
+          Chọn sản phẩm & số lượng{" "}
           <span className="text-error-700" aria-hidden>
             *
           </span>
         </legend>
-        <div
-          role="radiogroup"
-          aria-labelledby={id("product-legend")}
-          aria-invalid={!!err.product}
-          className="grid gap-3 sm:grid-cols-2"
-        >
-          {products.map((p) => (
-            <label
-              key={p.code}
-              className={cn(
-                radioCardCls,
-                "group grid-cols-[56px_1fr_22px]",
-                err.product && "border-error-700",
-              )}
-            >
-              <input
-                type="radio"
-                value={p.code}
-                className="peer absolute opacity-0"
-                {...register("items.0.productCode")}
-              />
-              <ImagePlaceholder compact ratio="1 / 1" className="rounded-sm [&_svg]:size-4" label="" />
-              <span>
-                <span className="block text-[0.97rem] leading-[1.3] font-semibold">{p.name}</span>
-                <span className="text-sm text-brown-600">
-                  {p.price !== null ? (
-                    <>
-                      {formatVnd(p.price)}
-                      {p.priceUnit && ` / ${p.priceUnit}`}
-                    </>
-                  ) : (
-                    "Chưa có giá (xem trước)"
-                  )}
-                </span>
-              </span>
-              <RadioDot />
-            </label>
-          ))}
+        <p className="mb-3 text-sm text-brown-600">Có thể chọn nhiều sản phẩm trong một lần gửi.</p>
+        <div className="grid gap-3">
+          {products.map((p) => {
+            const total = productTotal(p, qty);
+            const highlighted = highlight === p.code && total === 0;
+            const keys = p.supportsButcherService ? SERVICE_TYPES.map((t) => `${p.code}|${t}`) : [p.code];
+            const hasError = keys.some((k) => lineErrors[k]) || !!err.product;
+            return (
+              <div
+                key={p.code}
+                className={cn(
+                  "min-w-0 rounded-md border bg-white p-3 transition-[border-color,box-shadow] sm:p-4",
+                  total > 0
+                    ? "border-bordeaux-700 bg-[#FFFCFA] shadow-[0_0_0_1px_var(--color-bordeaux-700)]"
+                    : "border-gray-300",
+                  hasError && total === 0 && "border-error-700",
+                  highlighted && "shadow-[0_0_0_3px_var(--color-gold-200)] ring-1 ring-gold-500",
+                )}
+              >
+                <div className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[56px_minmax(0,1fr)]">
+                  <ImagePlaceholder compact ratio="1 / 1" className="rounded-sm [&_svg]:size-4" label="" />
+                  <div className="min-w-0">
+                    <p className="text-[0.97rem] leading-[1.3] font-semibold">{p.name}</p>
+                    <p className="text-sm text-brown-600">
+                      {p.price !== null ? (
+                        <>
+                          {formatVnd(p.price)}
+                          {p.priceUnit && ` / ${p.priceUnit}`}
+                        </>
+                      ) : (
+                        "Chưa có giá (xem trước)"
+                      )}
+                      {p.minQuantity > 1 && ` · tối thiểu ${p.minQuantity}`}
+                    </p>
+                  </div>
+                </div>
+
+                {p.supportsButcherService ? (
+                  <div className="mt-3 grid gap-2">
+                    {highlighted && (
+                      <p className="text-sm text-brown-700">
+                        Nhập số con muốn nhận gà sống và/hoặc làm thịt hộ miễn phí.
+                      </p>
+                    )}
+                    {SERVICE_TYPES.map((t) => {
+                      const key = `${p.code}|${t}`;
+                      const opt = SERVICE_TYPE_OPTIONS[t];
+                      const Icon = t === "LIVE" ? Leaf : PackageCheck;
+                      return (
+                        <div key={t} className="rounded-sm border border-gray-200 bg-white p-2.5 sm:p-3">
+                          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                            <span className="flex min-w-0 items-center gap-2.5">
+                              <span className="grid size-9 flex-none place-items-center rounded-full bg-cream-100 text-bordeaux-700">
+                                <Icon className="size-[18px]" strokeWidth={1.6} aria-hidden />
+                              </span>
+                              <span className="min-w-0">
+                                <span className="block text-[0.95rem] leading-[1.3] font-semibold">
+                                  {opt.label}
+                                  {opt.free && (
+                                    <span className="ml-1.5 inline-block rounded-full bg-bordeaux-700 px-2 py-px align-[2px] text-[10.5px] font-bold tracking-[0.04em] text-white">
+                                      MIỄN PHÍ
+                                    </span>
+                                  )}
+                                </span>
+                                <span className="block text-[0.82rem] text-brown-600">{opt.hint}</span>
+                              </span>
+                            </span>
+                            <Stepper
+                              id={id(key)}
+                              label={`${p.name} – ${opt.label}`}
+                              value={qty[key] ?? 0}
+                              unit={p.priceUnit}
+                              invalid={!!lineErrors[key]}
+                              describedBy={lineErrors[key] ? id(`${key}-err`) : undefined}
+                              canInc={total < p.maxQuantity}
+                              onChange={(v) => changeQty(p, key, v)}
+                            />
+                          </div>
+                          {t === "BUTCHER" && (qty[key] ?? 0) > 0 && (
+                            <p className="mt-2 border-t border-dashed border-bordeaux-100 pt-2 text-[0.82rem] text-bordeaux-800">
+                              {BUTCHER_SERVICE_DESCRIPTION} Phí dịch vụ:{" "}
+                              <b className="text-success-700">0đ</b>
+                            </p>
+                          )}
+                          <FieldError id={id(`${key}-err`)} message={lineErrors[key]} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm text-brown-600">Số lượng</span>
+                    <Stepper
+                      id={id(p.code)}
+                      label={p.name}
+                      value={qty[p.code] ?? 0}
+                      unit={p.priceUnit}
+                      invalid={!!lineErrors[p.code]}
+                      describedBy={lineErrors[p.code] ? id(`${p.code}-err`) : undefined}
+                      canInc={total < p.maxQuantity}
+                      onChange={(v) => changeQty(p, p.code, v)}
+                    />
+                  </div>
+                )}
+                {!p.supportsButcherService && (
+                  <FieldError id={id(`${p.code}-err`)} message={lineErrors[p.code]} />
+                )}
+              </div>
+            );
+          })}
         </div>
         <FieldError id={id("product-err")} message={err.product} />
       </fieldset>
-
-      {/* ---------------- Hình thức nhận (chỉ Gà biếu sống, không chọn sẵn – FR-F02) */}
-      {showService && (
-        <fieldset
-          ref={serviceRef}
-          className={cn(
-            "mb-6 min-w-0 rounded-md transition-shadow",
-            showServiceHighlight &&
-              "shadow-[0_0_0_3px_var(--color-gold-200)] ring-1 ring-gold-500 ring-offset-8 ring-offset-white",
-          )}
-          aria-describedby={err.service ? id("service-err") : undefined}
-        >
-          <legend
-            id={id("service-legend")}
-            className="mb-2 block text-[0.95rem] font-semibold text-brown-900"
-          >
-            Hình thức nhận{" "}
-            <span className="text-error-700" aria-hidden>
-              *
-            </span>
-          </legend>
-          {showServiceHighlight && (
-            <p className="mb-3 text-sm text-brown-700">
-              Vui lòng chọn nhận gà sống hoặc làm thịt hộ miễn phí.
-            </p>
-          )}
-          <div
-            role="radiogroup"
-            aria-labelledby={id("service-legend")}
-            aria-invalid={!!err.service}
-            className="grid gap-3 sm:grid-cols-2"
-          >
-            {SERVICE_TYPES.map((s) => {
-              const opt = SERVICE_TYPE_OPTIONS[s];
-              const Icon = s === "LIVE" ? Leaf : PackageCheck;
-              return (
-                <label
-                  key={s}
-                  className={cn(
-                    radioCardCls,
-                    "group grid-cols-[44px_1fr_22px] p-4",
-                    err.service && "border-error-700",
-                  )}
-                >
-                  <input
-                    type="radio"
-                    value={s}
-                    className="absolute opacity-0"
-                    {...register("items.0.serviceType")}
-                  />
-                  <span className="grid size-11 place-items-center rounded-full bg-cream-100 text-bordeaux-700">
-                    <Icon className="size-5" strokeWidth={1.6} aria-hidden />
-                  </span>
-                  <span>
-                    <span className="block text-[0.97rem] leading-[1.3] font-semibold">
-                      {opt.label}
-                      {opt.free && (
-                        <span className="ml-1.5 inline-block rounded-full bg-bordeaux-700 px-2 py-px align-[2px] text-[11px] font-bold tracking-[0.04em] text-white">
-                          MIỄN PHÍ
-                        </span>
-                      )}
-                    </span>
-                    <span className="text-sm text-brown-600">{opt.hint}</span>
-                  </span>
-                  <RadioDot />
-                </label>
-              );
-            })}
-          </div>
-          {serviceType === "BUTCHER" && (
-            <div
-              className="mt-3 rounded-md border border-bordeaux-100 bg-bordeaux-50 px-5 py-4"
-              aria-live="polite"
-            >
-              <p className="font-semibold text-bordeaux-800">{BUTCHER_SERVICE_DESCRIPTION}</p>
-              <p className="mt-3 flex justify-between border-t border-dashed border-bordeaux-100 pt-3 text-sm">
-                <span>Phí dịch vụ làm thịt hộ</span>
-                <b className="text-success-700">0đ</b>
-              </p>
-            </div>
-          )}
-          <FieldError id={id("service-err")} message={err.service} />
-        </fieldset>
-      )}
-
-      {/* ---------------- Số lượng */}
-      <div className="mb-5">
-        <Label htmlFor={id("qty")} required>
-          Số lượng
-        </Label>
-        <div className="flex items-center gap-3">
-          <div className="inline-flex h-[50px] items-center rounded-sm border border-gray-300 bg-white">
-            <button
-              type="button"
-              onClick={() => stepQuantity(-1)}
-              aria-label="Giảm số lượng"
-              disabled={quantity <= (product?.minQuantity ?? 1)}
-              className="h-full w-12 cursor-pointer text-xl text-bordeaux-700 hover:bg-cream-100 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              −
-            </button>
-            <input
-              id={id("qty")}
-              type="number"
-              inputMode="numeric"
-              min={product?.minQuantity ?? 1}
-              max={product?.maxQuantity}
-              aria-invalid={!!err.quantity}
-              aria-describedby={err.quantity ? id("qty-err") : undefined}
-              className="h-full w-14 border-x border-gray-200 bg-transparent text-center text-[1.05rem] font-semibold [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
-              {...register("items.0.quantity")}
-            />
-            <button
-              type="button"
-              onClick={() => stepQuantity(1)}
-              aria-label="Tăng số lượng"
-              disabled={!!product && quantity >= product.maxQuantity}
-              className="h-full w-12 cursor-pointer text-xl text-bordeaux-700 hover:bg-cream-100 disabled:cursor-not-allowed disabled:opacity-40"
-            >
-              +
-            </button>
-          </div>
-          {product?.priceUnit && <span className="text-brown-600">{product.priceUnit}</span>}
-        </div>
-        <FieldError id={id("qty-err")} message={err.quantity} />
-      </div>
 
       {/* ---------------- Liên hệ */}
       <div className="grid gap-x-4 sm:grid-cols-2">
@@ -691,30 +649,48 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
 
       {/* ---------------- Tóm tắt */}
       <div
-        className="mt-6 mb-5 grid gap-2 rounded-md border border-gold-200 bg-cream-50 p-5 text-[0.95rem]"
+        className="mt-6 mb-5 grid gap-2 rounded-md border border-gold-200 bg-cream-50 p-4 text-[0.95rem] sm:p-5"
         aria-live="polite"
       >
-        <SummaryRow label="Sản phẩm" value={product?.name ?? "Chưa chọn"} />
-        <SummaryRow
-          label="Số lượng"
-          value={`${quantity}${product?.priceUnit ? ` ${product.priceUnit}` : ""}`}
-        />
-        {showService && (
-          <SummaryRow
-            label="Hình thức nhận"
-            value={serviceType ? SERVICE_TYPE_SHORT_LABELS[serviceType] : "Chưa chọn"}
-          />
+        <p className="font-semibold text-brown-900">
+          Sản phẩm đã chọn{totalQty > 0 && ` (${lines.length} dòng · ${totalQty} sản phẩm)`}
+        </p>
+        {lines.length === 0 ? (
+          <p className="text-brown-600">Chưa chọn sản phẩm.</p>
+        ) : (
+          <ul className="grid gap-2">
+            {lines.map((l) => (
+              <li key={l.key} className="flex justify-between gap-3">
+                <span className="min-w-0 text-brown-700">
+                  {l.product.name}
+                  {l.serviceType && (
+                    <span className="text-brown-600"> · {SERVICE_TYPE_SHORT_LABELS[l.serviceType]}</span>
+                  )}
+                  <span className="whitespace-nowrap text-brown-600">
+                    {" "}
+                    × {l.quantity}
+                    {l.product.priceUnit && ` ${l.product.priceUnit}`}
+                  </span>
+                </span>
+                <span className="text-right font-semibold whitespace-nowrap">
+                  {l.product.price !== null ? formatVnd(l.product.price * l.quantity) : "—"}
+                </span>
+              </li>
+            ))}
+          </ul>
         )}
-        <SummaryRow label="Đơn giá tham khảo" value={unitPrice !== null ? formatVnd(unitPrice) : "—"} />
-        {showService && serviceType === "BUTCHER" && (
+        {lines.some((l) => l.serviceType === "BUTCHER") && (
           <SummaryRow label="Phí làm thịt hộ" value={<span className="text-success-700">0đ</span>} />
         )}
         <div className="mt-1 flex justify-between gap-4 border-t border-gold-200 pt-3">
           <span className="text-brown-600">Tạm tính</span>
           <span className="text-right font-serif text-xl font-semibold text-bordeaux-700">
-            {unitPrice !== null ? formatVnd(unitPrice * quantity) : "—"}
+            {lines.length > 0 && !missingPrice ? formatVnd(subtotal) : "—"}
           </span>
         </div>
+        {missingPrice && lines.length > 0 && (
+          <p className="text-sm text-brown-600">Có sản phẩm chưa niêm yết giá – nhân viên sẽ báo giá.</p>
+        )}
         <p className="flex gap-2 text-sm text-brown-700">
           <Info className="mt-0.5 size-[18px] flex-none text-gold-700" aria-hidden />
           <span>
@@ -777,6 +753,112 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
         </p>
       )}
     </form>
+  );
+}
+
+interface Line {
+  key: string;
+  product: FormProduct;
+  quantity: number;
+  serviceType: (typeof SERVICE_TYPES)[number] | null;
+}
+
+function buildLines(products: FormProduct[], qty: Record<string, number>): Line[] {
+  const out: Line[] = [];
+  for (const p of products) {
+    if (p.supportsButcherService) {
+      for (const t of SERVICE_TYPES) {
+        const key = `${p.code}|${t}`;
+        const q = qty[key] ?? 0;
+        if (q > 0) out.push({ key, product: p, quantity: q, serviceType: t });
+      }
+    } else if ((qty[p.code] ?? 0) > 0) {
+      out.push({ key: p.code, product: p, quantity: qty[p.code]!, serviceType: null });
+    }
+  }
+  return out;
+}
+
+function productTotal(p: FormProduct, qty: Record<string, number>): number {
+  return p.supportsButcherService
+    ? SERVICE_TYPES.reduce((s, t) => s + (qty[`${p.code}|${t}`] ?? 0), 0)
+    : (qty[p.code] ?? 0);
+}
+
+/** Tham số analytics: chỉ mã sản phẩm, hình thức nhận, số lượng – không dữ liệu cá nhân. */
+function trackingSummary(items: CreateInquiryData["items"]) {
+  const uniq = (xs: string[]) => [...new Set(xs)].join(",");
+  return {
+    item_id: uniq(items.map((i) => i.productCode)),
+    service_type: uniq(items.map((i) => i.serviceType ?? "none")),
+    quantity: items.reduce((s, i) => s + i.quantity, 0),
+    line_count: items.length,
+  };
+}
+
+function Stepper({
+  id,
+  label,
+  value,
+  unit,
+  invalid,
+  describedBy,
+  canInc,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  value: number;
+  unit: string | null;
+  invalid: boolean;
+  describedBy?: string;
+  canInc: boolean;
+  onChange: (v: number) => void;
+}) {
+  const btn =
+    "grid h-full w-11 cursor-pointer place-items-center text-xl text-bordeaux-700 hover:bg-cream-100 disabled:cursor-not-allowed disabled:opacity-40";
+  return (
+    <span className="flex flex-none items-center gap-2">
+      <span
+        className={cn(
+          "inline-flex h-11 items-center rounded-sm border bg-white",
+          invalid ? "border-error-700" : "border-gray-300",
+        )}
+      >
+        <button
+          type="button"
+          className={btn}
+          onClick={() => onChange(value - 1)}
+          disabled={value <= 0}
+          aria-label={`Giảm số lượng ${label}`}
+        >
+          −
+        </button>
+        <input
+          id={id}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          value={value}
+          onChange={(e) => onChange(Number(e.target.value))}
+          onFocus={(e) => e.target.select()}
+          aria-label={`Số lượng ${label}`}
+          aria-invalid={invalid}
+          aria-describedby={describedBy}
+          className="h-full w-12 border-x border-gray-200 bg-transparent text-center text-[1.02rem] font-semibold [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
+        />
+        <button
+          type="button"
+          className={btn}
+          onClick={() => onChange(value + 1)}
+          disabled={!canInc}
+          aria-label={`Tăng số lượng ${label}`}
+        >
+          +
+        </button>
+      </span>
+      {unit && <span className="w-9 text-sm text-brown-600">{unit}</span>}
+    </span>
   );
 }
 
