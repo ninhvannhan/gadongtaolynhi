@@ -3,6 +3,9 @@
 import { redirect } from "next/navigation";
 import { refresh } from "next/cache";
 import { db } from "@/lib/db";
+import { AppError } from "@/lib/errors";
+import { SERVICE_TYPES, type ServiceType } from "@/modules/inquiry/domain/service-rules";
+import { PRODUCT_CODES, type ProductCode } from "@/modules/product/domain/catalog";
 import { type ActionResult, adminAction, fd } from "@/modules/admin/guard";
 import type { ProcessingStage } from "@/modules/inquiry/domain/processing";
 import type { InquiryStatus } from "@/modules/inquiry/domain/status";
@@ -74,26 +77,52 @@ export async function assignAction(_p: R, form: FormData): Promise<ActionResult>
   });
 }
 
+/**
+ * Đơn thủ công nhiều dòng (D-047): ô số lượng tên "qty.<MÃ>" hoặc "qty.<MÃ>.<LIVE|BUTCHER>" (gà biếu).
+ * Ô trống/0 = không chọn. Lỗi theo dòng (items.N.*) được đổi về đúng tên ô để hiện cạnh ô đó.
+ */
 export async function createManualAction(_p: R, form: FormData): Promise<ActionResult> {
   const result = await adminAction<{ code: string }>("inquiry.create_manual", async (actor) => {
-    const productCode = fd.str(form, "productCode");
-    const r = await createManualInquiry(db, actor, {
-      customerName: fd.str(form, "customerName"),
-      phone: fd.str(form, "phone"),
-      items: [
-        {
-          productCode: productCode as "GA_U_MUOI",
-          quantity: Number(fd.str(form, "quantity")),
-          serviceType: (fd.opt(form, "serviceType") as "LIVE" | "BUTCHER" | null) ?? null,
-        },
-      ],
-      provinceCode: fd.str(form, "provinceCode"),
-      wardCode: fd.opt(form, "wardCode"),
-      address: fd.str(form, "address"),
-      note: fd.opt(form, "note"),
-      source: fd.str(form, "source") as "PHONE",
-    });
-    return { ok: true, data: r };
+    const lines: {
+      field: string;
+      productCode: ProductCode;
+      serviceType: ServiceType | null;
+      quantity: number;
+    }[] = [];
+    for (const code of PRODUCT_CODES) {
+      for (const st of [null, ...SERVICE_TYPES] as const) {
+        const field = st ? `qty.${code}.${st}` : `qty.${code}`;
+        const raw = fd.opt(form, field);
+        if (raw === null || raw === "" || raw === "0") continue;
+        lines.push({ field, productCode: code, serviceType: st, quantity: Number(raw) });
+      }
+    }
+    try {
+      const r = await createManualInquiry(db, actor, {
+        customerName: fd.str(form, "customerName"),
+        phone: fd.str(form, "phone"),
+        items: lines.map(({ productCode, quantity, serviceType }) => ({
+          productCode,
+          quantity,
+          serviceType,
+        })),
+        provinceCode: fd.str(form, "provinceCode"),
+        wardCode: fd.opt(form, "wardCode"),
+        address: fd.str(form, "address"),
+        note: fd.opt(form, "note"),
+        source: fd.str(form, "source") as "PHONE",
+      });
+      return { ok: true, data: r };
+    } catch (e) {
+      if (!(e instanceof AppError) || !e.details.fields) throw e;
+      const fields: Record<string, string> = {};
+      for (const [k, v] of Object.entries(e.details.fields)) {
+        const m = /^items\.(\d+)\./.exec(k);
+        const line = m ? lines[Number(m[1])] : undefined;
+        fields[line ? line.field : k] ??= v;
+      }
+      throw new AppError(e.code, e.message, { ...e.details, fields });
+    }
   });
   if (result.ok && result.data) redirect(`/admin/yeu-cau/${result.data.code}?tao-moi=1`);
   return result as ActionResult;

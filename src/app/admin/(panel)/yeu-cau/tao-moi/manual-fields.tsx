@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { FieldError } from "@/components/admin/action-form";
+import { cn } from "@/lib/cn";
 import { Hint, inputCls, Label } from "@/components/admin/ui";
 
 interface Option {
@@ -9,7 +10,10 @@ interface Option {
   name: string;
 }
 
-/** Chọn sản phẩm (hình thức nhận chỉ hiện cho Gà biếu sống – không chọn sẵn) và tỉnh → phường/xã. */
+/**
+ * Nhiều sản phẩm một lần (D-047): mỗi sản phẩm một ô số lượng (để trống/0 = không lấy).
+ * Gà biếu: 2 ô "Nhận sống" / "Làm thịt hộ" – ghi đúng số khách nói, không chọn thay khách.
+ */
 export function ManualInquiryFields({
   products,
   provinces,
@@ -17,10 +21,8 @@ export function ManualInquiryFields({
   products: { code: string; name: string; supportsButcher: boolean; priceLabel: string }[];
   provinces: Option[];
 }) {
-  const [productCode, setProductCode] = useState("");
   const [province, setProvince] = useState("");
   const [wards, setWards] = useState<{ province: string; list: Option[] } | null>(null);
-  const product = products.find((p) => p.code === productCode);
 
   useEffect(() => {
     if (!province) return;
@@ -35,51 +37,51 @@ export function ManualInquiryFields({
 
   return (
     <>
-      <div>
-        <Label htmlFor="productCode" required>
-          Sản phẩm
-        </Label>
-        <select
-          id="productCode"
-          name="productCode"
-          value={productCode}
-          onChange={(e) => setProductCode(e.target.value)}
-          className={inputCls}
-        >
-          <option value="">Chọn sản phẩm</option>
+      <fieldset className="min-w-0">
+        <legend className="mb-1.5 text-sm font-semibold text-brown-900">
+          Sản phẩm & số lượng <span className="text-error-700">*</span>
+        </legend>
+        <Hint>Để trống hoặc 0 với sản phẩm khách không lấy. Ghi đúng hình thức nhận khách nói.</Hint>
+        <div className="mt-2 grid divide-y divide-gray-200 rounded-md border border-gray-200">
           {products.map((p) => (
-            <option key={p.code} value={p.code}>
-              {p.name} – {p.priceLabel}
-            </option>
+            <div key={p.code} className="grid gap-2 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+              <div className="min-w-0 text-sm">
+                <div className="font-semibold text-brown-900">{p.name}</div>
+                <div className="text-brown-600">{p.priceLabel}</div>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                {(p.supportsButcher
+                  ? ([
+                      ["LIVE", "Nhận sống"],
+                      ["BUTCHER", "Làm thịt hộ"],
+                    ] as const)
+                  : ([[null, "Số lượng"]] as const)
+                ).map(([st, label]) => {
+                  const name = st ? `qty.${p.code}.${st}` : `qty.${p.code}`;
+                  return (
+                    <div key={name} className="grid gap-1">
+                      <label htmlFor={name} className="text-[0.82rem] text-brown-700">
+                        {label}
+                      </label>
+                      <input
+                        id={name}
+                        name={name}
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        placeholder="0"
+                        className={cn(inputCls, "w-24")}
+                      />
+                      <FieldError name={name} />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           ))}
-        </select>
-        <FieldError name="items.0.productCode" />
-      </div>
-      {product?.supportsButcher && (
-        <fieldset>
-          <legend className="mb-1.5 text-sm font-semibold text-brown-900">
-            Hình thức nhận <span className="text-error-700">*</span>
-          </legend>
-          <div className="flex flex-wrap gap-4 text-sm">
-            <label className="flex items-center gap-2">
-              <input type="radio" name="serviceType" value="LIVE" /> Nhận gà sống
-            </label>
-            <label className="flex items-center gap-2">
-              <input type="radio" name="serviceType" value="BUTCHER" /> Làm thịt hộ miễn phí (hút chân không
-              nguyên con)
-            </label>
-          </div>
-          <Hint>Ghi đúng lựa chọn khách nói – không chọn thay khách.</Hint>
-          <FieldError name="items.0.serviceType" />
-        </fieldset>
-      )}
-      <div>
-        <Label htmlFor="quantity" required>
-          Số lượng
-        </Label>
-        <input id="quantity" name="quantity" type="number" min={1} defaultValue={1} className={inputCls} />
-        <FieldError name="items.0.quantity" />
-      </div>
+        </div>
+        <FieldError name="items" />
+      </fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <Label htmlFor="provinceCode" required>

@@ -302,6 +302,29 @@ describe("tạo yêu cầu thủ công, báo cáo, xuất CSV", () => {
     expect(inq.items[0]).toMatchObject({ serviceType: "BUTCHER", serviceFee: 0n });
   });
 
+  it("đơn thủ công nhiều dòng: gà biếu chia sống/làm thịt hộ + chân gà (D-047)", async () => {
+    const { code } = await createManualInquiry(t.db, A.STAFF, {
+      ...manual,
+      source: "ZALO_CHAT",
+      items: [
+        { productCode: "GA_BIEU_SONG", quantity: 1, serviceType: "LIVE" },
+        { productCode: "GA_BIEU_SONG", quantity: 2, serviceType: "BUTCHER" },
+        { productCode: "CHAN_GA_U_MUOI", quantity: 3 },
+      ],
+    });
+    const inq = await t.db.inquiry.findUniqueOrThrow({
+      where: { inquiryCode: code },
+      include: { items: true },
+    });
+    expect(inq.items.map((i) => [i.productCode, i.serviceType, i.quantity]).sort()).toEqual(
+      [
+        ["CHAN_GA_U_MUOI", null, 3],
+        ["GA_BIEU_SONG", "BUTCHER", 2],
+        ["GA_BIEU_SONG", "LIVE", 1],
+      ].sort(),
+    );
+  });
+
   it("Gà biếu sống phải chọn hình thức nhận – không tự chọn thay", async () => {
     await expect(
       createManualInquiry(t.db, A.STAFF, {
