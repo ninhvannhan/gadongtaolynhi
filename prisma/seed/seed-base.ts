@@ -12,6 +12,7 @@ import {
   PRODUCT_SEED,
   REDIRECT_SEED,
   ROLE_SEED,
+  SITE_SETTING_DEFAULTS,
   SITE_SETTING_KEYS,
 } from "./data";
 
@@ -33,7 +34,11 @@ export async function seedBase(db: PrismaClient): Promise<void> {
     await db.faq.createMany({ data: FAQ_SEED.map((f) => ({ ...f, status: "DRAFT" as const })) });
   }
   for (const key of SITE_SETTING_KEYS) {
-    await db.siteSetting.upsert({ where: { key }, update: {}, create: { key, value: "" } });
+    await db.siteSetting.upsert({
+      where: { key },
+      update: {},
+      create: { key, value: SITE_SETTING_DEFAULTS[key] ?? "" },
+    });
   }
   for (const p of PAGE_SEED) {
     await db.page.upsert({ where: { slug: p.slug }, update: {}, create: p });

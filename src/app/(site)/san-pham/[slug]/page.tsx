@@ -84,12 +84,12 @@ export default async function ProductPage({ params }: Props) {
         ]}
       />
 
-      <div className="grid gap-10 pb-(--section-y) lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
+      <div className="grid grid-cols-1 gap-10 pb-(--section-y) lg:grid-cols-[1.05fr_.95fr] lg:gap-16">
         <div className="lg:sticky lg:top-[calc(var(--header-h)+24px)] lg:self-start">
           <ImagePlaceholder ratio="1 / 1" label={`Ảnh ${product.name} – sẽ cập nhật ảnh thật`} />
         </div>
 
-        <div className="grid content-start gap-5">
+        <div className="grid min-w-0 grid-cols-1 content-start gap-5">
           <ProductBadges
             kind={product.kind}
             supportsButcherService={product.supportsButcherService}

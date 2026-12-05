@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useState } from "react";
+import { LogoMark } from "@/components/site/logo-mark";
 import { cn } from "@/lib/cn";
 import type { AdminNavItem } from "@/modules/admin/nav";
 
@@ -40,9 +41,12 @@ export function AdminFrame({
         )}
         aria-label="Điều hướng quản trị"
       >
-        <div className="border-b border-gold-300/15 px-5 py-5">
-          <div className="font-serif text-[1.05rem] font-semibold text-gold-300">{siteName}</div>
-          <div className="text-xs tracking-[0.14em] text-gold-300/60 uppercase">Quản trị</div>
+        <div className="flex items-center gap-3 border-b border-gold-300/15 px-5 py-5">
+          <LogoMark className="size-10 shrink-0" />
+          <div className="min-w-0">
+            <div className="font-serif text-[1.05rem] font-semibold text-gold-300">{siteName}</div>
+            <div className="text-xs tracking-[0.14em] text-gold-300/60 uppercase">Quản trị</div>
+          </div>
         </div>
         <nav className="grid gap-0.5 overflow-y-auto p-3">
           {nav.map((item, i) => {

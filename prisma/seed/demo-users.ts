@@ -25,7 +25,13 @@ async function main() {
     await db.user.upsert({
       where: { email: u.email },
       create: { ...u, passwordHash },
-      update: { passwordHash, isActive: true, failedLoginCount: 0, lockedUntil: null, mustChangePassword: false },
+      update: {
+        passwordHash,
+        isActive: true,
+        failedLoginCount: 0,
+        lockedUntil: null,
+        mustChangePassword: false,
+      },
     });
   }
   console.log(`Đã tạo/cập nhật ${USERS.length} tài khoản demo (@demo.local).`);

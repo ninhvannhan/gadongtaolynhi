@@ -74,7 +74,7 @@ export default async function ReportPage({
             Xem
           </button>
         </form>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {[7, 30, 90].map((d) => (
             <Link key={d} href={preset(d)} className={btnCls("ghost")}>
               {d} ngày

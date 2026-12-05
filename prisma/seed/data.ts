@@ -195,6 +195,11 @@ export const FAQ_SEED = [
   // "Bảo quản như thế nào?" – chờ chủ kinh doanh xác nhận, không seed câu trả lời.
 ].map((f, i) => ({ ...f, sortOrder: i + 1 }));
 
+/** Giá trị mặc định khi tạo mới (chủ kinh doanh đã cung cấp). Không ghi đè giá trị đã có trong DB. */
+export const SITE_SETTING_DEFAULTS: Partial<Record<string, string>> = {
+  brand_name: "Trại Gà Lý Nhi",
+};
+
 /** Khóa cài đặt – giá trị rỗng, chủ kinh doanh nhập trong Admin. */
 export const SITE_SETTING_KEYS = [
   "brand_name",
