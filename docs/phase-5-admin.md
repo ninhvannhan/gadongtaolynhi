@@ -1,6 +1,6 @@
 # Phase 5 – Admin (kết quả)
 
-> Trạng thái: **chờ chủ kinh doanh chạy thử** (D-046). Chạy theo README → "Chạy local", tạo tài khoản demo bằng
+> Trạng thái: **✅ Đã duyệt 2026-12-05** (tag `phase-5-approved`). Chạy theo README → "Chạy local", tạo tài khoản demo bằng
 > `npm run db:seed:demo-users`, mở http://localhost:3000/admin.
 
 ## 1. Màn hình đã có
