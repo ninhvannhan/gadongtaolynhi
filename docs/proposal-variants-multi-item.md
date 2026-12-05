@@ -1,6 +1,6 @@
 # Đề xuất: nhiều loại giá mỗi sản phẩm & chọn nhiều sản phẩm một lần
 
-> Trạng thái: **ĐỀ XUẤT – chưa code**. Đã chốt câu 2–5; chờ danh sách loại (câu 1) và câu 6.
+> Trạng thái: **ĐỀ XUẤT – chưa code**. Đã chốt câu 2–6; chờ danh sách loại (câu 1).
 > Mockup tương tác: `design/order-multi.html` (chạy `node design/serve.mjs` → http://localhost:4173/order-multi.html).
 > Tên loại, quy cách, giá trong mockup là số liệu minh họa.
 
@@ -91,7 +91,7 @@ dữ liệu sản phẩm (thêm "loại") và toàn bộ giao diện chọn sả
 | 3 | Hiện "Tạm tính" | ✅ **Có**, kèm dòng "chưa gồm phí vận chuyển, nhân viên sẽ gọi xác nhận lại" |
 | 4 | Gà biếu chia sống/làm thịt hộ | ✅ **Cho phép**: mỗi loại 2 ô số lượng riêng, đều bắt đầu từ 0 |
 | 5 | "Tạm hết" & giới hạn số lượng | ✅ **Chưa cần** ở bản này: không có trạng thái tạm hết, không giới hạn theo loại (vẫn giữ giới hạn kỹ thuật chống nhập nhầm: tối đa 999/dòng như hiện tại, 20 dòng/yêu cầu). Muốn tạm ngừng một loại thì ẩn loại đó trong Admin |
-| 6 | Giá theo số lượng | ⏳ Đề xuất **chưa làm** – chờ chủ xác nhận |
+| 6 | Giá theo số lượng | ✅ **Chưa làm** ở bản này (chủ xác nhận 2026-12-05) |
 
 Ảnh hưởng tới thiết kế: bỏ nhãn "tạm hết" và trường SL tối thiểu/tối đa khỏi bảng `product_variants`; giữ cờ "đang bán/ẩn".
 
