@@ -33,12 +33,7 @@ export function VariantPriceList({
               {v.name}
             </span>
             {v.specification && (
-              <span
-                className={cn(
-                  "block text-brown-600",
-                  compact ? "text-[0.82rem]" : "text-[0.9rem]",
-                )}
-              >
+              <span className={cn("block text-brown-600", compact ? "text-[0.82rem]" : "text-[0.9rem]")}>
                 {v.specification}
               </span>
             )}

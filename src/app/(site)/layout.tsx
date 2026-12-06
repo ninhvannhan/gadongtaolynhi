@@ -18,8 +18,16 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
     getLandingSections(),
     listFaqs(null, ctx.preview),
   ]);
-  const anchors = availableAnchors(sections, { products: products.length, faqs: faqs.length });
+  const s = ctx.settings;
+  const anchors = availableAnchors(sections, {
+    products: products.length,
+    faqs: faqs.length,
+    contact: !!(s.hotline || s.zaloUrl || s.email || s.address || s.workingHours),
+  });
   const orderHref = anchors.has("dat-hang") ? "/#dat-hang" : undefined;
+  // Chưa chọn hàng → nút "Đặt hàng" đưa tới bảng giá để chọn trước (form cần ít nhất 1 sản phẩm).
+  const pickHref = orderHref && anchors.has("san-pham") ? "/#san-pham" : orderHref;
+  const nav = buildNavLinks(anchors);
 
   return (
     <>
@@ -30,10 +38,17 @@ export default async function SiteLayout({ children }: { children: ReactNode }) 
         Bỏ qua tới nội dung
       </a>
       {ctx.preview && <PreviewBanner />}
-      <Header contact={ctx.contact} nav={buildNavLinks(anchors)} orderHref={orderHref} />
+      <Header contact={ctx.contact} nav={nav} orderHref={orderHref} pickHref={pickHref} />
       <main id="main">{children}</main>
-      <Footer settings={ctx.settings} siteName={ctx.siteName} products={products} pages={pages} />
-      <MobileCtaBar contact={ctx.contact} orderHref={orderHref} />
+      <Footer
+        settings={ctx.settings}
+        siteName={ctx.siteName}
+        products={products}
+        pages={pages}
+        nav={nav.filter((l) => l.href !== "/#lien-he")}
+        orderHref={orderHref}
+      />
+      <MobileCtaBar contact={ctx.contact} orderHref={orderHref} pickHref={pickHref} />
       <CtaTracker />
     </>
   );

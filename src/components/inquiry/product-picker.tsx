@@ -170,10 +170,13 @@ export function useOrderSync(products: FormProduct[]) {
 export function ProductPicker({
   products,
   detailLinks = true,
+  showHeader = true,
 }: {
   products: FormProduct[];
   /** Hiện link "Xem chi tiết" ở đầu mỗi sản phẩm (trang chủ). */
   detailLinks?: boolean;
+  /** Ẩn đầu nhóm (ảnh, tên, giá "Từ") khi trang đã có sẵn – trang chi tiết sản phẩm. */
+  showHeader?: boolean;
 }) {
   const { qty, highlight, lineErrors, butcherPref } = useOrderState();
   const change = (p: FormProduct, key: string, v: number) => orderStore.setQty(key, clampQty(p, qty, key, v));
@@ -227,7 +230,10 @@ export function ProductPicker({
               highlighted && "shadow-[0_0_0_3px_var(--color-gold-200)] ring-1 ring-gold-500",
             )}
           >
-            <header className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-3 border-b border-gray-200 bg-cream-50 p-3 sm:grid-cols-[88px_minmax(0,1fr)] sm:gap-4 sm:p-4">
+            <header
+              hidden={!showHeader}
+              className="grid grid-cols-[64px_minmax(0,1fr)] items-center gap-3 border-b border-gray-200 bg-cream-50 p-3 sm:grid-cols-[88px_minmax(0,1fr)] sm:gap-4 sm:p-4"
+            >
               <ImagePlaceholder
                 compact
                 ratio="1 / 1"
@@ -257,7 +263,7 @@ export function ProductPicker({
                 {detailLinks && (
                   <a
                     href={`/san-pham/${p.slug}`}
-                    className="mt-1 inline-block text-sm font-semibold text-bordeaux-700"
+                    className="-my-1.5 inline-flex min-h-10 items-center text-sm font-semibold text-bordeaux-700"
                   >
                     Xem chi tiết →
                   </a>
@@ -432,8 +438,11 @@ export function OrderSummaryCard({
         <p className="text-brown-600">
           Chưa chọn sản phẩm.{" "}
           {mode === "form" && editHref ? (
-            <a href={editHref} className="font-semibold text-bordeaux-700">
-              Chọn ở bảng giá ↑
+            <a
+              href={editHref}
+              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-2 flex w-fit")}
+            >
+              Chọn sản phẩm ở bảng giá ↑
             </a>
           ) : mode === "form" ? (
             "Chọn ở bảng phía trên."

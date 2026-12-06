@@ -12,9 +12,19 @@ import type { ContactInfo } from "./contact";
  * Thanh CTA cố định trên mobile (FR-L14). Tự ẩn khi form đặt hàng đang hiển thị.
  * Đã chọn hàng ở bảng giá (trang có bảng chọn) → thành thanh tóm tắt: số dòng + tạm tính + "Đặt hàng".
  */
-export function MobileCtaBar({ contact, orderHref }: { contact: ContactInfo; orderHref?: string }) {
+export function MobileCtaBar({
+  contact,
+  orderHref,
+  pickHref,
+}: {
+  contact: ContactInfo;
+  orderHref?: string;
+  /** Đích của "Đặt hàng" khi khách chưa chọn sản phẩm nào (bảng giá). */
+  pickHref?: string;
+}) {
   const [hidden, setHidden] = useState(false);
-  const { summary } = useOrderState();
+  const { summary, qty } = useOrderState();
+  const orderTarget = Object.keys(qty).length > 0 ? orderHref : (pickHref ?? orderHref);
   const pathname = usePathname();
 
   // Theo dõi lại mỗi khi đổi trang (thanh nằm ở layout, không bị gắn lại khi chuyển trang).
@@ -121,7 +131,7 @@ export function MobileCtaBar({ contact, orderHref }: { contact: ContactInfo; ord
       )}
       {orderHref && (
         <a
-          href={orderHref}
+          href={orderTarget}
           data-track="click_order"
           data-loc="mobile_bar"
           tabIndex={hidden ? -1 : undefined}

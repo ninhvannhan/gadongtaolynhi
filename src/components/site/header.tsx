@@ -3,6 +3,7 @@
 import { Menu, Phone, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { buttonVariants } from "@/components/ui/button";
+import { useOrderState } from "@/components/inquiry/order-store";
 import { cn } from "@/lib/cn";
 import type { ContactInfo, NavLink } from "./contact";
 import { Logo } from "./logo";
@@ -11,11 +12,16 @@ export function Header({
   contact,
   nav,
   orderHref,
+  pickHref,
 }: {
   contact: ContactInfo;
   nav: NavLink[];
   orderHref?: string;
+  /** Đích của "Đặt hàng" khi khách chưa chọn sản phẩm nào (bảng giá). */
+  pickHref?: string;
 }) {
+  const { qty } = useOrderState();
+  const orderTarget = Object.keys(qty).length > 0 ? orderHref : (pickHref ?? orderHref);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -71,9 +77,9 @@ export function Header({
               </a>
             </>
           )}
-          {orderHref && (
+          {orderTarget && (
             <a
-              href={orderHref}
+              href={orderTarget}
               data-track="click_order"
               data-loc="header"
               className={cn(buttonVariants({ size: "sm" }), "hidden lg:inline-flex")}

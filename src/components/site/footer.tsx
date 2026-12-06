@@ -1,6 +1,7 @@
 import { Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import type { ReactNode } from "react";
 import type { SiteSettings } from "@/modules/content/site-settings";
+import type { NavLink } from "./contact";
 import { Logo } from "./logo";
 
 interface FooterProps {
@@ -8,10 +9,15 @@ interface FooterProps {
   siteName: string;
   products: { slug: string; name: string }[];
   pages: { slug: string; title: string }[];
+  /** Các mục trên trang chủ (cùng menu đầu trang) – chỉ mục có section đang hiện. */
+  nav?: NavLink[];
+  orderHref?: string;
 }
 
 /** Footer (FR-L13): mục nào chưa có dữ liệu thì ẩn – không hiển thị chỗ trống hay giá trị mẫu. */
-export function Footer({ settings, siteName, products, pages }: FooterProps) {
+const linkCls = "inline-flex min-h-10 items-center";
+
+export function Footer({ settings, siteName, products, pages, nav = [], orderHref }: FooterProps) {
   const contactItems: { icon: ReactNode; content: ReactNode }[] = [];
   if (settings.hotline)
     contactItems.push({
@@ -68,10 +74,28 @@ export function Footer({ settings, siteName, products, pages }: FooterProps) {
     columns.push({
       title: "Sản phẩm",
       body: (
-        <ul className="grid gap-3">
+        <ul className="grid">
           {products.map((p) => (
             <li key={p.slug}>
-              <a href={`/san-pham/${p.slug}`}>{p.name}</a>
+              <a href={`/san-pham/${p.slug}`} className={linkCls}>
+                {p.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ),
+    });
+  const explore = [...nav, ...(orderHref ? [{ href: orderHref, label: "Đặt hàng" }] : [])];
+  if (explore.length)
+    columns.push({
+      title: "Khám phá",
+      body: (
+        <ul className="grid">
+          {explore.map((l) => (
+            <li key={l.href}>
+              <a href={l.href} className={linkCls}>
+                {l.label}
+              </a>
             </li>
           ))}
         </ul>
@@ -81,10 +105,12 @@ export function Footer({ settings, siteName, products, pages }: FooterProps) {
     columns.push({
       title: "Thông tin",
       body: (
-        <ul className="grid gap-3">
+        <ul className="grid">
           {pages.map((p) => (
             <li key={p.slug}>
-              <a href={`/${p.slug}`}>{p.title}</a>
+              <a href={`/${p.slug}`} className={linkCls}>
+                {p.title}
+              </a>
             </li>
           ))}
         </ul>
@@ -97,7 +123,7 @@ export function Footer({ settings, siteName, products, pages }: FooterProps) {
       className="bg-bordeaux-950 pt-16 pb-[calc(2rem+var(--mobile-cta-h))] text-[0.95rem] text-cream-50/82 md:pb-8 [&_a]:no-underline [&_a:hover]:text-gold-300"
     >
       <div className="container-page">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div className="grid gap-10 md:grid-cols-[repeat(auto-fit,minmax(170px,1fr))]">
           <div>
             <Logo siteName={siteName} hasBrand={!!settings.brandName} dark />
             {settings.serviceArea && <p className="mt-6 max-w-[36ch] text-sm">{settings.serviceArea}</p>}

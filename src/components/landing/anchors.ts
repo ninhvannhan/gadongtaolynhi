@@ -6,9 +6,10 @@ import type { LandingSectionView } from "@/modules/content/server/queries";
  */
 export function availableAnchors(
   sections: readonly LandingSectionView[],
-  counts: { products: number; faqs: number },
+  counts: { products: number; faqs: number; contact?: boolean },
 ): Set<string> {
-  const out = new Set<string>(["lien-he"]);
+  // "Liên hệ" trỏ tới footer – chỉ hiện khi footer có ít nhất một thông tin liên hệ.
+  const out = new Set<string>(counts.contact === false ? [] : ["lien-he"]);
   for (const s of sections) {
     switch (s.key) {
       case "about": {

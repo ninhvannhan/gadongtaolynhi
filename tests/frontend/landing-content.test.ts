@@ -31,5 +31,8 @@ describe("nội dung Landing", () => {
     const some = availableAnchors(sections, { products: 4, faqs: 3 });
     expect(some.has("san-pham") && some.has("hoi-dap")).toBe(true);
     expect(availableAnchors([], { products: 4, faqs: 3 }).has("dat-hang")).toBe(false);
+    // "Liên hệ" trỏ tới footer – ẩn khi chưa có thông tin liên hệ nào.
+    expect(availableAnchors(sections, { products: 4, faqs: 3, contact: false }).has("lien-he")).toBe(false);
+    expect(availableAnchors(sections, { products: 4, faqs: 3, contact: true }).has("lien-he")).toBe(true);
   });
 });

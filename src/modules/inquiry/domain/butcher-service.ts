@@ -9,7 +9,7 @@ export const BUTCHER_MESSAGE =
 
 export const BUTCHER_STEPS = [
   { title: "Khách chọn gà", body: "Chọn Gà Đông Tảo biếu và số lượng." },
-  { title: "Yêu cầu làm thịt hộ", body: "Chọn “Làm thịt hộ miễn phí” khi đặt hàng." },
+  { title: "Yêu cầu làm thịt hộ", body: "Tích ô “Làm thịt hộ” cạnh số lượng khi chọn gà." },
   { title: "Làm sạch gà", body: "Làm thịt và làm sạch. Không tẩm ướp." },
   { title: "Hút chân không nguyên con", body: "Đóng gói nguyên con, không chặt nhỏ." },
   { title: "Bảo quản lạnh", body: "Bảo quản lạnh phù hợp trước khi giao." },

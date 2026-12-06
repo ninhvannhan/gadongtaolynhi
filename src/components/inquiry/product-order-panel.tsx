@@ -20,7 +20,7 @@ export function ProductOrderPanel({
   useOrderSync(allProducts);
   return (
     <div className="grid gap-4">
-      <ProductPicker products={[product]} detailLinks={false} />
+      <ProductPicker products={[product]} detailLinks={false} showHeader={false} />
       <OrderSummaryCard products={allProducts} mode="picker" orderHref={orderHref} />
     </div>
   );
