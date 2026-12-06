@@ -125,6 +125,19 @@ export function useOrderSync(products: FormProduct[]) {
   }, [lines]);
   useEffect(() => () => orderStore.setSummary(null), []);
 
+  // Bỏ lựa chọn cũ không còn hợp lệ (loại đã ẩn/ngừng bán, sản phẩm thôi hiển thị) – lưu từ lần ghé trước.
+  // Nếu không bỏ, "Đã chọn N", giới hạn tối đa và nút "Đặt hàng" sẽ tính cả dòng không còn hiện.
+  useEffect(() => {
+    if (products.length === 0) return;
+    const valid = new Set(
+      products.flatMap((p) =>
+        choicesOf(p).flatMap((c) => servicesOf(p).map((t) => lineKey(p.code, c.variantId, t))),
+      ),
+    );
+    const stale = Object.keys(qty).filter((k) => !valid.has(k));
+    if (stale.length) orderStore.setMany(Object.fromEntries(stale.map((k) => [k, 0])));
+  }, [products, qty]);
+
   const preselect = useCallback(
     (code: ProductCode, scroll: boolean) => {
       const p = products.find((x) => x.code === code);
