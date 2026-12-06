@@ -14,7 +14,10 @@ import {
   retryDelayMs,
 } from "../domain";
 
-export type NotificationSender = (message: { subject: string; text: string }) => Promise<void>;
+export type NotificationSender = (
+  message: { subject: string; text: string },
+  payload: NewInquiryPayload,
+) => Promise<void>;
 export type NotificationSenders = Partial<Record<NotificationChannelName, NotificationSender>>;
 
 export async function enqueueNotifications(
@@ -65,7 +68,7 @@ export async function dispatchPendingNotifications(
     else if (!isNewInquiryPayload(row.payload)) error = "Payload không hợp lệ";
     else {
       try {
-        await sender(formatNewInquiry(row.payload));
+        await sender(formatNewInquiry(row.payload), row.payload);
       } catch (e) {
         error = e instanceof Error ? e.message : String(e);
       }

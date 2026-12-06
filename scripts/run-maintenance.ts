@@ -14,7 +14,7 @@ import { buildSenders } from "../src/modules/notification/server/senders";
 
 async function main() {
   const env = getServerEnv();
-  const notify = await dispatchPendingNotifications(db, buildSenders(env), { limit: 50 });
+  const notify = await dispatchPendingNotifications(db, buildSenders(env, db), { limit: 50 });
   const buckets = await pruneRateLimits(db);
   const sessions = await pruneExpiredSessions(db);
   logger.info({ notify, prunedBuckets: buckets, prunedSessions: sessions.count }, "maintenance.done");

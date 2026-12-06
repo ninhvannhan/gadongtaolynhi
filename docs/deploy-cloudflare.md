@@ -39,6 +39,9 @@ ROBOTS_ALLOW_INDEX=false
 # Tùy chọn – nhận thông báo đơn mới qua Telegram:
 TELEGRAM_BOT_TOKEN=
 TELEGRAM_CHAT_ID=
+# Tùy chọn – tự ghi đơn mới vào Google Trang tính (docs/google-sheets.md):
+GOOGLE_SHEETS_WEBHOOK_URL=
+GOOGLE_SHEETS_SECRET=
 ```
 
 Tạo chuỗi ngẫu nhiên, mỗi lần chạy ra một chuỗi khác:

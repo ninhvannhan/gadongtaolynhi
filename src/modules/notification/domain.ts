@@ -1,8 +1,10 @@
 /**
  * Nội dung thông báo Admin (FR-A10). CHỈ gồm mã yêu cầu, sản phẩm, hình thức nhận, nguồn và link Admin –
  * KHÔNG có tên, SĐT, địa chỉ khách (thông báo đi qua dịch vụ bên ngoài: email, Telegram).
+ * Ngoại lệ do chủ quyết định (D-052): kênh GOOGLE_SHEET ghi đủ thông tin khách vào Trang tính của chủ –
+ * dữ liệu khách KHÔNG nằm trong outbox, sender đọc từ DB lúc gửi.
  */
-export const NOTIFICATION_CHANNELS = ["EMAIL", "TELEGRAM"] as const;
+export const NOTIFICATION_CHANNELS = ["EMAIL", "TELEGRAM", "GOOGLE_SHEET"] as const;
 export type NotificationChannelName = (typeof NOTIFICATION_CHANNELS)[number];
 
 export interface NewInquiryPayload {

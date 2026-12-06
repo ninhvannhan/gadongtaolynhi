@@ -105,7 +105,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const senders = buildSenders(env);
+    const senders = buildSenders(env, db);
     const channels = configuredChannels(senders);
     const result = await createInquiry(db, data, {
       now,

@@ -49,10 +49,22 @@ const serverEnvSchema = z
     NOTIFY_EMAIL_TO: optional(z.string()),
     TELEGRAM_BOT_TOKEN: optional(z.string().regex(/^\d+:[\w-]{20,}$/, "TELEGRAM_BOT_TOKEN sai định dạng")),
     TELEGRAM_CHAT_ID: optional(z.string().regex(/^-?\d+$|^@\w+$/, "TELEGRAM_CHAT_ID sai định dạng")),
+    // Google Trang tính (D-052): URL Web App của Apps Script + khóa bí mật dùng chung với script.
+    GOOGLE_SHEETS_WEBHOOK_URL: optional(
+      z.url().refine((u) => u.startsWith("https://script.google.com/macros/s/"), {
+        message:
+          "GOOGLE_SHEETS_WEBHOOK_URL phải là URL Web App dạng https://script.google.com/macros/s/…/exec",
+      }),
+    ),
+    GOOGLE_SHEETS_SECRET: optional(z.string().min(16, "GOOGLE_SHEETS_SECRET cần ≥ 16 ký tự ngẫu nhiên")),
   })
   .refine((env) => !(env.NODE_ENV === "production" && env.CONTENT_PREVIEW), {
     path: ["CONTENT_PREVIEW"],
     message: "Không được bật CONTENT_PREVIEW ở production",
+  })
+  .refine((env) => !env.GOOGLE_SHEETS_WEBHOOK_URL === !env.GOOGLE_SHEETS_SECRET, {
+    path: ["GOOGLE_SHEETS_SECRET"],
+    message: "Cần đặt cả GOOGLE_SHEETS_WEBHOOK_URL và GOOGLE_SHEETS_SECRET",
   });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

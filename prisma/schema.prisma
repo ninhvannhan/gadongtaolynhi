@@ -125,6 +125,8 @@ enum MediaCategory {
 enum NotificationChannel {
   EMAIL
   TELEGRAM
+  /// Thêm 1 dòng/đơn vào Google Trang tính của chủ qua Apps Script (D-052) – có dữ liệu khách.
+  GOOGLE_SHEET
 }
 
 enum NotificationStatus {
