@@ -87,7 +87,7 @@ dữ liệu sản phẩm (thêm "loại") và toàn bộ giao diện chọn sả
 
 | # | Câu hỏi | Trả lời |
 |---|---|---|
-| 1 | Danh sách loại | ⏳ **Chờ chủ cung cấp** (tên loại, quy cách, giá, đơn vị cho từng sản phẩm) |
+| 1 | Danh sách loại | ✅ **Bảng giá chủ gửi 2026-12-06** (xem bảng "Danh sách loại" bên dưới) |
 | 2 | Cách tính giá | ✅ **Giá cố định theo loại** (theo con/hộp/…); tạm tính là số chính xác, không phải ước tính theo kg |
 | 3 | Hiện "Tạm tính" | ✅ **Có**, kèm dòng "chưa gồm phí vận chuyển, nhân viên sẽ gọi xác nhận lại" |
 | 4 | Gà biếu chia sống/làm thịt hộ | ✅ **Cho phép**: mỗi loại 2 ô số lượng riêng, đều bắt đầu từ 0 |
@@ -95,5 +95,29 @@ dữ liệu sản phẩm (thêm "loại") và toàn bộ giao diện chọn sả
 | 6 | Giá theo số lượng | ✅ **Chưa làm** ở bản này (chủ xác nhận 2026-12-05) |
 
 Ảnh hưởng tới thiết kế: bỏ nhãn "tạm hết" và trường SL tối thiểu/tối đa khỏi bảng `product_variants`; giữ cờ "đang bán/ẩn".
+
+### Danh sách loại (bảng giá chủ gửi 2026-12-06)
+
+| Sản phẩm (mã) | Loại | Quy cách | Giá | Đơn vị |
+|---|---|---|---|---|
+| Gà Đông Tảo ủ muối (GA_U_MUOI) | Loại thường | Chân to, nặng 3 kg | 1.500.000đ | con |
+| | Loại VIP | Chân siêu khủng, nặng trên 3,5 kg | 2.500.000đ | con |
+| Gà Đông Tảo biếu (GA_BIEU_SONG) – trên bảng giá là "Gà Tươi Thịt Sạch" | Loại VIP | Chân siêu khủng, nặng trên 3,7 kg | 2.500.000đ | con |
+| | Loại 1 | Chân khủng, nặng trên 3,3 kg | 2.000.000đ | con |
+| | Loại 2 | Chân to, nặng trên 3 kg | 1.500.000đ | con |
+| Chân gà Đông Tảo ủ muối (CHAN_GA_U_MUOI) | Size 4 cái/kg | – | 1.000.000đ | kg |
+| | Size 2 cái/kg | – | 1.300.000đ | kg |
+| Chân gà Đông Tảo tươi (CHAN_GA_TUOI) | Size 4 cái/kg | – | 1.000.000đ | kg |
+| | Size 2 cái/kg | – | 1.300.000đ | kg |
+
+Chủ xác nhận (2026-12-06):
+- "Gà Tươi Thịt Sạch" là các loại của Gà biếu, vẫn chọn nhận sống hoặc làm thịt hộ (0đ).
+- 2 size chân gà áp dụng cho cả chân gà ủ muối và chân gà tươi, cùng giá.
+- Chân gà đặt theo **kg chẵn**.
+- Giữ tông đỏ đô – vàng.
+
+**Kê gà Đông Tảo** có trên bảng giá nhưng **không đưa lên web** (quy định cấm).
+
+Mockup bằng dữ liệu thật: `design/bang-gia-dat-hang.html` (bảng giá gộp với chọn hàng, form nhận hàng, trang sản phẩm).
 
 Khi có câu trả lời, tôi cập nhật mockup bằng dữ liệu thật để duyệt giao diện, ghi quyết định D-047 (thay D-008) rồi mới bắt đầu lát ①.

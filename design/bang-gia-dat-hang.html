@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bảng giá &amp; đặt hàng – Trại Gà Lý Nhi | Prototype</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap&subset=vietnamese" rel="stylesheet">
+<link rel="stylesheet" href="assets/tokens.css">
+<link rel="stylesheet" href="assets/prototype.css">
+<style>
+  body { background: var(--bg); padding-bottom: 88px; }
+  @media (min-width: 1024px) { body { padding-bottom: 0; } }
+  .demo-banner { background: var(--gold-100); color: var(--brown-900); font-size: var(--fs-small); padding: 10px var(--gutter); text-align: center; }
+  .demo-label { font-size: var(--fs-xs); letter-spacing: .14em; text-transform: uppercase; color: var(--gold-700); font-weight: 600; margin: 0 0 6px; }
+  .demo-note { color: var(--text-muted); font-size: var(--fs-small); max-width: 72ch; margin: 0 0 20px; }
+  .screen { padding: 40px 0 48px; border-bottom: 1px dashed var(--border-strong); }
+
+  /* ---------- Thanh trên cùng ---------- */
+  .topbar { background: var(--bordeaux-900); color: var(--cream-50); }
+  .topbar .container { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; min-width: 0; }
+  .brand__mark { width: 36px; height: 36px; border-radius: 50%; background: var(--bordeaux-700); border: 1px solid var(--gold-300); display: grid; place-items: center; font-size: 10px; color: var(--gold-300); flex: none; }
+  .brand__name { font-family: var(--font-heading); font-size: 1.05rem; white-space: nowrap; }
+  .brand__tag { display: block; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--gold-300); }
+  .call { display: inline-flex; align-items: center; gap: 8px; color: var(--gold-200); font-weight: 700; text-decoration: none; white-space: nowrap; font-size: .95rem; }
+  .call svg { flex: none; }
+
+  /* ---------- Đầu khối bảng giá ---------- */
+  .pl-head { display: grid; gap: 8px; margin-bottom: 18px; }
+  .pl-head h2 { font-family: var(--font-heading); font-size: var(--fs-h2); margin: 0; line-height: var(--lh-tight); }
+  .pl-head p { margin: 0; color: var(--text-muted); max-width: 60ch; }
+  .assure { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: var(--fs-small); color: var(--brown-700); margin-top: 4px; }
+  .assure span::before { content: "✓"; color: var(--success-700); font-weight: 700; margin-right: 6px; }
+
+  /* Tab lọc – dính dưới mép trên khi cuộn (mobile) */
+  .filter { position: sticky; top: 0; z-index: 20; background: var(--bg); margin: 0 calc(var(--gutter) * -1) 16px; padding: 10px var(--gutter); display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--border); }
+  .filter::-webkit-scrollbar { display: none; }
+  .filter a { flex: none; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--brown-700); font-size: var(--fs-small); font-weight: 600; text-decoration: none; min-height: 40px; display: inline-flex; align-items: center; }
+  .filter a.is-on { background: var(--bordeaux-800); border-color: var(--bordeaux-800); color: var(--cream-50); }
+
+  .pl-layout { display: grid; gap: 24px; }
+  @media (min-width: 1024px) { .pl-layout { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; } .summary-wrap { position: sticky; top: 16px; } }
+
+  /* ---------- Khối sản phẩm ---------- */
+  .pgroup { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; scroll-margin-top: 72px; }
+  .pgroup + .pgroup { margin-top: 16px; }
+  .pgroup__head { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 14px; align-items: center; padding: 16px; background: linear-gradient(180deg, var(--cream-50), var(--surface)); border-bottom: 1px solid var(--border); }
+  @media (min-width: 640px) { .pgroup__head { grid-template-columns: 112px minmax(0, 1fr); } }
+  .thumb { aspect-ratio: 1; border-radius: var(--radius); background: repeating-linear-gradient(135deg, var(--cream-100), var(--cream-100) 8px, var(--cream-200) 8px, var(--cream-200) 16px); display: grid; place-items: center; text-align: center; color: var(--text-subtle); font-size: 10px; padding: 4px; line-height: 1.2; }
+  .pgroup__title { font-family: var(--font-heading); font-size: 1.25rem; margin: 0 0 4px; line-height: 1.2; }
+  .pgroup__meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: var(--fs-xs); color: var(--text-muted); }
+  .pgroup__link { font-size: var(--fs-xs); color: var(--primary); font-weight: 600; }
+
+  .vrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px 14px; align-items: center; padding: 14px 16px; }
+  .vrow + .vrow { border-top: 1px solid var(--border); }
+  .vrow.is-picked { background: var(--bordeaux-50); }
+  .vname { font-weight: 600; color: var(--text); display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .tier { font-size: 10px; font-weight: 700; letter-spacing: .08em; padding: 2px 8px; border-radius: 999px; background: var(--gold-200); color: var(--bordeaux-900); border: 1px solid var(--gold-500); }
+  .vspec { font-size: var(--fs-small); color: var(--text-muted); margin-top: 2px; }
+  .vprice { font-family: var(--font-heading); color: var(--primary); font-weight: 600; font-size: 1.15rem; margin-top: 4px; }
+  .vprice small { font-family: var(--font-body); color: var(--text-muted); font-weight: 400; font-size: var(--fs-small); }
+  .vmodes { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mode { border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; display: grid; gap: 6px; background: var(--white); align-content: space-between; }
+  .mode__t { font-size: var(--fs-small); font-weight: 600; line-height: 1.25; }
+  .mode__t em { font-style: normal; color: var(--success-700); font-size: var(--fs-xs); font-weight: 700; display: block; }
+  .pgroup__foot { padding: 12px 16px; border-top: 1px solid var(--border); background: var(--cream-50); font-size: var(--fs-xs); color: var(--brown-700); }
+  .pgroup__foot b { color: var(--bordeaux-800); }
+
+  .stepper { display: inline-flex; align-items: center; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--white); height: 44px; justify-self: start; }
+  .stepper button { width: 44px; height: 44px; border: 0; background: none; font-size: 1.3rem; color: var(--primary); cursor: pointer; }
+  .stepper button:disabled { color: var(--gray-300); cursor: not-allowed; }
+  .stepper output { min-width: 34px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stepper.is-active { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+  .add { height: 44px; padding: 0 16px; border-radius: var(--radius-sm); border: 1px solid var(--primary); background: var(--white); color: var(--primary); font-weight: 600; cursor: pointer; font-family: inherit; }
+
+  /* ---------- Tóm tắt ---------- */
+  .summary-box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; display: grid; gap: 12px; }
+  .summary-box h3 { margin: 0; font-family: var(--font-heading); font-size: 1.2rem; }
+  .sline { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; font-size: var(--fs-small); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+  .sline__n { font-weight: 600; }
+  .sline__m { color: var(--text-muted); }
+  .sline__a { text-align: right; font-weight: 600; white-space: nowrap; }
+  .sline__rm { background: none; border: 0; color: var(--error-700); font-size: var(--fs-xs); cursor: pointer; padding: 0; justify-self: start; text-decoration: underline; font-family: inherit; }
+  .free { color: var(--success-700); font-weight: 600; }
+  .total { display: flex; justify-content: space-between; align-items: baseline; }
+  .total b { font-family: var(--font-heading); font-size: 1.6rem; color: var(--primary); }
+  .fine { font-size: var(--fs-xs); color: var(--text-muted); margin: 0; }
+  .empty { color: var(--text-muted); font-size: var(--fs-small); margin: 0; }
+  .or-call { text-align: center; font-size: var(--fs-small); color: var(--text-muted); }
+  .or-call a { color: var(--primary); font-weight: 700; }
+
+  /* Thanh dưới màn hình (mobile/tablet) */
+  .mbar { position: fixed; inset: auto 0 0 0; z-index: 60; background: var(--bordeaux-900); color: var(--white); padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 12px; box-shadow: 0 -8px 24px -12px rgba(0,0,0,.4); }
+  .mbar__info { flex: 1; min-width: 0; font-size: var(--fs-xs); line-height: 1.3; color: var(--gold-200); }
+  .mbar__info b { font-family: var(--font-heading); font-size: 1.2rem; display: block; color: var(--white); }
+  .mbar .btn { flex: none; }
+  .mbar--empty .btn { display: none; }
+  @media (min-width: 1024px) { .mbar { display: none; } }
+
+  /* ---------- Bước 2 ---------- */
+  .checkout { display: grid; gap: 24px; }
+  @media (min-width: 1024px) { .checkout { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; } }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 20px; }
+  .card h3 { margin: 0 0 14px; font-family: var(--font-heading); font-size: 1.2rem; }
+  .fgrid { display: grid; gap: 14px; }
+  @media (min-width: 640px) { .fgrid--2 { grid-template-columns: 1fr 1fr; } }
+  .fld { display: grid; gap: 6px; font-size: var(--fs-small); font-weight: 600; }
+  .fld input, .fld select, .fld textarea { font: inherit; font-weight: 400; min-height: 48px; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--white); width: 100%; }
+  .fld textarea { min-height: 80px; }
+  .consent { display: flex; gap: 10px; font-size: var(--fs-small); align-items: flex-start; }
+  .consent input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .review { display: none; }
+  .review summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; font-weight: 600; }
+  .review summary::-webkit-details-marker { display: none; }
+  @media (max-width: 1023px) { .review { display: block; } .checkout .summary-col { display: none; } }
+
+  /* ---------- Trang sản phẩm ---------- */
+  .pdp { display: grid; gap: 24px; }
+  @media (min-width: 900px) { .pdp { grid-template-columns: 1fr 1fr; align-items: start; } }
+  .pdp .thumb { aspect-ratio: 4 / 3; font-size: var(--fs-small); }
+  .pdp h2 { font-family: var(--font-heading); font-size: var(--fs-h2); margin: 0 0 6px; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: var(--fs-small); margin: 12px 0 16px; }
+  .cmp th, .cmp td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .cmp th { color: var(--text-muted); font-weight: 600; font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: .08em; }
+  .cmp td:last-child { text-align: right; font-family: var(--font-heading); color: var(--primary); font-weight: 600; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="demo-banner"><b>Bản đề xuất thiết kế</b> – giá và loại lấy từ bảng giá chủ gửi ngày 06/12/2026. Ô kẻ sọc là chỗ đặt <b>ảnh thật</b> của trại (chưa có).</div>
+
+<div class="topbar">
+  <div class="container">
+    <a class="brand" href="#"><span class="brand__mark">LOGO</span><span><span class="brand__name">Trại Gà Lý Nhi</span><span class="brand__tag">Gà Đông Tảo</span></span></a>
+    <a class="call" href="tel:0974836888"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>0974.836.888</a>
+  </div>
+</div>
+
+<main id="main" class="container">
+
+  <!-- ============ MÀN 1: BẢNG GIÁ = CHỌN HÀNG ============ -->
+  <section class="screen" id="bang-gia">
+    <p class="demo-label">Màn 1 · Trang chủ – khối “Bảng giá &amp; đặt hàng”</p>
+    <p class="demo-note">Gộp “danh mục sản phẩm” và “bước chọn hàng” làm một: khách đọc bảng giá như tờ bảng giá giấy, bấm <b>+</b> ngay tại loại muốn mua, rồi bấm “Đặt hàng” để nhập thông tin nhận hàng. Không giỏ hàng, không thanh toán.</p>
+
+    <div class="pl-head">
+      <p class="eyebrow" style="margin:0">Bảng giá</p>
+      <h2>Chọn sản phẩm &amp; số lượng</h2>
+      <p>Giá niêm yết, cố định theo từng loại. Chọn xong bấm “Đặt hàng”, nhân viên sẽ gọi lại xác nhận trước khi giao.</p>
+      <div class="assure"><span>Giá rõ ràng theo loại</span><span>Làm thịt hộ gà biếu miễn phí</span><span>Chưa cần thanh toán</span></div>
+    </div>
+
+    <nav class="filter" aria-label="Lọc sản phẩm" id="filter"></nav>
+
+    <div class="pl-layout">
+      <div id="catalog"></div>
+      <div class="summary-wrap"><aside class="summary-box" aria-live="polite" id="summary"></aside></div>
+    </div>
+  </section>
+
+  <!-- ============ MÀN 2: THÔNG TIN NHẬN HÀNG ============ -->
+  <section class="screen" id="dat-hang">
+    <p class="demo-label">Màn 2 · Đặt hàng – thông tin nhận hàng</p>
+    <p class="demo-note">Mở khi bấm “Đặt hàng”. Trên điện thoại, danh sách đã chọn thu gọn thành một dòng ở đầu (bấm để xem/sửa). Các ô thông tin giữ nguyên như form hiện tại.</p>
+    <div class="checkout">
+      <div class="card">
+        <details class="review" id="review"><summary><span id="review-title">Sản phẩm đã chọn</span><span style="color:var(--primary)">Xem / sửa</span></summary><div id="review-body" style="margin-top:12px;display:grid;gap:10px"></div></details>
+        <h3 style="margin-top:16px">Thông tin nhận hàng</h3>
+        <div class="fgrid">
+          <div class="fgrid fgrid--2">
+            <label class="fld">Họ và tên *<input autocomplete="name" placeholder="Nguyễn Văn A"></label>
+            <label class="fld">Số điện thoại *<input inputmode="tel" autocomplete="tel" placeholder="09xx xxx xxx"></label>
+          </div>
+          <div class="fgrid fgrid--2">
+            <label class="fld">Tỉnh / Thành phố *<select><option>Chọn tỉnh/thành</option></select></label>
+            <label class="fld">Phường / Xã<select><option>Chọn phường/xã</option></select></label>
+          </div>
+          <label class="fld">Địa chỉ nhận hàng *<input autocomplete="street-address" placeholder="Số nhà, đường, thôn/xóm"></label>
+          <label class="fld">Ghi chú<textarea placeholder="Thời gian nhận, yêu cầu thêm…"></textarea></label>
+          <label class="consent"><input type="checkbox"> Tôi đồng ý để Trại Gà Lý Nhi gọi điện/nhắn tin xác nhận đơn.</label>
+          <button class="btn btn--primary btn--lg btn--block" type="button">Gửi yêu cầu đặt hàng</button>
+          <p class="fine" style="text-align:center">Chưa cần thanh toán. Nhân viên gọi lại xác nhận giá, phí vận chuyển và thời gian giao.</p>
+        </div>
+      </div>
+      <div class="summary-col"><aside class="summary-box" id="summary2"></aside></div>
+    </div>
+  </section>
+
+  <!-- ============ MÀN 3: TRANG SẢN PHẨM ============ -->
+  <section class="screen">
+    <p class="demo-label">Màn 3 · Trang chi tiết sản phẩm (ví dụ: Gà biếu)</p>
+    <p class="demo-note">Bảng so sánh các loại để khách hiểu khác nhau ở đâu, ngay dưới là đúng bảng chọn của trang chủ. Số đã chọn dùng chung, bấm “Đặt hàng” ở thanh dưới là sang Màn 2.</p>
+    <div class="pdp">
+      <div class="thumb">[Ảnh thật – Gà Đông Tảo biếu]</div>
+      <div>
+        <h2>Gà Đông Tảo biếu</h2>
+        <p class="muted" style="margin:0">Giá theo con. Nhận gà sống, hoặc để trại làm thịt hộ miễn phí.</p>
+        <table class="cmp" id="cmp"></table>
+        <div id="pdp-picker"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="mbar" id="mbar">
+  <div class="mbar__info"><span id="mbar-count">Chưa chọn sản phẩm</span><b id="mbar-total">Bấm + để chọn</b></div>
+  <a class="btn btn--gold" href="#dat-hang">Đặt hàng →</a>
+</div>
+
+<script>
+// Dữ liệu từ bảng giá chủ kinh doanh gửi 06/12/2026. Kê gà KHÔNG đưa lên web (quy định).
+const PRODUCTS = [
+  { code: "GA_U_MUOI", short: "Gà ủ muối", name: "Gà Đông Tảo ủ muối", unit: "con", badge: ["badge--salted", "Ủ muối"], variants: [
+    { id: "um-thuong", name: "Loại thường", spec: "Chân to · nặng 3 kg", price: 1500000 },
+    { id: "um-vip", name: "Loại VIP", tier: "VIP", spec: "Chân siêu khủng · nặng trên 3,5 kg", price: 2500000 },
+  ]},
+  { code: "GA_BIEU_SONG", short: "Gà biếu", name: "Gà Đông Tảo biếu", unit: "con", butcher: true, badge: ["badge--live", "Gà sống"], variants: [
+    { id: "gb-vip", name: "Loại VIP", tier: "VIP", spec: "Chân siêu khủng · nặng trên 3,7 kg", price: 2500000 },
+    { id: "gb-1", name: "Loại 1", spec: "Chân khủng · nặng trên 3,3 kg", price: 2000000 },
+    { id: "gb-2", name: "Loại 2", spec: "Chân to · nặng trên 3 kg", price: 1500000 },
+  ]},
+  { code: "CHAN_GA_U_MUOI", short: "Chân gà ủ muối", name: "Chân gà Đông Tảo ủ muối", unit: "kg", badge: ["badge--salted", "Ủ muối"], variants: [
+    { id: "cum-4", name: "Size 4 cái / kg", spec: "Khoảng 4 chân mỗi kg", price: 1000000 },
+    { id: "cum-2", name: "Size 2 cái / kg", spec: "Khoảng 2 chân mỗi kg", price: 1300000 },
+  ]},
+  { code: "CHAN_GA_TUOI", short: "Chân gà tươi", name: "Chân gà Đông Tảo tươi", unit: "kg", badge: ["badge--fresh", "Tươi"], variants: [
+    { id: "ct-4", name: "Size 4 cái / kg", spec: "Khoảng 4 chân mỗi kg", price: 1000000 },
+    { id: "ct-2", name: "Size 2 cái / kg", spec: "Khoảng 2 chân mỗi kg", price: 1300000 },
+  ]},
+];
+const MAX = 999;
+const qty = {}; // khóa: variantId|STD|LIVE|BUTCHER
+const vnd = (n) => new Intl.NumberFormat("vi-VN").format(n) + "đ";
+const K = (v, m) => `${v}|${m}`;
+const MODE = { STD: "", LIVE: "Nhận sống", BUTCHER: "Làm thịt hộ" };
+
+const stepper = (k, label) => `<div class="stepper" data-k="${k}"><button type="button" data-d="-1" aria-label="Giảm ${label}">−</button><output>0</output><button type="button" data-d="1" aria-label="Tăng ${label}">+</button></div>`;
+
+function vrow(p, v) {
+  const label = `${p.name} ${v.name}`;
+  const info = `<div><div class="vname">${v.name}${v.tier ? `<span class="tier">${v.tier}</span>` : ""}</div><div class="vspec">${v.spec}</div><div class="vprice">${vnd(v.price)} <small>/ ${p.unit}</small></div></div>`;
+  if (!p.butcher) return `<div class="vrow" data-v="${v.id}">${info}${stepper(K(v.id, "STD"), label)}</div>`;
+  return `<div class="vrow" data-v="${v.id}">${info}<span></span>
+    <div class="vmodes">
+      <div class="mode"><span class="mode__t">Nhận gà sống</span>${stepper(K(v.id, "LIVE"), label + " nhận sống")}</div>
+      <div class="mode"><span class="mode__t">Làm thịt hộ<em>MIỄN PHÍ</em></span>${stepper(K(v.id, "BUTCHER"), label + " làm thịt hộ")}</div>
+    </div></div>`;
+}
+function group(p, withHead = true) {
+  const head = withHead ? `<div class="pgroup__head"><div class="thumb">[Ảnh thật]</div><div>
+      <h3 class="pgroup__title">${p.name}</h3>
+      <div class="pgroup__meta"><span class="badge ${p.badge[0]}">${p.badge[1]}</span><span>Giá theo ${p.unit}</span><span data-count="${p.code}"></span></div>
+      <a class="pgroup__link" href="#">Xem chi tiết →</a></div></div>` : "";
+  const foot = p.butcher
+    ? `<div class="pgroup__foot"><b>Làm thịt hộ miễn phí:</b> làm sạch, không tẩm ướp, hút chân không nguyên con, không chặt. Mỗi loại có thể chia vài con nhận sống, vài con làm thịt hộ.</div>`
+    : p.unit === "kg" ? `<div class="pgroup__foot">Đặt theo kg chẵn (1 kg, 2 kg…).</div>` : "";
+  return `<article class="pgroup" id="sp-${p.code}">${head}${p.variants.map((v) => vrow(p, v)).join("")}${foot}</article>`;
+}
+
+document.getElementById("filter").innerHTML = `<a href="#bang-gia" class="is-on">Tất cả</a>` + PRODUCTS.map((p) => `<a href="#sp-${p.code}">${p.short}</a>`).join("");
+document.getElementById("catalog").innerHTML = PRODUCTS.map((p) => group(p)).join("");
+const gb = PRODUCTS[1];
+document.getElementById("pdp-picker").innerHTML = `<div class="pgroup">${gb.variants.map((v) => vrow(gb, v)).join("")}</div>`;
+document.getElementById("cmp").innerHTML = `<thead><tr><th>Loại</th><th>Quy cách</th><th>Giá / con</th></tr></thead><tbody>` +
+  gb.variants.map((v) => `<tr><td><b>${v.name}</b></td><td>${v.spec}</td><td>${vnd(v.price)}</td></tr>`).join("") + `</tbody>`;
+
+function lines() {
+  const out = [];
+  for (const p of PRODUCTS) for (const v of p.variants) for (const m of Object.keys(MODE)) {
+    const n = qty[K(v.id, m)] || 0;
+    if (n) out.push({ p, v, m, n });
+  }
+  return out;
+}
+function lineHtml(l, removable) {
+  const mode = l.m === "STD" ? "" : ` · ${MODE[l.m]}${l.m === "BUTCHER" ? ` <span class="free">(0đ)</span>` : ""}`;
+  return `<div class="sline"><span class="sline__n">${l.p.short} – ${l.v.name}</span><span class="sline__a">${vnd(l.n * l.v.price)}</span>
+    <span class="sline__m">${l.n} ${l.p.unit} × ${vnd(l.v.price)}${mode}</span><span></span>
+    ${removable ? `<button class="sline__rm" type="button" data-rm="${K(l.v.id, l.m)}">Bỏ</button>` : ""}</div>`;
+}
+function summaryHtml(ls, total, step) {
+  if (!ls.length) return `<h3>Sản phẩm đã chọn</h3><p class="empty">Chưa chọn sản phẩm. Bấm <b>+</b> ở loại bạn muốn mua.</p><p class="or-call">Hoặc gọi <a href="tel:0974836888">0974.836.888</a></p>`;
+  return `<h3>Sản phẩm đã chọn</h3>${ls.map((l) => lineHtml(l, step === 1)).join("")}
+    <div class="total"><span>Tạm tính</span><b>${vnd(total)}</b></div>
+    <p class="fine">Chưa gồm phí vận chuyển. Nhân viên sẽ gọi xác nhận lại.</p>
+    ${step === 1 ? `<a class="btn btn--primary btn--block" href="#dat-hang">Đặt hàng →</a><p class="or-call">Hoặc gọi <a href="tel:0974836888">0974.836.888</a></p>` : `<a class="pgroup__link" href="#bang-gia">← Sửa sản phẩm</a>`}`;
+}
+function render() {
+  const ls = lines();
+  const total = ls.reduce((s, l) => s + l.n * l.v.price, 0);
+  document.querySelectorAll(".stepper").forEach((s) => {
+    const n = qty[s.dataset.k] || 0;
+    s.querySelector("output").textContent = n;
+    s.querySelector('[data-d="-1"]').disabled = n === 0;
+    s.querySelector('[data-d="1"]').disabled = n >= MAX;
+    s.classList.toggle("is-active", n > 0);
+  });
+  document.querySelectorAll(".vrow[data-v]").forEach((r) => r.classList.toggle("is-picked", ls.some((l) => l.v.id === r.dataset.v)));
+  for (const p of PRODUCTS) {
+    const sel = ls.filter((l) => l.p === p);
+    const n = sel.reduce((s, l) => s + l.n, 0);
+    document.querySelectorAll(`[data-count="${p.code}"]`).forEach((e) => { e.innerHTML = n ? `<b style="color:var(--bordeaux-800)">· Đã chọn ${n} ${p.unit}</b>` : ""; });
+  }
+  document.getElementById("summary").innerHTML = summaryHtml(ls, total, 1);
+  document.getElementById("summary2").innerHTML = summaryHtml(ls, total, 2);
+  document.getElementById("review-title").textContent = ls.length ? `${ls.length} dòng · Tạm tính ${vnd(total)}` : "Chưa chọn sản phẩm";
+  document.getElementById("review-body").innerHTML = ls.map((l) => lineHtml(l, false)).join("") + `<p class="fine">Chưa gồm phí vận chuyển.</p>`;
+  const bar = document.getElementById("mbar");
+  bar.classList.toggle("mbar--empty", !ls.length);
+  document.getElementById("mbar-count").textContent = ls.length ? `${ls.length} dòng đã chọn · Tạm tính` : "Chưa chọn sản phẩm";
+  document.getElementById("mbar-total").textContent = ls.length ? vnd(total) : "Bấm + để chọn";
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest(".stepper button");
+  if (b) {
+    const k = b.closest(".stepper").dataset.k;
+    qty[k] = Math.min(MAX, Math.max(0, (qty[k] || 0) + Number(b.dataset.d)));
+    return render();
+  }
+  const rm = e.target.closest("[data-rm]");
+  if (rm) { delete qty[rm.dataset.rm]; return render(); }
+  const f = e.target.closest(".filter a");
+  if (f) document.querySelectorAll(".filter a").forEach((a) => a.classList.toggle("is-on", a === f));
+});
+render();
+</script>
+</body>
+</html>

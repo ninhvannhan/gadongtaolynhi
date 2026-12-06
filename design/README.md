@@ -18,6 +18,7 @@ Mở http://localhost:4173. Để xem trên điện thoại thật trong cùng m
 | `landing.html` | Landing Page hi-fi 12 section, form tương tác, CTA mobile |
 | `product.html` | Trang sản phẩm mẫu (Gà Đông Tảo biếu sống) |
 | `order-multi.html` | Đề xuất: nhiều loại giá + chọn nhiều sản phẩm (số liệu minh họa) |
+| `bang-gia-dat-hang.html` | Bảng giá gộp chọn hàng + form nhận hàng + trang sản phẩm – dữ liệu thật từ bảng giá 06/12/2026 |
 | `logo.html` | Logo Trại Gà Lý Nhi: biểu tượng, logo ngang nền sáng/tối, cỡ favicon 16–48px |
 | `form-states.html` | 8 trạng thái form |
 | `cam-on.html` | Trang cảm ơn |
