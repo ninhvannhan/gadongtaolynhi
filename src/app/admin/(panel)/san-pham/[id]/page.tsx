@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { requireAdminPage } from "@/modules/admin/guard";
 import { can } from "@/modules/auth/domain/permissions";
 import { updateProductAction } from "../actions";
+import { VariantsCard } from "./variants-card";
 
 export const metadata: Metadata = { title: "Sửa sản phẩm" };
 
@@ -17,7 +18,17 @@ export default async function ProductEditPage({ params }: { params: Promise<{ id
     permission: ["content.edit", "product.edit_price"],
     path: `/admin/san-pham/${id}`,
   });
-  const p = /^[0-9a-f-]{36}$/i.test(id) ? await db.product.findUnique({ where: { id } }) : null;
+  const p = /^[0-9a-f-]{36}$/i.test(id)
+    ? await db.product.findUnique({
+        where: { id },
+        include: {
+          variants: {
+            orderBy: [{ sortOrder: "asc" }, { price: "asc" }],
+            include: { _count: { select: { inquiryItems: true } } },
+          },
+        },
+      })
+    : null;
   if (!p) notFound();
 
   const canPrice = can(user.role, "product.edit_price");
@@ -35,6 +46,14 @@ export default async function ProductEditPage({ params }: { params: Promise<{ id
           </Link>
         }
       />
+      <div className="mb-5">
+        <VariantsCard
+          productId={p.id}
+          unit={p.priceUnit}
+          canEdit={canPrice}
+          variants={p.variants.map((v) => ({ ...v, orderCount: v._count.inquiryItems }))}
+        />
+      </div>
       <ActionForm action={updateProductAction} className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <input type="hidden" name="id" value={p.id} />
         <div className="grid content-start gap-5">
@@ -128,16 +147,8 @@ export default async function ProductEditPage({ params }: { params: Promise<{ id
           </Card>
         </div>
         <div className="grid content-start gap-5">
-          <Card title="Giá & hiển thị">
+          <Card title="Đơn vị & hiển thị">
             <div className="grid gap-4">
-              <TextField
-                name="price"
-                label="Giá (VNĐ)"
-                inputMode="numeric"
-                defaultValue={p.price?.toString() ?? ""}
-                locked={!canPrice}
-                hint="Để trống nếu chưa có giá. Ví dụ: 1250000"
-              />
               <TextField
                 name="priceUnit"
                 label="Đơn vị tính"
@@ -145,6 +156,7 @@ export default async function ProductEditPage({ params }: { params: Promise<{ id
                 defaultValue={p.priceUnit}
                 locked={!canPrice}
                 placeholder="vd: con, kg, hộp"
+                hint="Áp dụng cho mọi loại của sản phẩm."
               />
               <TextArea
                 name="priceNote"
@@ -159,7 +171,7 @@ export default async function ProductEditPage({ params }: { params: Promise<{ id
                 label="Hiển thị công khai"
                 defaultChecked={p.isPublished}
                 locked={!canPrice}
-                hint="Cần có giá trước khi xuất bản."
+                hint="Cần ít nhất một loại đang bán trước khi hiển thị."
               />
               {p.supportsButcherService && (
                 <Notice>

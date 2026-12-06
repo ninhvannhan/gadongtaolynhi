@@ -98,7 +98,7 @@ describe("migrations", () => {
     const { rows } = await pg.query<{ n: number }>(
       `SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = 'public'`,
     );
-    expect(rows[0]!.n).toBe(25);
+    expect(rows[0]!.n).toBe(26); // + product_variants (D-047)
   });
 
   it("enum ProductCode chỉ có 4 giá trị", async () => {
@@ -208,6 +208,39 @@ describe("inquiry_items – quy tắc làm thịt hộ", () => {
   it("số lượng > 0", async () => {
     const inq = await insertInquiry();
     await expect(insertItem(inq, "CHAN_GA_TUOI", { quantity: 0 })).rejects.toThrow(/quantity_chk/);
+  });
+});
+
+describe("product_variants (D-047)", () => {
+  const insertVariant = (productId: string, name: string, price: number) =>
+    pg.query(
+      `INSERT INTO product_variants (id, product_id, name, price, updated_at) VALUES ($1,$2,$3,$4,now()) RETURNING id`,
+      [uuid(), productId, name, price],
+    );
+
+  it("giá > 0, tên không rỗng, không trùng tên trong cùng sản phẩm", async () => {
+    await expect(insertVariant(ids.CHAN_GA_U_MUOI!, "Size 4", 0)).rejects.toThrow(/price_positive_chk/);
+    await expect(insertVariant(ids.CHAN_GA_U_MUOI!, "  ", 1000)).rejects.toThrow(/name_chk/);
+    await insertVariant(ids.CHAN_GA_U_MUOI!, "Size 4", 1_000_000);
+    await expect(insertVariant(ids.CHAN_GA_U_MUOI!, "Size 4", 1_000_000)).rejects.toThrow(/name_key/);
+    // Sản phẩm khác được dùng cùng tên loại
+    await insertVariant(ids.CHAN_GA_TUOI!, "Size 4", 1_000_000);
+  });
+
+  it("loại của dòng yêu cầu phải thuộc đúng sản phẩm, có tên chụp lại; không xóa loại đã có yêu cầu", async () => {
+    const r = await insertVariant(ids.GA_U_MUOI!, "Loại VIP", 2_500_000);
+    const variantId = (r.rows[0] as { id: string }).id;
+    const inq = await insertInquiry();
+    await expect(
+      insertItem(inq, "CHAN_GA_TUOI", { variant_id: variantId, variant_name_snapshot: "Loại VIP" }),
+    ).rejects.toThrow(/variant_product_fkey/);
+    await expect(insertItem(inq, "GA_U_MUOI", { variant_id: variantId })).rejects.toThrow(
+      /variant_snapshot_chk/,
+    );
+    await insertItem(inq, "GA_U_MUOI", { variant_id: variantId, variant_name_snapshot: "Loại VIP" });
+    await expect(pg.query(`DELETE FROM product_variants WHERE id = $1`, [variantId])).rejects.toThrow(
+      /variant/,
+    );
   });
 });
 

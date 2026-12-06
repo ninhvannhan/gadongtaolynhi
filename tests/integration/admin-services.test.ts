@@ -15,6 +15,7 @@ import {
 import { createManualInquiry } from "@/modules/inquiry/server/admin";
 import { csvCell, exportInquiriesCsv } from "@/modules/inquiry/server/export";
 import { updateProduct } from "@/modules/product/server/admin";
+import { createVariant, deleteVariant, updateVariant } from "@/modules/product/server/variants";
 import { getReportSummary } from "@/modules/report/server";
 import { saveShippingRule } from "@/modules/shipping/server";
 import { startTestDb, type TestDb } from "./test-db";
@@ -34,7 +35,7 @@ beforeAll(async () => {
 }, 60_000);
 afterAll(async () => t?.stop());
 
-async function productInput(code: "GA_U_MUOI" | "GA_BIEU_SONG" = "GA_U_MUOI") {
+async function productInput(code: "GA_U_MUOI" | "GA_BIEU_SONG" | "CHAN_GA_TUOI" = "GA_U_MUOI") {
   const p = await t.db.product.findUniqueOrThrow({ where: { code } });
   return {
     id: p.id,
@@ -48,7 +49,6 @@ async function productInput(code: "GA_U_MUOI" | "GA_BIEU_SONG" = "GA_U_MUOI") {
     minQuantity: p.minQuantity,
     maxQuantity: p.maxQuantity,
     sortOrder: p.sortOrder,
-    price: p.price?.toString() ?? "",
     priceUnit: p.priceUnit,
     priceNote: p.priceNote,
     isPublished: p.isPublished,
@@ -64,7 +64,7 @@ describe("sản phẩm", () => {
       },
     );
     await expect(
-      updateProduct(t.db, A.EDITOR, { ...base, description: "Mô tả mới", price: "900000" }),
+      updateProduct(t.db, A.EDITOR, { ...base, description: "Mô tả mới", priceUnit: "kg" }),
     ).rejects.toMatchObject({
       code: "FORBIDDEN",
     });
@@ -76,12 +76,11 @@ describe("sản phẩm", () => {
     });
   });
 
-  it("không xuất bản khi chưa có giá", async () => {
+  it("không xuất bản khi chưa có loại đang bán", async () => {
     const base = await productInput();
-    await expect(
-      updateProduct(t.db, A.ADMIN, { ...base, price: "", isPublished: true }),
-    ).rejects.toMatchObject({
+    await expect(updateProduct(t.db, A.ADMIN, { ...base, isPublished: true })).rejects.toMatchObject({
       code: "VALIDATION_ERROR",
+      details: { fields: { isPublished: expect.any(String) } },
     });
   });
 
@@ -102,6 +101,68 @@ describe("sản phẩm", () => {
     expect(base.storageInfoConfirmed).toBe(true);
     await updateProduct(t.db, A.EDITOR, { ...base, storageInfo: "Giữ lạnh 0–4°C" });
     expect((await productInput()).storageInfoConfirmed).toBe(false);
+  });
+});
+
+describe("loại & giá (D-047)", () => {
+  const v = (name: string, price: string, extra: Partial<{ isActive: boolean; sortOrder: number }> = {}) => ({
+    name,
+    specification: null,
+    price,
+    sortOrder: 0,
+    isActive: true,
+    ...extra,
+  });
+  const product = () => t.db.product.findUniqueOrThrow({ where: { code: "CHAN_GA_TUOI" } });
+
+  it("chỉ OWNER/ADMIN thêm loại; giá sản phẩm = giá thấp nhất loại đang bán", async () => {
+    const p = await product();
+    await expect(
+      createVariant(t.db, A.EDITOR, { productId: p.id, ...v("Size 4 cái/kg", "1000000") }),
+    ).rejects.toMatchObject({ code: "FORBIDDEN" });
+    const a = await createVariant(t.db, A.OWNER, { productId: p.id, ...v("Size 4 cái/kg", "1.000.000") });
+    await createVariant(t.db, A.ADMIN, { productId: p.id, ...v("Size 2 cái/kg", "1300000") });
+    expect((await product()).price).toBe(1_000_000n);
+    // Ẩn loại rẻ nhất → giá "từ" chuyển sang loại còn lại
+    await updateVariant(t.db, A.ADMIN, { id: a.id, ...v("Size 4 cái/kg", "1000000", { isActive: false }) });
+    expect((await product()).price).toBe(1_300_000n);
+    await updateVariant(t.db, A.ADMIN, { id: a.id, ...v("Size 4 cái/kg", "1000000") });
+    expect((await product()).price).toBe(1_000_000n);
+  });
+
+  it("trùng tên loại / thiếu giá → lỗi theo ô", async () => {
+    const p = await product();
+    await expect(
+      createVariant(t.db, A.ADMIN, { productId: p.id, ...v("Size 2 cái/kg", "999") }),
+    ).rejects.toMatchObject({ code: "CONFLICT", details: { fields: { name: expect.any(String) } } });
+    await expect(
+      createVariant(t.db, A.ADMIN, { productId: p.id, ...v("Loại mới", "") }),
+    ).rejects.toMatchObject({
+      code: "VALIDATION_ERROR",
+      details: { fields: { price: "Vui lòng nhập giá." } },
+    });
+  });
+
+  it("sản phẩm đang hiển thị phải còn ít nhất một loại đang bán", async () => {
+    const p = await product();
+    await updateProduct(t.db, A.ADMIN, { ...(await productInput("CHAN_GA_TUOI")), isPublished: true });
+    const vs = await t.db.productVariant.findMany({ where: { productId: p.id } });
+    await updateVariant(t.db, A.ADMIN, {
+      id: vs[0]!.id,
+      ...v(vs[0]!.name, vs[0]!.price.toString(), { isActive: false }),
+    });
+    await expect(
+      updateVariant(t.db, A.ADMIN, {
+        id: vs[1]!.id,
+        ...v(vs[1]!.name, vs[1]!.price.toString(), { isActive: false }),
+      }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    await expect(deleteVariant(t.db, A.ADMIN, { id: vs[1]!.id })).rejects.toMatchObject({ code: "CONFLICT" });
+    // Bỏ hiển thị rồi mới xóa hết được
+    await updateProduct(t.db, A.ADMIN, { ...(await productInput("CHAN_GA_TUOI")), isPublished: false });
+    await deleteVariant(t.db, A.ADMIN, { id: vs[0]!.id });
+    await deleteVariant(t.db, A.ADMIN, { id: vs[1]!.id });
+    expect((await product()).price).toBeNull();
   });
 });
 

@@ -23,13 +23,14 @@ export default async function ProductsPage() {
       storageInfo: true,
       storageInfoConfirmed: true,
       updatedAt: true,
+      _count: { select: { variants: { where: { isActive: true } } } },
     },
   });
   return (
     <>
       <PageHeader
         title="Sản phẩm"
-        description="Danh mục cố định 4 sản phẩm. Sản phẩm chỉ hiển thị công khai khi đã có giá và được xuất bản."
+        description="Danh mục cố định 4 sản phẩm. Sản phẩm chỉ hiển thị công khai khi có ít nhất một loại đang bán và được bật hiển thị."
       />
       <Card bodyClassName="p-0">
         <Table>
@@ -55,9 +56,13 @@ export default async function ProductsPage() {
                 </td>
                 <td>
                   {p.price ? (
-                    `${formatVnd(p.price)}${p.priceUnit ? `/${p.priceUnit}` : ""}`
+                    <>
+                      Từ {formatVnd(p.price)}
+                      {p.priceUnit ? `/${p.priceUnit}` : ""}
+                      <div className="text-xs text-gray-500">{p._count.variants} loại đang bán</div>
+                    </>
                   ) : (
-                    <Pill tone="warning">Chưa có giá</Pill>
+                    <Pill tone="warning">Chưa có loại/giá</Pill>
                   )}
                 </td>
                 <td>{p.isPublished ? <Pill tone="success">Đang hiển thị</Pill> : <Pill>Ẩn</Pill>}</td>

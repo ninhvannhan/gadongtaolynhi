@@ -6,15 +6,7 @@
 import { z } from "zod";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { AppError } from "@/lib/errors";
-import {
-  type Actor,
-  assertCan,
-  diff,
-  optText,
-  parseOrThrow,
-  priceInput,
-  reqText,
-} from "@/modules/admin/common";
+import { type Actor, assertCan, diff, optText, parseOrThrow, reqText } from "@/modules/admin/common";
 import { writeAudit } from "@/modules/audit/audit";
 import { can } from "@/modules/auth/domain/permissions";
 
@@ -31,7 +23,6 @@ export const updateProductInputSchema = z
     minQuantity: z.coerce.number().int().min(1, "Tối thiểu 1.").max(999),
     maxQuantity: z.coerce.number().int().min(1).max(999, "Tối đa 999."),
     sortOrder: z.coerce.number().int().min(0).max(999),
-    price: priceInput,
     priceUnit: optText(30),
     priceNote: optText(300),
     isPublished: z.boolean(),
@@ -39,15 +30,12 @@ export const updateProductInputSchema = z
   .refine((v) => v.maxQuantity >= v.minQuantity, {
     path: ["maxQuantity"],
     message: "Số lượng tối đa phải ≥ tối thiểu.",
-  })
-  .refine((v) => !v.isPublished || v.price !== null, {
-    path: ["isPublished"],
-    message: "Cần nhập giá trước khi xuất bản (BR-P02).",
   });
 
 export type UpdateProductInput = z.input<typeof updateProductInputSchema>;
 
-const PRICE_FIELDS = ["price", "priceUnit", "priceNote", "isPublished"] as const;
+/** Giá nằm ở từng loại (variants.ts); products.price do hệ thống tự cập nhật, không nhận từ form. */
+const PRICE_FIELDS = ["priceUnit", "priceNote", "isPublished"] as const;
 
 export async function updateProduct(db: PrismaClient, actor: Actor, input: UpdateProductInput) {
   if (!can(actor.role, "content.edit") && !can(actor.role, "product.edit_price"))
@@ -60,6 +48,12 @@ export async function updateProduct(db: PrismaClient, actor: Actor, input: Updat
   const isOwner = can(actor.role, "content.publish_owner_confirmed");
   if (!isOwner && fields.storageInfo !== product.storageInfo) fields.storageInfoConfirmed = false;
   if (!fields.storageInfo) fields.storageInfoConfirmed = false;
+
+  if (fields.isPublished && product.price === null) {
+    throw new AppError("VALIDATION_ERROR", "Dữ liệu chưa hợp lệ.", {
+      fields: { isPublished: "Cần thêm ít nhất một loại đang bán (có giá) trước khi hiển thị (BR-P02)." },
+    });
+  }
 
   const d = diff(product, fields);
   if (d.changed.length === 0) return { id: product.id, changed: [] as string[] };
