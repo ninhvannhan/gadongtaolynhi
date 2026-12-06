@@ -2,7 +2,7 @@
 
 > Trạng thái: **Đang làm.** ✅ Đã làm (2026-12-05, theo yêu cầu chủ): chọn nhiều sản phẩm một lần, mỗi sản phẩm một số lượng, gà biếu chia nhận sống/làm thịt hộ, tóm tắt + tạm tính, Admin hiện đủ các dòng. Giới hạn số lượng sản phẩm tính theo tổng các dòng của sản phẩm đó.
 > Tạo đơn thủ công trong Admin cũng đã nhận nhiều dòng.
-> Nhiều loại/giá: mockup `design/bang-gia-dat-hang.html` đã duyệt (2026-12-06). ✅ Lát ① dữ liệu loại + Admin quản lý loại. ⏳ Lát ② bảng giá/trang sản phẩm phía khách, ③ form + API chụp loại từng dòng, ④ Admin đơn/CSV/báo cáo theo loại.
+> Nhiều loại/giá: mockup `design/bang-gia-dat-hang.html` đã duyệt (2026-12-06). ✅ Lát ① dữ liệu loại + Admin quản lý loại. ✅ Lát ② thẻ sản phẩm (2 cột, ảnh trái từ màn rộng) + trang chi tiết hiện "Từ …" và bảng loại – quy cách – giá. ⏳ Lát ③ form + API chụp loại từng dòng, ④ Admin đơn/CSV/báo cáo theo loại.
 > Tạm thời (giữa lát ① và ③): trang khách và form vẫn dùng `products.price` = giá thấp nhất trong các loại đang bán.
 > Mockup tương tác: `design/order-multi.html` (chạy `node design/serve.mjs` → http://localhost:4173/order-multi.html).
 > Tên loại, quy cách, giá trong mockup là số liệu minh họa.

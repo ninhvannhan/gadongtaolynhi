@@ -4,6 +4,7 @@ import type { ProductView } from "@/modules/product/server/queries";
 import { ImagePlaceholder } from "./image-placeholder";
 import { PriceTag } from "./price-tag";
 import { ProductBadges } from "./product-badges";
+import { VariantPriceList } from "./variant-price-list";
 
 /** Card sản phẩm trên Landing (FR-L04, FR-L05). Nút "Đặt hàng" chỉ chọn sẵn sản phẩm trong form. */
 export function ProductCard({ product }: { product: ProductView }) {
@@ -17,14 +18,14 @@ export function ProductCard({ product }: { product: ProductView }) {
   return (
     <article
       className={cn(
-        "flex flex-col overflow-hidden rounded-lg border bg-white transition-[box-shadow,transform] duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-md",
+        "flex flex-col overflow-hidden rounded-lg border bg-white lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] transition-[box-shadow,transform] duration-200 ease-soft hover:-translate-y-0.5 hover:shadow-md",
         product.supportsButcherService
           ? "border-gold-500 shadow-[0_0_0_1px_var(--color-gold-200)]"
           : "border-gray-200",
       )}
     >
-      <div className="relative">
-        <ImagePlaceholder className="rounded-none border-0 border-b" />
+      <div className="relative lg:min-h-full">
+        <ImagePlaceholder className="rounded-none border-0 border-b lg:h-full lg:aspect-auto! lg:border-r lg:border-b-0" />
         <div className="absolute top-3 left-3">
           <ProductBadges
             kind={product.kind}
@@ -34,7 +35,7 @@ export function ProductCard({ product }: { product: ProductView }) {
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="text-[1.3rem] xl:text-[1.2rem]">
+        <h3 className="text-[1.3rem]">
           <a href={href} className="no-underline hover:text-bordeaux-700">
             {product.name}
           </a>
@@ -55,8 +56,17 @@ export function ProductCard({ product }: { product: ProductView }) {
         <PriceTag
           price={product.price}
           unit={product.priceUnit}
+          from={product.variants.length > 1}
           note={product.supportsButcherService ? "Phí làm thịt hộ: 0đ" : product.priceNote}
         />
+        {product.variants.length > 1 && (
+          <VariantPriceList
+            variants={product.variants}
+            unit={product.priceUnit}
+            compact
+            className="border-t border-gray-200"
+          />
+        )}
         <div className="mt-auto grid grid-cols-2 gap-2 pt-2">
           <a href={href} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "px-3")}>
             Xem chi tiết

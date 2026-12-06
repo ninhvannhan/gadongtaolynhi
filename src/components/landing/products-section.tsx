@@ -15,7 +15,7 @@ export function ProductsSection({
     <section id="san-pham" className="section-y">
       <div className="container-page">
         <SectionHeading eyebrow={content.eyebrow} title={content.title} description={content.description} />
-        <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4 xl:gap-5">
+        <div className="grid gap-6 md:grid-cols-2">
           {products.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}

@@ -9,6 +9,7 @@ import { JsonLd } from "@/components/site/json-ld";
 import { PriceTag } from "@/components/site/price-tag";
 import { ProductBadges } from "@/components/site/product-badges";
 import { TextBlocks } from "@/components/site/text-blocks";
+import { VariantPriceList } from "@/components/site/variant-price-list";
 import { ViewItemTracker } from "@/components/site/view-item-tracker";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -99,7 +100,19 @@ export default async function ProductPage({ params }: Props) {
           {product.shortDescription && <p className="text-lead text-brown-600">{product.shortDescription}</p>}
 
           <div className="rounded-md border border-gold-200 bg-white p-5">
-            <PriceTag price={product.price} unit={product.priceUnit} note={product.priceNote} size="lg" />
+            <PriceTag
+              price={product.price}
+              unit={product.priceUnit}
+              note={product.priceNote}
+              from={product.variants.length > 1}
+              size="lg"
+            />
+            {product.variants.length > 1 && (
+              <div className="mt-4 border-t border-gold-200 pt-1">
+                <h2 className="sr-only">Các loại và giá</h2>
+                <VariantPriceList variants={product.variants} unit={product.priceUnit} />
+              </div>
+            )}
             <p className="mt-3 text-sm text-brown-600">
               Nhân viên sẽ gọi xác nhận giá, phí vận chuyển và khả năng giao trước khi chuẩn bị hàng. Bạn chưa
               phải thanh toán khi gửi yêu cầu.

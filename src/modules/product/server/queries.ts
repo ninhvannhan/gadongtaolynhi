@@ -4,6 +4,14 @@ import { db } from "@/lib/db";
 import type { ProductCode, ProductKind } from "../domain/catalog";
 import { isPubliclyVisible } from "../domain/visibility";
 
+/** Loại đang bán của sản phẩm (D-047) – JSON-safe. */
+export interface VariantView {
+  id: string;
+  name: string;
+  specification: string | null;
+  price: number;
+}
+
 /** Dữ liệu sản phẩm cho trang public – JSON-safe (giá dạng number VNĐ). */
 export interface ProductView {
   id: string;
@@ -13,7 +21,10 @@ export interface ProductView {
   kind: ProductKind;
   shortDescription: string | null;
   description: string | null;
+  /** Giá thấp nhất trong các loại đang bán ("Từ …"). Null = chưa có loại đang bán. */
   price: number | null;
+  /** Các loại đang bán, theo thứ tự hiển thị. */
+  variants: VariantView[];
   priceUnit: string | null;
   priceNote: string | null;
   specification: string | null;
@@ -30,7 +41,12 @@ export interface ProductView {
 
 const loadAll = cachedQuery(
   async (): Promise<ProductView[]> => {
-    const rows = await db.product.findMany({ orderBy: [{ sortOrder: "asc" }, { name: "asc" }] });
+    const rows = await db.product.findMany({
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      include: {
+        variants: { where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { price: "asc" }] },
+      },
+    });
     return rows.map((p) => ({
       id: p.id,
       code: p.code,
@@ -40,6 +56,12 @@ const loadAll = cachedQuery(
       shortDescription: p.shortDescription,
       description: p.description,
       price: p.price === null ? null : Number(p.price),
+      variants: p.variants.map((v) => ({
+        id: v.id,
+        name: v.name,
+        specification: v.specification,
+        price: Number(v.price),
+      })),
       priceUnit: p.priceUnit,
       priceNote: p.priceNote,
       specification: p.specification,
