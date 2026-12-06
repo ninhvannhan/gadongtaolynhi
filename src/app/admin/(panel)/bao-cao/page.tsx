@@ -131,7 +131,7 @@ export default async function ReportPage({
                 </Table>
               )}
             </Card>
-            <Card title="Theo sản phẩm" bodyClassName="p-0">
+            <Card title="Theo sản phẩm & loại" bodyClassName="p-0">
               {r.byProduct.length === 0 ? (
                 <EmptyState>Không có dữ liệu.</EmptyState>
               ) : (
@@ -145,9 +145,10 @@ export default async function ReportPage({
                   </thead>
                   <tbody>
                     {r.byProduct.map((p) => (
-                      <tr key={`${p.productCode}:${p.serviceType}`}>
+                      <tr key={`${p.productCode}:${p.variantName}:${p.serviceType}`}>
                         <td>
                           {getProductDefinition(p.productCode).defaultName}
+                          {p.variantName && <span className="font-semibold"> – {p.variantName}</span>}
                           {p.serviceType && (
                             <span className="text-brown-600">
                               {" "}

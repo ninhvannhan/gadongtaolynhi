@@ -406,6 +406,44 @@ describe("tạo yêu cầu thủ công, báo cáo, xuất CSV", () => {
     await expect(getReportSummary(t.db, A.EDITOR, range)).rejects.toMatchObject({ code: "FORBIDDEN" });
   });
 
+  it("đơn thủ công theo loại → CSV có cột Loại + thành tiền, báo cáo tách theo loại (D-047)", async () => {
+    const p = await t.db.product.findUniqueOrThrow({ where: { code: "GA_U_MUOI" } });
+    const vip = await createVariant(t.db, A.OWNER, {
+      productId: p.id,
+      name: "Loại VIP",
+      specification: null,
+      price: "2500000",
+      sortOrder: 1,
+      isActive: true,
+    });
+    // Sản phẩm đã có loại → đơn thủ công cũng phải chọn loại
+    await expect(
+      createManualInquiry(t.db, A.STAFF, { ...manual, items: [{ productCode: "GA_U_MUOI", quantity: 2 }] }),
+    ).rejects.toMatchObject({ details: { fields: { "items.0.variantId": "Vui lòng chọn loại." } } });
+    await createManualInquiry(t.db, A.STAFF, {
+      ...manual,
+      source: "ZALO_CHAT",
+      items: [{ productCode: "GA_U_MUOI", variantId: vip.id, quantity: 2 }],
+    });
+
+    const csv = (await exportInquiriesCsv(t.db, A.ADMIN, { source: "ZALO_CHAT" }, new Date())).csv;
+    const [header, ...lines] = csv.replace(/^﻿/, "").split("\r\n");
+    expect(header).toContain("Sản phẩm,Loại,Số lượng");
+    expect(
+      lines.some((l) => l.includes("Loại VIP,2,") && l.includes(",2500000,") && l.includes(",5000000,")),
+    ).toBe(true);
+
+    const range = { from: new Date(Date.now() - 86_400_000), to: new Date(Date.now() + 60_000) };
+    const full = await getReportSummary(t.db, A.OWNER, range);
+    expect(full.full && full.byProduct).toContainEqual({
+      productCode: "GA_U_MUOI",
+      variantName: "Loại VIP",
+      serviceType: null,
+      inquiries: 1,
+      quantity: 2,
+    });
+  });
+
   it("CSV: chỉ người có quyền; chống CSV injection; ghi audit không chứa dữ liệu khách", async () => {
     await expect(exportInquiriesCsv(t.db, A.STAFF, {}, new Date())).rejects.toMatchObject({
       code: "FORBIDDEN",

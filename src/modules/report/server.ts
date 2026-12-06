@@ -6,6 +6,7 @@ import type { PrismaClient } from "@/generated/prisma/client";
 import { AppError } from "@/lib/errors";
 import type { Actor } from "@/modules/admin/common";
 import { can } from "@/modules/auth/domain/permissions";
+import { PRODUCT_CODES } from "@/modules/product/domain/catalog";
 
 export interface ReportRange {
   from: Date;
@@ -37,9 +38,15 @@ export async function getReportSummary(db: PrismaClient, actor: Actor, range: Re
   if (!full) return { ...basic, full: false as const };
 
   const [bySource, items, byCampaign] = await Promise.all([
-    db.inquiry.groupBy({ by: ["source"], where, _count: { _all: true }, orderBy: { _count: { source: "desc" } } }),
+    db.inquiry.groupBy({
+      by: ["source"],
+      where,
+      _count: { _all: true },
+      orderBy: { _count: { source: "desc" } },
+    }),
     db.inquiryItem.groupBy({
-      by: ["productCode", "serviceType"],
+      // Theo loại (D-047): tên loại chụp lại lúc gửi – đổi tên loại sau đó vẫn giữ tên cũ cho đơn cũ.
+      by: ["productCode", "variantNameSnapshot", "serviceType"],
       where: { inquiry: where },
       _count: { _all: true },
       _sum: { quantity: true },
@@ -56,13 +63,25 @@ export async function getReportSummary(db: PrismaClient, actor: Actor, range: Re
     ...basic,
     full: true as const,
     bySource: bySource.map((s) => ({ source: s.source, count: s._count._all })),
-    byProduct: items.map((i) => ({
-      productCode: i.productCode,
-      serviceType: i.serviceType,
-      inquiries: i._count._all,
-      quantity: i._sum.quantity ?? 0,
+    byProduct: items
+      .map((i) => ({
+        productCode: i.productCode,
+        variantName: i.variantNameSnapshot,
+        serviceType: i.serviceType,
+        inquiries: i._count._all,
+        quantity: i._sum.quantity ?? 0,
+      }))
+      .sort(
+        (a, b) =>
+          PRODUCT_CODES.indexOf(a.productCode) - PRODUCT_CODES.indexOf(b.productCode) ||
+          b.quantity - a.quantity ||
+          (a.variantName ?? "").localeCompare(b.variantName ?? "", "vi"),
+      ),
+    byCampaign: byCampaign.map((c) => ({
+      source: c.utmSource,
+      campaign: c.utmCampaign,
+      count: c._count._all,
     })),
-    byCampaign: byCampaign.map((c) => ({ source: c.utmSource, campaign: c.utmCampaign, count: c._count._all })),
   };
 }
 

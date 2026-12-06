@@ -1,8 +1,8 @@
 # Đề xuất: nhiều loại giá mỗi sản phẩm & chọn nhiều sản phẩm một lần
 
-> Trạng thái: **Đang làm.** ✅ Đã làm (2026-12-05, theo yêu cầu chủ): chọn nhiều sản phẩm một lần, mỗi sản phẩm một số lượng, gà biếu chia nhận sống/làm thịt hộ, tóm tắt + tạm tính, Admin hiện đủ các dòng. Giới hạn số lượng sản phẩm tính theo tổng các dòng của sản phẩm đó.
+> Trạng thái: **Đã làm xong 4 lát (2026-12-06).** ✅ Đã làm (2026-12-05, theo yêu cầu chủ): chọn nhiều sản phẩm một lần, mỗi sản phẩm một số lượng, gà biếu chia nhận sống/làm thịt hộ, tóm tắt + tạm tính, Admin hiện đủ các dòng. Giới hạn số lượng sản phẩm tính theo tổng các dòng của sản phẩm đó.
 > Tạo đơn thủ công trong Admin cũng đã nhận nhiều dòng.
-> Nhiều loại/giá: mockup `design/bang-gia-dat-hang.html` đã duyệt (2026-12-06). ✅ Lát ① dữ liệu loại + Admin quản lý loại. ✅ Lát ② thẻ sản phẩm (2 cột, ảnh trái từ màn rộng) + trang chi tiết hiện "Từ …" và bảng loại – quy cách – giá. ✅ Lát ③ form khách chọn ± theo từng loại, API bắt buộc loại đang bán và chụp tên + giá loại từng dòng, tạo đơn thủ công theo loại, chi tiết/danh sách đơn hiện tên loại. ⏳ Lát ④ CSV/báo cáo theo loại.
+> Nhiều loại/giá: mockup `design/bang-gia-dat-hang.html` đã duyệt (2026-12-06). ✅ Lát ① dữ liệu loại + Admin quản lý loại. ✅ Lát ② thẻ sản phẩm (2 cột, ảnh trái từ màn rộng) + trang chi tiết hiện "Từ …" và bảng loại – quy cách – giá. ✅ Lát ③ form khách chọn ± theo từng loại, API bắt buộc loại đang bán và chụp tên + giá loại từng dòng, tạo đơn thủ công theo loại, chi tiết/danh sách đơn hiện tên loại. ✅ Lát ④ CSV có cột Loại + Thành tiền (tạm tính); báo cáo "Theo sản phẩm & loại" (nhóm theo tên loại chụp lúc gửi – đổi tên loại thì đơn cũ vẫn giữ tên cũ).
 > Khác mockup (đề xuất làm sau nếu chủ muốn): bảng giá trang chủ và bảng chọn trong form vẫn là 2 khối riêng; chưa có thanh tóm tắt cố định dưới màn hình.
 > Mockup tương tác: `design/order-multi.html` (chạy `node design/serve.mjs` → http://localhost:4173/order-multi.html).
 > Tên loại, quy cách, giá trong mockup là số liệu minh họa.
