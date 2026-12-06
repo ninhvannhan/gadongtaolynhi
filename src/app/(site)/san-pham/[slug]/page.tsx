@@ -1,7 +1,9 @@
-import { ArrowRight, Leaf, MessageCircle, PackageCheck, Phone } from "lucide-react";
+import { Leaf, MessageCircle, PackageCheck, Phone } from "lucide-react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { redirectIfConfigured } from "@/lib/redirects";
+import { toFormProduct } from "@/components/inquiry/order-model";
+import { ProductOrderPanel } from "@/components/inquiry/product-order-panel";
 import { FaqList } from "@/components/landing/faq-section";
 import { Breadcrumb } from "@/components/site/breadcrumb";
 import { ImagePlaceholder } from "@/components/site/image-placeholder";
@@ -9,7 +11,6 @@ import { JsonLd } from "@/components/site/json-ld";
 import { PriceTag } from "@/components/site/price-tag";
 import { ProductBadges } from "@/components/site/product-badges";
 import { TextBlocks } from "@/components/site/text-blocks";
-import { VariantPriceList } from "@/components/site/variant-price-list";
 import { ViewItemTracker } from "@/components/site/view-item-tracker";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -53,7 +54,8 @@ export default async function ProductPage({ params }: Props) {
   ]);
   const related = all.filter((p) => p.id !== product.id);
   const processPage = pages.find((p) => p.slug === "quy-trinh-so-che");
-  const orderHref = `/?sp=${product.slug}#dat-hang`;
+  // Hàng đã chọn lưu chung (sessionStorage) → form đặt hàng trang chủ nhận nguyên lựa chọn.
+  const orderHref = "/#dat-hang";
 
   const specs = [
     { label: "Quy cách", value: product.specification },
@@ -107,12 +109,6 @@ export default async function ProductPage({ params }: Props) {
               from={product.variants.length > 1}
               size="lg"
             />
-            {product.variants.length > 1 && (
-              <div className="mt-4 border-t border-gold-200 pt-1">
-                <h2 className="sr-only">Các loại và giá</h2>
-                <VariantPriceList variants={product.variants} unit={product.priceUnit} />
-              </div>
-            )}
             <p className="mt-3 text-sm text-brown-600">
               Nhân viên sẽ gọi xác nhận giá, phí vận chuyển và khả năng giao trước khi chuẩn bị hàng. Bạn chưa
               phải thanh toán khi gửi yêu cầu.
@@ -145,15 +141,14 @@ export default async function ProductPage({ params }: Props) {
           )}
 
           <div className="grid gap-3">
-            <a
-              href={orderHref}
-              data-track="click_order"
-              data-loc="product_page"
-              data-order={product.code}
-              className={buttonVariants({ size: "lg", block: true })}
-            >
-              Đặt hàng sản phẩm này <ArrowRight aria-hidden />
-            </a>
+            <h2 className="sr-only">Chọn loại và số lượng</h2>
+            <ProductOrderPanel
+              product={toFormProduct(product)}
+              allProducts={(all.some((p) => p.id === product.id) ? all : [product, ...all]).map(
+                toFormProduct,
+              )}
+              orderHref={orderHref}
+            />
             {(ctx.contact.hotline || ctx.contact.zaloUrl) && (
               <div className="grid grid-cols-2 gap-3">
                 {ctx.contact.hotline && (

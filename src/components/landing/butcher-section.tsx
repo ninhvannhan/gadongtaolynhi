@@ -1,4 +1,5 @@
 import { ArrowRight, Check, X } from "lucide-react";
+import { pickerAnchor } from "@/components/inquiry/order-model";
 import { buttonVariants } from "@/components/ui/button";
 import { Eyebrow } from "@/components/site/section-heading";
 import { ImagePlaceholder } from "@/components/site/image-placeholder";
@@ -94,7 +95,7 @@ export function ButcherSection({
         {product && (
           <div className="mt-10 grid justify-center gap-3 text-center sm:flex">
             <a
-              href="#dat-hang"
+              href={`#${pickerAnchor(product.code)}`}
               data-order={product.code}
               data-highlight-service="true"
               data-track="click_order"

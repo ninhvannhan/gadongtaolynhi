@@ -94,6 +94,7 @@ export default async function LandingPage() {
                 workingHours={ctx.settings.workingHours}
                 consentName={ctx.settings.brandName ?? "chúng tôi"}
                 privacyHref={privacy ? `/${privacy.slug}` : undefined}
+                pickerInForm={!sections.some((x) => x.key === "products")}
               />
             );
           // gallery: cần ảnh thật từ thư viện media (Phase 5) – chưa có ảnh thì ẩn.

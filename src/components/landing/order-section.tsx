@@ -12,6 +12,8 @@ interface OrderSectionProps {
   workingHours?: string;
   consentName: string;
   privacyHref?: string;
+  /** Trang không có khối Sản phẩm (bảng chọn) → hiện bảng chọn ngay trong form. */
+  pickerInForm?: boolean;
 }
 
 export function OrderSection({
@@ -22,6 +24,7 @@ export function OrderSection({
   workingHours,
   consentName,
   privacyHref,
+  pickerInForm,
 }: OrderSectionProps) {
   return (
     <section id="dat-hang" className="section-y bg-cream-100">
@@ -101,6 +104,7 @@ export function OrderSection({
               contact={contact}
               consentName={consentName}
               privacyHref={privacyHref}
+              pickerInForm={pickerInForm}
             />
           ) : (
             <p className="text-brown-600">
