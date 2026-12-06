@@ -2,17 +2,17 @@
 
 /**
  * Bảng giá kiêm bảng chọn (D-047, mockup design/bang-gia-dat-hang.html): mỗi loại một nút ± ngay trên
- * bảng giá; gà biếu mỗi loại 2 ô "Nhận gà sống" / "Làm thịt hộ" – khách tự nhập, không chọn thay khách.
+ * bảng giá; gà biếu mỗi loại 1 ô số lượng + ô tích "Làm thịt hộ miễn phí" (không tích = nhận gà sống).
  * Trạng thái dùng chung qua order-store (giữ khi chuyển trang).
  */
-import { ArrowRight, CircleAlert, Info, Leaf, PackageCheck } from "lucide-react";
+import { ArrowRight, CircleAlert, Info } from "lucide-react";
 import { useCallback, useEffect, useMemo, type ReactNode } from "react";
 import { ImagePlaceholder } from "@/components/site/image-placeholder";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { formatVnd } from "@/lib/format";
-import { SERVICE_TYPE_OPTIONS, SERVICE_TYPE_SHORT_LABELS } from "@/modules/inquiry/domain/butcher-service";
-import { BUTCHER_SERVICE_DESCRIPTION, SERVICE_TYPES } from "@/modules/inquiry/domain/service-rules";
+import { SERVICE_TYPE_SHORT_LABELS } from "@/modules/inquiry/domain/butcher-service";
+import { BUTCHER_SERVICE_DESCRIPTION } from "@/modules/inquiry/domain/service-rules";
 import type { ProductCode } from "@/modules/product/domain/catalog";
 import {
   buildLines,
@@ -175,8 +175,34 @@ export function ProductPicker({
   /** Hiện link "Xem chi tiết" ở đầu mỗi sản phẩm (trang chủ). */
   detailLinks?: boolean;
 }) {
-  const { qty, highlight, lineErrors } = useOrderState();
+  const { qty, highlight, lineErrors, butcherPref } = useOrderState();
   const change = (p: FormProduct, key: string, v: number) => orderStore.setQty(key, clampQty(p, qty, key, v));
+
+  /** Gà biếu: một số lượng cho cả loại, đặt vào dòng Nhận sống hoặc Làm thịt hộ theo ô tích. */
+  function butcherRow(p: FormProduct, variantId: string | null) {
+    const liveKey = lineKey(p.code, variantId, "LIVE");
+    const butKey = lineKey(p.code, variantId, "BUTCHER");
+    const prefKey = `${p.code}|${variantId ?? "-"}`;
+    const count = (qty[liveKey] ?? 0) + (qty[butKey] ?? 0);
+    const checked = (qty[butKey] ?? 0) > 0 || (count === 0 && !!butcherPref[prefKey]);
+    const activeKey = checked ? butKey : liveKey;
+    return {
+      prefKey,
+      count,
+      checked,
+      error: lineErrors[butKey] ?? lineErrors[liveKey],
+      setCount(v: number) {
+        const rest = { ...qty };
+        delete rest[liveKey];
+        delete rest[butKey];
+        orderStore.setMany({ [liveKey]: 0, [butKey]: 0, [activeKey]: clampQty(p, rest, activeKey, v) });
+      },
+      setChecked(on: boolean) {
+        orderStore.setButcherPref(prefKey, on);
+        if (count > 0) orderStore.setMany({ [liveKey]: 0, [butKey]: 0, [on ? butKey : liveKey]: count });
+      },
+    };
+  }
 
   return (
     <div className="grid gap-4">
@@ -242,7 +268,7 @@ export function ProductPicker({
             {highlighted && (
               <p className="border-b border-gray-200 bg-gold-100/40 px-3 py-2 text-sm text-brown-700 sm:px-4">
                 {p.supportsButcherService
-                  ? "Chọn loại, rồi nhập số con nhận gà sống và/hoặc làm thịt hộ miễn phí."
+                  ? 'Chọn loại và số con; tích "Làm thịt hộ" nếu muốn làm thịt hộ miễn phí.'
                   : "Chọn loại và số lượng bạn muốn."}
               </p>
             )}
@@ -273,55 +299,53 @@ export function ProductPicker({
                 return (
                   <div key={c.variantId ?? "-"} className={cn("p-3 sm:p-4", picked && "bg-bordeaux-50/50")}>
                     {p.supportsButcherService ? (
-                      <>
-                        {info}
-                        <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-                          {SERVICE_TYPES.map((t) => {
-                            const key = lineKey(p.code, c.variantId, t);
-                            const opt = SERVICE_TYPE_OPTIONS[t];
-                            const Icon = t === "LIVE" ? Leaf : PackageCheck;
-                            return (
-                              <div
-                                key={t}
-                                className={cn(
-                                  "@container rounded-sm border bg-white p-2.5",
-                                  (qty[key] ?? 0) > 0 ? "border-bordeaux-700" : "border-gray-200",
-                                )}
-                              >
-                                {/* Hẹp (màn 320px): nhãn trên, nút dưới; đủ rộng: cùng một hàng */}
-                                <div className="grid grid-cols-1 items-center gap-2 @[16.5rem]:grid-cols-[minmax(0,1fr)_auto]">
-                                  <span className="flex min-w-0 items-center gap-2">
-                                    <Icon
-                                      className="size-[18px] flex-none text-bordeaux-700"
-                                      strokeWidth={1.6}
-                                      aria-hidden
-                                    />
-                                    <span className="text-[0.92rem] leading-[1.25] font-semibold">
-                                      {opt.label}
-                                      {opt.free && (
-                                        <span className="block text-[10.5px] font-bold tracking-[0.04em] text-success-700">
-                                          MIỄN PHÍ
-                                        </span>
-                                      )}
-                                    </span>
-                                  </span>
-                                  <Stepper
-                                    id={`qty-${key}`}
-                                    label={`${label} – ${opt.label}`}
-                                    value={qty[key] ?? 0}
-                                    unit={null}
-                                    invalid={!!lineErrors[key]}
-                                    describedBy={lineErrors[key] ? `qty-${key}-err` : undefined}
-                                    canInc={total < p.maxQuantity}
-                                    onChange={(v) => change(p, key, v)}
-                                  />
-                                </div>
-                                <LineError id={`qty-${key}-err`} message={lineErrors[key]} />
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </>
+                      (() => {
+                        const r = butcherRow(p, c.variantId);
+                        const sid = `qty-${r.prefKey}`;
+                        return (
+                          <>
+                            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                              {info}
+                              <Stepper
+                                id={sid}
+                                label={label}
+                                value={r.count}
+                                unit={p.priceUnit}
+                                invalid={!!r.error}
+                                describedBy={r.error ? `${sid}-err` : undefined}
+                                canInc={total < p.maxQuantity}
+                                onChange={r.setCount}
+                              />
+                            </div>
+                            <label
+                              className={cn(
+                                "mt-2.5 flex min-h-11 cursor-pointer items-center gap-3 rounded-sm border px-3 py-2",
+                                r.checked ? "border-bordeaux-700 bg-white" : "border-gray-200 bg-white",
+                              )}
+                            >
+                              <input
+                                type="checkbox"
+                                checked={r.checked}
+                                onChange={(e) => r.setChecked(e.target.checked)}
+                                className="size-5 flex-none accent-bordeaux-700"
+                                aria-label={`Làm thịt hộ miễn phí – ${label}`}
+                              />
+                              <span className="min-w-0 text-[0.92rem] leading-[1.3]">
+                                <b className="font-semibold text-brown-900">Làm thịt hộ</b>{" "}
+                                <span className="text-[11px] font-bold tracking-[0.04em] text-success-700">
+                                  MIỄN PHÍ
+                                </span>
+                                <span className="block text-[0.82rem] text-brown-600">
+                                  {r.checked
+                                    ? "Làm sạch, hút chân không nguyên con"
+                                    : "Không tích = nhận gà sống"}
+                                </span>
+                              </span>
+                            </label>
+                            <LineError id={`${sid}-err`} message={r.error} />
+                          </>
+                        );
+                      })()
                     ) : (
                       <>
                         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -354,8 +378,7 @@ export function ProductPicker({
                     : "border-gray-200 bg-cream-50 text-brown-700",
                 )}
               >
-                <b>Làm thịt hộ miễn phí:</b> {BUTCHER_SERVICE_DESCRIPTION} Mỗi loại có thể chia vài con nhận
-                sống, vài con làm thịt hộ.
+                <b>Làm thịt hộ miễn phí:</b> {BUTCHER_SERVICE_DESCRIPTION}
               </p>
             ) : (
               p.priceUnit === "kg" && (

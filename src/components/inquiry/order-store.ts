@@ -20,13 +20,15 @@ export interface OrderSummary {
 interface OrderState {
   qty: Record<string, number>;
   highlight: ProductCode | null;
+  /** Ô "Làm thịt hộ" đã tích khi loại đó chưa có số lượng (khóa "MÃ|loại"). Có số lượng thì suy từ dòng BUTCHER. */
+  butcherPref: Record<string, boolean>;
   /** Lỗi theo dòng (khóa lineKey) do form đặt hàng báo về – hiện cạnh ô số lượng trong bảng chọn. */
   lineErrors: Record<string, string>;
   /** Tóm tắt do bảng chọn/form tính (cần dữ liệu giá) – null khi trang không có bảng chọn. */
   summary: OrderSummary | null;
 }
 
-const EMPTY: OrderState = { qty: {}, highlight: null, lineErrors: {}, summary: null };
+const EMPTY: OrderState = { qty: {}, highlight: null, butcherPref: {}, lineErrors: {}, summary: null };
 let state: OrderState = EMPTY;
 let loaded = false;
 const listeners = new Set<() => void>();
@@ -78,6 +80,20 @@ export const orderStore = {
     delete lineErrors[key];
     set({ qty, lineErrors });
   },
+  /** Đặt nhiều dòng cùng lúc (0 = bỏ dòng) – dùng khi chuyển số lượng giữa Nhận sống ↔ Làm thịt hộ. */
+  setMany(patch: Record<string, number>) {
+    const qty = { ...state.qty };
+    const lineErrors = { ...state.lineErrors };
+    for (const [key, value] of Object.entries(patch)) {
+      if (value > 0) qty[key] = value;
+      else delete qty[key];
+      delete lineErrors[key];
+    }
+    set({ qty, lineErrors });
+  },
+  setButcherPref(variantKey: string, on: boolean) {
+    set({ butcherPref: { ...state.butcherPref, [variantKey]: on } });
+  },
   setHighlight(highlight: ProductCode | null) {
     set({ highlight });
   },
@@ -89,7 +105,7 @@ export const orderStore = {
   },
   /** Sau khi gửi thành công. */
   clear() {
-    set({ qty: {}, highlight: null, lineErrors: {} });
+    set({ qty: {}, highlight: null, lineErrors: {}, butcherPref: {} });
   },
 };
 
