@@ -27,10 +27,17 @@
     "user:create-owner": "tsx --env-file-if-exists=.env scripts/create-owner.ts",
     "jobs:maintenance": "tsx --env-file-if-exists=.env scripts/run-maintenance.ts",
     "db:seed:locations": "tsx --env-file-if-exists=.env prisma/seed/locations.ts",
-    "db:seed:demo-users": "tsx --env-file-if-exists=.env prisma/seed/demo-users.ts"
+    "db:seed:demo-users": "tsx --env-file-if-exists=.env prisma/seed/demo-users.ts",
+    "cf:build": "prisma generate && opennextjs-cloudflare build",
+    "cf:preview": "npm run cf:build && opennextjs-cloudflare preview",
+    "cf:deploy": "npm run cf:build && opennextjs-cloudflare deploy",
+    "cloud:db:deploy": "node --env-file=.env.cloud node_modules/prisma/build/index.js migrate deploy",
+    "cloud:copy-content": "tsx --env-file-if-exists=.env scripts/copy-content-to-cloud.ts",
+    "cloud:create-owner": "tsx --env-file=.env.cloud scripts/create-owner.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "7.0.12",
+    "@noble/hashes": "2.4.0",
     "@node-rs/argon2": "2.2.2",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
@@ -52,6 +59,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "0.6.1",
     "@electric-sql/pglite-socket": "0.3.1",
+    "@opennextjs/cloudflare": "1.20.20",
     "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.11",
@@ -67,7 +75,8 @@
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "vite": "8.4.1",
-    "vitest": "5.1.2"
+    "vitest": "5.1.2",
+    "wrangler": "4.171.0"
   },
   "allowScripts": {
     "prisma@7.10.1": true,

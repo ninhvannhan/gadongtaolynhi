@@ -1,14 +1,33 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "prototype", "runtimeExecutable": "node", "runtimeArgs": ["design/serve.mjs"], "port": 4173 },
-    { "name": "app", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 3000 },
+    {
+      "name": "prototype",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["design/serve.mjs"],
+      "port": 4173
+    },
+    {
+      "name": "app",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 3000
+    },
     {
       "name": "production",
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "start", "--", "-p", "3001"],
-      "env": { "CONTENT_PREVIEW": "false", "NODE_ENV": "production" },
+      "env": {
+        "CONTENT_PREVIEW": "false",
+        "NODE_ENV": "production"
+      },
       "port": 3001
+    },
+    {
+      "name": "cloudflare",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["wrangler", "dev", "--port", "8787", "--ip", "127.0.0.1"],
+      "port": 8787
     }
   ]
 }

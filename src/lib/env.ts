@@ -28,11 +28,14 @@ const serverEnvSchema = z
       .enum(["true", "false"])
       .default("false")
       .transform((v) => v === "true"),
-    /** true khi chạy sau Nginx: đọc IP khách từ X-Real-IP. Bắt buộc true ở production (rate limit theo IP). */
+    /**
+     * Nguồn IP khách cho rate limit: "true" = sau Nginx (X-Real-IP / X-Forwarded-For),
+     * "cloudflare" = chạy trên Cloudflare Workers (CF-Connecting-IP, do Cloudflare đặt – D-051).
+     */
     TRUST_PROXY: z
-      .enum(["true", "false"])
+      .enum(["true", "false", "cloudflare"])
       .default("false")
-      .transform((v) => v === "true"),
+      .transform((v): boolean | "cloudflare" => (v === "cloudflare" ? v : v === "true")),
     // Thông báo Admin (tùy chọn – kênh nào chưa cấu hình thì bỏ qua)
     SMTP_HOST: optional(z.string()),
     SMTP_PORT: optional(z.coerce.number().int().min(1).max(65535)),

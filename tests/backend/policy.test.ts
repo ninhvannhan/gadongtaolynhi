@@ -66,6 +66,11 @@ describe("request", () => {
     expect(clientIp(headers, false)).toBeNull();
     expect(clientIp(headers, true)).toBe("1.2.3.4");
     expect(clientIp(h({ "x-forwarded-for": "5.6.7.8, 9.9.9.9" }), true)).toBe("5.6.7.8");
+    // Cloudflare: chỉ tin CF-Connecting-IP, bỏ qua X-Forwarded-For do khách tự gửi.
+    expect(clientIp(h({ "cf-connecting-ip": "7.7.7.7", "x-forwarded-for": "6.6.6.6" }), "cloudflare")).toBe(
+      "7.7.7.7",
+    );
+    expect(clientIp(h({ "x-forwarded-for": "6.6.6.6" }), "cloudflare")).toBeNull();
   });
   it("hash có salt, không chứa giá trị gốc", () => {
     const a = saltedHash("0912345678", "salt-1");

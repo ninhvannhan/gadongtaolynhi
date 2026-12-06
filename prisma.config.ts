@@ -13,7 +13,7 @@ export default defineConfig({
     path: "prisma/migrations",
     seed: "tsx prisma/seed/index.ts",
   },
-  datasource: {
-    url: env("DATABASE_URL"),
-  },
+  // `prisma generate` không cần DB (build trên Cloudflare không có DATABASE_URL – D-051);
+  // migrate/seed vẫn báo lỗi rõ nếu thiếu.
+  ...(process.env.DATABASE_URL && { datasource: { url: env("DATABASE_URL") } }),
 });

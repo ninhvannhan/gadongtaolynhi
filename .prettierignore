@@ -6,3 +6,5 @@ docs
 prisma/migrations
 package-lock.json
 coverage
+.open-next
+.wrangler

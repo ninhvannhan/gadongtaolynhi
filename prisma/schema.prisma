@@ -9,6 +9,17 @@
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
+  // Bản trình biên dịch truy vấn nhỏ (~½ dung lượng) để Worker vừa giới hạn 3 MB gói Free (D-051).
+  compilerBuild = "small"
+}
+
+// Bản client cho Cloudflare Workers (D-051): nạp WASM dạng module (Workers cấm biên dịch WASM lúc chạy).
+// Chỉ dùng khi build bằng npm run cf:build (next.config.ts đổi đường dẫn import); code import như cũ.
+generator clientWorkers {
+  provider      = "prisma-client"
+  output        = "../src/generated/prisma-workers"
+  runtime       = "cloudflare"
+  compilerBuild = "small"
 }
 
 datasource db {

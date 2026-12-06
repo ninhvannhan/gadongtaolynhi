@@ -1,0 +1,25 @@
+// Cấu hình Cloudflare Workers (D-051). Build: npm run cf:build · chạy thử: npm run cf:preview
+// Biến bí mật (DATABASE_URL, SESSION_SECRET, …) KHÔNG ghi ở đây – đặt trong Cloudflare
+// (Settings → Variables and Secrets) hoặc `npx wrangler secret bulk .env.cloud`.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "trai-ga-ly-nhi",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS",
+  },
+  // Tên miền miễn phí dạng https://trai-ga-ly-nhi.<tài-khoản>.workers.dev
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  // Biến không bí mật (giá trị bí mật đặt riêng, xem .env.example).
+  "vars": {
+    "NODE_ENV": "production",
+    "TRUST_PROXY": "cloudflare",
+    "CONTENT_PREVIEW": "false",
+    "LOG_LEVEL": "info",
+  },
+}

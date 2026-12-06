@@ -3,9 +3,14 @@
  */
 import { createHash, randomUUID } from "node:crypto";
 
-/** IP khách. Chỉ đọc X-Real-IP / X-Forwarded-For khi TRUST_PROXY=true (Nginx ghi đè các header này). */
-export function clientIp(headers: Headers, trustProxy: boolean): string | null {
+/**
+ * IP khách. Chỉ đọc header khi được cấu hình tin tưởng:
+ *  - TRUST_PROXY=true: X-Real-IP / X-Forwarded-For (Nginx ghi đè các header này);
+ *  - TRUST_PROXY=cloudflare: chỉ CF-Connecting-IP (Cloudflare luôn ghi đè, khách không giả được).
+ */
+export function clientIp(headers: Headers, trustProxy: boolean | "cloudflare"): string | null {
   if (!trustProxy) return null;
+  if (trustProxy === "cloudflare") return headers.get("cf-connecting-ip")?.trim().slice(0, 64) || null;
   const real = headers.get("x-real-ip")?.trim();
   if (real) return real.slice(0, 64);
   const first = headers.get("x-forwarded-for")?.split(",")[0]?.trim();

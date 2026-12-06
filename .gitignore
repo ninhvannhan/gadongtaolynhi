@@ -38,3 +38,8 @@ Thumbs.db
 # Backups
 backups/
 *.dump
+
+# Cloudflare / OpenNext (D-051)
+.open-next/
+.wrangler/
+.dev.vars*
