@@ -32,7 +32,32 @@ export interface FormProduct {
   minQuantity: number;
   maxQuantity: number;
   supportsButcherService: boolean;
+  /** Loại đang bán (D-047). Rỗng = sản phẩm chưa có loại (chỉ gặp ở chế độ xem trước). */
+  variants: { id: string; name: string; specification: string | null; price: number }[];
 }
+
+/** Một lựa chọn để đặt: một loại, hoặc cả sản phẩm khi chưa có loại. */
+interface Choice {
+  variantId: string | null;
+  name: string | null;
+  specification: string | null;
+  price: number | null;
+}
+
+function choicesOf(p: FormProduct): Choice[] {
+  return p.variants.length > 0
+    ? p.variants.map((v) => ({
+        variantId: v.id,
+        name: v.name,
+        specification: v.specification,
+        price: v.price,
+      }))
+    : [{ variantId: null, name: null, specification: null, price: p.price }];
+}
+
+/** Khóa số lượng: "MÃ|loại|hình thức" (dấu "-" = không có). */
+const lineKey = (code: string, variantId: string | null, serviceType: string | null) =>
+  `${code}|${variantId ?? "-"}|${serviceType ?? "-"}`;
 
 interface Option {
   code: string;
@@ -108,7 +133,7 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
   const [banner, setBanner] = useState<Banner>(null);
   /** Sản phẩm vừa được chọn từ nút "Đặt hàng" nơi khác – làm nổi bật để khách tự nhập số lượng/hình thức. */
   const [highlight, setHighlight] = useState<ProductCode | null>(null);
-  /** Số lượng theo dòng: "CODE" hoặc "CODE|LIVE" / "CODE|BUTCHER" (gà biếu). Bắt đầu từ 0 = chưa chọn. */
+  /** Số lượng theo dòng (khóa lineKey). Bắt đầu từ 0 = chưa chọn. */
   const [qty, setQty] = useState<Record<string, number>>({});
   // Kết quả tải phường/xã gắn với tỉnh đã tải; trạng thái suy ra từ đó (không setState đồng bộ trong effect).
   const [wardsResult, setWardsResult] = useState<{ province: string; list: Option[] | null } | null>(null);
@@ -150,8 +175,9 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
   useEffect(() => {
     setValue(
       "items",
-      lines.map(({ product, quantity, serviceType }) => ({
+      lines.map(({ product, choice, quantity, serviceType }) => ({
         productCode: product.code,
+        variantId: choice.variantId,
         quantity,
         serviceType,
       })),
@@ -160,19 +186,26 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
   }, [lines, setValue, submitCount]);
 
   /**
-   * Khách bấm "Đặt hàng" cho một sản phẩm ở nơi khác: sản phẩm KHÔNG có hình thức nhận → đặt số lượng
-   * tối thiểu nếu chưa chọn. Gà biếu → chỉ làm nổi bật, KHÔNG chọn thay khách (FR-F02).
+   * Khách bấm "Đặt hàng" cho một sản phẩm ở nơi khác: chỉ có MỘT lựa chọn và không có hình thức nhận →
+   * đặt số lượng tối thiểu nếu chưa chọn. Nhiều loại hoặc gà biếu → chỉ làm nổi bật, KHÔNG chọn thay khách
+   * (FR-F02, D-047).
    */
   const preselect = useCallback(
     (code: ProductCode) => {
       const p = products.find((x) => x.code === code);
       if (!p) return;
-      if (!p.supportsButcherService) {
-        setQty((q) => (q[code] ? q : { ...q, [code]: p.minQuantity }));
+      const choices = choicesOf(p);
+      if (!p.supportsButcherService && choices.length === 1) {
+        const key = lineKey(code, choices[0]!.variantId, null);
+        setQty((q) => (productTotal(p, q) > 0 ? q : { ...q, [key]: p.minQuantity }));
       }
       setHighlight(code);
+      // Đưa khách tới đúng sản phẩm trong bảng chọn (sau khi trình duyệt nhảy tới #dat-hang).
+      setTimeout(() => {
+        document.getElementById(`${uid}-sp-${code}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+      }, 50);
     },
-    [products],
+    [products, uid],
   );
 
   // Mốc thời gian chống spam + khóa chống gửi trùng (FR-F08, FR-F12).
@@ -293,7 +326,8 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
   const lineErrors: Record<string, string> = {};
   lines.forEach((l, i) => {
     const e = errors.items?.[i];
-    const m = e?.productCode?.message ?? e?.quantity?.message ?? e?.serviceType?.message;
+    const m =
+      e?.productCode?.message ?? e?.variantId?.message ?? e?.quantity?.message ?? e?.serviceType?.message;
     if (m) lineErrors[l.key] = m;
   });
   const err = {
@@ -308,8 +342,8 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
   };
   const errorCount = countErrors(errors);
   const totalQty = lines.reduce((s, l) => s + l.quantity, 0);
-  const missingPrice = lines.some((l) => l.product.price === null);
-  const subtotal = lines.reduce((s, l) => s + (l.product.price ?? 0) * l.quantity, 0);
+  const missingPrice = lines.some((l) => l.choice.price === null);
+  const subtotal = lines.reduce((s, l) => s + (l.choice.price ?? 0) * l.quantity, 0);
 
   const contactLinks = (
     <>
@@ -401,112 +435,182 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
             *
           </span>
         </legend>
-        <p className="mb-3 text-sm text-brown-600">Có thể chọn nhiều sản phẩm trong một lần gửi.</p>
+        <p className="mb-3 text-sm text-brown-600">
+          Bấm + ở loại bạn muốn mua. Có thể chọn nhiều sản phẩm, nhiều loại trong một lần gửi.
+        </p>
         <div className="grid gap-3">
           {products.map((p) => {
             const total = productTotal(p, qty);
             const highlighted = highlight === p.code && total === 0;
-            const keys = p.supportsButcherService ? SERVICE_TYPES.map((t) => `${p.code}|${t}`) : [p.code];
+            const choices = choicesOf(p);
+            const services = p.supportsButcherService ? SERVICE_TYPES : ([null] as const);
+            const keys = choices.flatMap((c) => services.map((t) => lineKey(p.code, c.variantId, t)));
             const hasError = keys.some((k) => lineErrors[k]) || !!err.product;
+            const butcherPicked = choices.some(
+              (c) => (qty[lineKey(p.code, c.variantId, "BUTCHER")] ?? 0) > 0,
+            );
+            const minPrice = choices.reduce<number | null>(
+              (m, c) => (c.price === null ? m : m === null ? c.price : Math.min(m, c.price)),
+              null,
+            );
             return (
               <div
                 key={p.code}
+                id={id(`sp-${p.code}`)}
                 className={cn(
-                  "min-w-0 rounded-md border bg-white p-3 transition-[border-color,box-shadow] sm:p-4",
+                  "min-w-0 scroll-mt-[calc(var(--header-h)+16px)] overflow-hidden rounded-md border bg-white transition-[border-color,box-shadow]",
                   total > 0
-                    ? "border-bordeaux-700 bg-[#FFFCFA] shadow-[0_0_0_1px_var(--color-bordeaux-700)]"
+                    ? "border-bordeaux-700 shadow-[0_0_0_1px_var(--color-bordeaux-700)]"
                     : "border-gray-300",
                   hasError && total === 0 && "border-error-700",
                   highlighted && "shadow-[0_0_0_3px_var(--color-gold-200)] ring-1 ring-gold-500",
                 )}
               >
-                <div className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[56px_minmax(0,1fr)]">
+                <div className="grid grid-cols-[48px_minmax(0,1fr)] items-center gap-3 border-b border-gray-200 bg-cream-50 p-3 sm:grid-cols-[56px_minmax(0,1fr)] sm:p-4">
                   <ImagePlaceholder compact ratio="1 / 1" className="rounded-sm [&_svg]:size-4" label="" />
                   <div className="min-w-0">
-                    <p className="text-[0.97rem] leading-[1.3] font-semibold">{p.name}</p>
+                    <p className="text-[1rem] leading-[1.3] font-semibold">{p.name}</p>
                     <p className="text-sm text-brown-600">
-                      {p.price !== null ? (
+                      {minPrice !== null ? (
                         <>
-                          {formatVnd(p.price)}
+                          {choices.length > 1 && "Từ "}
+                          {formatVnd(minPrice)}
                           {p.priceUnit && ` / ${p.priceUnit}`}
                         </>
                       ) : (
                         "Chưa có giá (xem trước)"
                       )}
-                      {p.minQuantity > 1 && ` · tối thiểu ${p.minQuantity}`}
+                      {total > 0 && (
+                        <b className="text-bordeaux-700">
+                          {" "}
+                          · Đã chọn {total}
+                          {p.priceUnit && ` ${p.priceUnit}`}
+                        </b>
+                      )}
                     </p>
                   </div>
                 </div>
 
-                {p.supportsButcherService ? (
-                  <div className="mt-3 grid gap-2">
-                    {highlighted && (
-                      <p className="text-sm text-brown-700">
-                        Nhập số con muốn nhận gà sống và/hoặc làm thịt hộ miễn phí.
-                      </p>
-                    )}
-                    {SERVICE_TYPES.map((t) => {
-                      const key = `${p.code}|${t}`;
-                      const opt = SERVICE_TYPE_OPTIONS[t];
-                      const Icon = t === "LIVE" ? Leaf : PackageCheck;
-                      return (
-                        <div key={t} className="rounded-sm border border-gray-200 bg-white p-2.5 sm:p-3">
-                          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                            <span className="flex min-w-0 items-center gap-2.5">
-                              <span className="grid size-9 flex-none place-items-center rounded-full bg-cream-100 text-bordeaux-700">
-                                <Icon className="size-[18px]" strokeWidth={1.6} aria-hidden />
-                              </span>
-                              <span className="min-w-0">
-                                <span className="block text-[0.95rem] leading-[1.3] font-semibold">
-                                  {opt.label}
-                                  {opt.free && (
-                                    <span className="ml-1.5 inline-block rounded-full bg-bordeaux-700 px-2 py-px align-[2px] text-[10.5px] font-bold tracking-[0.04em] text-white">
-                                      MIỄN PHÍ
-                                    </span>
-                                  )}
-                                </span>
-                                <span className="block text-[0.82rem] text-brown-600">{opt.hint}</span>
-                              </span>
-                            </span>
-                            <Stepper
-                              id={id(key)}
-                              label={`${p.name} – ${opt.label}`}
-                              value={qty[key] ?? 0}
-                              unit={p.priceUnit}
-                              invalid={!!lineErrors[key]}
-                              describedBy={lineErrors[key] ? id(`${key}-err`) : undefined}
-                              canInc={total < p.maxQuantity}
-                              onChange={(v) => changeQty(p, key, v)}
-                            />
-                          </div>
-                          {t === "BUTCHER" && (qty[key] ?? 0) > 0 && (
-                            <p className="mt-2 border-t border-dashed border-bordeaux-100 pt-2 text-[0.82rem] text-bordeaux-800">
-                              {BUTCHER_SERVICE_DESCRIPTION} Phí dịch vụ:{" "}
-                              <b className="text-success-700">0đ</b>
-                            </p>
-                          )}
-                          <FieldError id={id(`${key}-err`)} message={lineErrors[key]} />
-                        </div>
-                      );
-                    })}
-                  </div>
-                ) : (
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm text-brown-600">Số lượng</span>
-                    <Stepper
-                      id={id(p.code)}
-                      label={p.name}
-                      value={qty[p.code] ?? 0}
-                      unit={p.priceUnit}
-                      invalid={!!lineErrors[p.code]}
-                      describedBy={lineErrors[p.code] ? id(`${p.code}-err`) : undefined}
-                      canInc={total < p.maxQuantity}
-                      onChange={(v) => changeQty(p, p.code, v)}
-                    />
-                  </div>
+                {highlighted && (
+                  <p className="border-b border-gray-200 bg-gold-100/40 px-3 py-2 text-sm text-brown-700 sm:px-4">
+                    {p.supportsButcherService
+                      ? "Chọn loại, rồi nhập số con nhận gà sống và/hoặc làm thịt hộ miễn phí."
+                      : "Chọn loại và số lượng bạn muốn."}
+                  </p>
                 )}
-                {!p.supportsButcherService && (
-                  <FieldError id={id(`${p.code}-err`)} message={lineErrors[p.code]} />
+
+                <div className="divide-y divide-gray-200">
+                  {choices.map((c) => {
+                    const ckeys = services.map((t) => lineKey(p.code, c.variantId, t));
+                    const picked = ckeys.some((k) => (qty[k] ?? 0) > 0);
+                    const label = c.name ? `${p.name} – ${c.name}` : p.name;
+                    const info = (
+                      <div className="min-w-0">
+                        {c.name && <p className="leading-[1.3] font-semibold text-brown-900">{c.name}</p>}
+                        {c.specification && (
+                          <p className="text-[0.88rem] text-brown-600">{c.specification}</p>
+                        )}
+                        {c.name && c.price !== null && (
+                          <p className="mt-0.5 font-serif text-[1.08rem] font-semibold text-bordeaux-700">
+                            {formatVnd(c.price)}
+                            {p.priceUnit && (
+                              <span className="font-sans text-[0.82rem] font-normal text-brown-600">
+                                {" "}
+                                / {p.priceUnit}
+                              </span>
+                            )}
+                          </p>
+                        )}
+                        {!c.name && <p className="text-sm text-brown-600">Số lượng</p>}
+                      </div>
+                    );
+                    return (
+                      <div key={c.variantId ?? "-"} className={cn("p-3 sm:p-4", picked && "bg-[#FFFCFA]")}>
+                        {p.supportsButcherService ? (
+                          <>
+                            {info}
+                            <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                              {SERVICE_TYPES.map((t) => {
+                                const key = lineKey(p.code, c.variantId, t);
+                                const opt = SERVICE_TYPE_OPTIONS[t];
+                                const Icon = t === "LIVE" ? Leaf : PackageCheck;
+                                return (
+                                  <div
+                                    key={t}
+                                    className={cn(
+                                      "@container rounded-sm border bg-white p-2.5",
+                                      (qty[key] ?? 0) > 0 ? "border-bordeaux-700" : "border-gray-200",
+                                    )}
+                                  >
+                                    {/* Hẹp (màn 320px): nhãn trên, nút dưới; đủ rộng: cùng một hàng */}
+                                    <div className="grid grid-cols-1 items-center gap-2 @[16.5rem]:grid-cols-[minmax(0,1fr)_auto]">
+                                      <span className="flex min-w-0 items-center gap-2">
+                                        <Icon
+                                          className="size-[18px] flex-none text-bordeaux-700"
+                                          strokeWidth={1.6}
+                                          aria-hidden
+                                        />
+                                        <span className="text-[0.92rem] leading-[1.25] font-semibold">
+                                          {opt.label}
+                                          {opt.free && (
+                                            <span className="block text-[10.5px] font-bold tracking-[0.04em] text-success-700">
+                                              MIỄN PHÍ
+                                            </span>
+                                          )}
+                                        </span>
+                                      </span>
+                                      <Stepper
+                                        id={id(key)}
+                                        label={`${label} – ${opt.label}`}
+                                        value={qty[key] ?? 0}
+                                        unit={null}
+                                        invalid={!!lineErrors[key]}
+                                        describedBy={lineErrors[key] ? id(`${key}-err`) : undefined}
+                                        canInc={total < p.maxQuantity}
+                                        onChange={(v) => changeQty(p, key, v)}
+                                      />
+                                    </div>
+                                    <FieldError id={id(`${key}-err`)} message={lineErrors[key]} />
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </>
+                        ) : (
+                          <>
+                            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                              {info}
+                              <Stepper
+                                id={id(ckeys[0]!)}
+                                label={label}
+                                value={qty[ckeys[0]!] ?? 0}
+                                unit={p.priceUnit}
+                                invalid={!!lineErrors[ckeys[0]!]}
+                                describedBy={lineErrors[ckeys[0]!] ? id(`${ckeys[0]}-err`) : undefined}
+                                canInc={total < p.maxQuantity}
+                                onChange={(v) => changeQty(p, ckeys[0]!, v)}
+                              />
+                            </div>
+                            <FieldError id={id(`${ckeys[0]}-err`)} message={lineErrors[ckeys[0]!]} />
+                          </>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {p.supportsButcherService && (
+                  <p
+                    className={cn(
+                      "border-t px-3 py-2.5 text-[0.82rem] sm:px-4",
+                      butcherPicked
+                        ? "border-bordeaux-100 bg-bordeaux-50 text-bordeaux-800"
+                        : "border-gray-200 bg-cream-50 text-brown-700",
+                    )}
+                  >
+                    <b>Làm thịt hộ miễn phí:</b> {BUTCHER_SERVICE_DESCRIPTION} Mỗi loại có thể chia vài con
+                    nhận sống, vài con làm thịt hộ.
+                  </p>
                 )}
               </div>
             );
@@ -663,6 +767,7 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
               <li key={l.key} className="flex justify-between gap-3">
                 <span className="min-w-0 text-brown-700">
                   {l.product.name}
+                  {l.choice.name && <span className="font-semibold"> – {l.choice.name}</span>}
                   {l.serviceType && (
                     <span className="text-brown-600"> · {SERVICE_TYPE_SHORT_LABELS[l.serviceType]}</span>
                   )}
@@ -673,7 +778,7 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
                   </span>
                 </span>
                 <span className="text-right font-semibold whitespace-nowrap">
-                  {l.product.price !== null ? formatVnd(l.product.price * l.quantity) : "—"}
+                  {l.choice.price !== null ? formatVnd(l.choice.price * l.quantity) : "—"}
                 </span>
               </li>
             ))}
@@ -759,6 +864,7 @@ export function InquiryForm({ products, provinces, contact, consentName, privacy
 interface Line {
   key: string;
   product: FormProduct;
+  choice: Choice;
   quantity: number;
   serviceType: (typeof SERVICE_TYPES)[number] | null;
 }
@@ -766,23 +872,22 @@ interface Line {
 function buildLines(products: FormProduct[], qty: Record<string, number>): Line[] {
   const out: Line[] = [];
   for (const p of products) {
-    if (p.supportsButcherService) {
-      for (const t of SERVICE_TYPES) {
-        const key = `${p.code}|${t}`;
+    const services = p.supportsButcherService ? SERVICE_TYPES : ([null] as const);
+    for (const choice of choicesOf(p)) {
+      for (const t of services) {
+        const key = lineKey(p.code, choice.variantId, t);
         const q = qty[key] ?? 0;
-        if (q > 0) out.push({ key, product: p, quantity: q, serviceType: t });
+        if (q > 0) out.push({ key, product: p, choice, quantity: q, serviceType: t });
       }
-    } else if ((qty[p.code] ?? 0) > 0) {
-      out.push({ key: p.code, product: p, quantity: qty[p.code]!, serviceType: null });
     }
   }
   return out;
 }
 
+/** Tổng số lượng mọi dòng của một sản phẩm (mọi loại, mọi hình thức nhận). */
 function productTotal(p: FormProduct, qty: Record<string, number>): number {
-  return p.supportsButcherService
-    ? SERVICE_TYPES.reduce((s, t) => s + (qty[`${p.code}|${t}`] ?? 0), 0)
-    : (qty[p.code] ?? 0);
+  const prefix = `${p.code}|`;
+  return Object.entries(qty).reduce((s, [k, v]) => (k.startsWith(prefix) ? s + v : s), 0);
 }
 
 /** Tham số analytics: chỉ mã sản phẩm, hình thức nhận, số lượng – không dữ liệu cá nhân. */

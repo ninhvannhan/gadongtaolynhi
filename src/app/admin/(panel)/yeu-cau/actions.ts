@@ -78,7 +78,7 @@ export async function assignAction(_p: R, form: FormData): Promise<ActionResult>
 }
 
 /**
- * Đơn thủ công nhiều dòng (D-047): ô số lượng tên "qty.<MÃ>" hoặc "qty.<MÃ>.<LIVE|BUTCHER>" (gà biếu).
+ * Đơn thủ công nhiều dòng (D-047): ô số lượng tên "qty.<MÃ>.<id loại | ->.<LIVE | BUTCHER | ->".
  * Ô trống/0 = không chọn. Lỗi theo dòng (items.N.*) được đổi về đúng tên ô để hiện cạnh ô đó.
  */
 export async function createManualAction(_p: R, form: FormData): Promise<ActionResult> {
@@ -86,23 +86,33 @@ export async function createManualAction(_p: R, form: FormData): Promise<ActionR
     const lines: {
       field: string;
       productCode: ProductCode;
+      variantId: string | null;
       serviceType: ServiceType | null;
       quantity: number;
     }[] = [];
-    for (const code of PRODUCT_CODES) {
-      for (const st of [null, ...SERVICE_TYPES] as const) {
-        const field = st ? `qty.${code}.${st}` : `qty.${code}`;
-        const raw = fd.opt(form, field);
-        if (raw === null || raw === "" || raw === "0") continue;
-        lines.push({ field, productCode: code, serviceType: st, quantity: Number(raw) });
-      }
+    for (const [field, value] of form.entries()) {
+      if (typeof value !== "string" || !field.startsWith("qty.")) continue;
+      const raw = value.trim();
+      if (raw === "" || raw === "0") continue;
+      const [, code, variant, st] = field.split(".");
+      // Bỏ qua tên ô lạ (không khớp mẫu) – dữ liệu còn lại vẫn được Zod/DB kiểm tra.
+      if (!PRODUCT_CODES.includes(code as ProductCode)) continue;
+      if (st !== "-" && !SERVICE_TYPES.includes(st as ServiceType)) continue;
+      lines.push({
+        field,
+        productCode: code as ProductCode,
+        variantId: variant && variant !== "-" ? variant : null,
+        serviceType: st === "-" ? null : (st as ServiceType),
+        quantity: Number(raw),
+      });
     }
     try {
       const r = await createManualInquiry(db, actor, {
         customerName: fd.str(form, "customerName"),
         phone: fd.str(form, "phone"),
-        items: lines.map(({ productCode, quantity, serviceType }) => ({
+        items: lines.map(({ productCode, variantId, quantity, serviceType }) => ({
           productCode,
+          variantId,
           quantity,
           serviceType,
         })),

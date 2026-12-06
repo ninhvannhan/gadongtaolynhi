@@ -9,7 +9,7 @@ import { normalizeVnPhone } from "./domain/phone";
 import { productRequiresServiceType, SERVICE_TYPES } from "./domain/service-rules";
 
 /**
- * Nhiều sản phẩm trong một lần gửi (D-047, thay D-008). Mỗi dòng = (sản phẩm, hình thức nhận):
+ * Nhiều sản phẩm trong một lần gửi (D-047, thay D-008). Mỗi dòng = (sản phẩm, loại, hình thức nhận):
  * gà biếu có thể chia vài con nhận sống, vài con làm thịt hộ. Giới hạn chống nhập nhầm.
  */
 export const MAX_ITEMS_PER_INQUIRY = 20;
@@ -33,6 +33,8 @@ const optionalText = (max: number) =>
 export const inquiryItemInputSchema = z
   .object({
     productCode: z.enum(PRODUCT_CODES, { error: "Vui lòng chọn sản phẩm." }),
+    /** Loại đã chọn (D-047). Bắt buộc khi sản phẩm có loại đang bán – kiểm tra theo DB ở server. */
+    variantId: z.uuid("Loại không hợp lệ.").optional().nullable(),
     quantity: z.coerce
       .number({ error: "Vui lòng nhập số lượng." })
       .int("Số lượng phải là số nguyên.")
@@ -110,8 +112,8 @@ export const createInquiryInputSchema = z
     idempotencyKey: z.uuid().optional().nullable(),
   })
   .superRefine((data, ctx) => {
-    // Cùng sản phẩm được nhiều dòng nếu khác hình thức nhận; trùng (sản phẩm, hình thức nhận) → lỗi.
-    const keys = data.items.map((it) => `${it.productCode}|${it.serviceType ?? ""}`);
+    // Cùng sản phẩm được nhiều dòng nếu khác loại/hình thức nhận; trùng (sản phẩm, loại, hình thức nhận) → lỗi.
+    const keys = data.items.map((it) => `${it.productCode}|${it.variantId ?? ""}|${it.serviceType ?? ""}`);
     if (new Set(keys).size !== keys.length) {
       ctx.addIssue({ code: "custom", path: ["items"], message: "Sản phẩm bị lặp." });
     }

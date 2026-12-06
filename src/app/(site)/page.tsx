@@ -46,6 +46,7 @@ export default async function LandingPage() {
     minQuantity: p.minQuantity,
     maxQuantity: p.maxQuantity,
     supportsButcherService: p.supportsButcherService,
+    variants: p.variants,
   }));
 
   return (

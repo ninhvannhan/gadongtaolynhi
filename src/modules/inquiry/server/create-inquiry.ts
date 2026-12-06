@@ -68,6 +68,7 @@ export async function createInquiry(
   const fields: Record<string, string> = {};
   const products = await db.product.findMany({
     where: { code: { in: data.items.map((i) => i.productCode) } },
+    include: { variants: true },
   });
   const byCode = new Map(products.map((p) => [p.code, p]));
   let previewItem = false;
@@ -93,7 +94,22 @@ export async function createInquiry(
           : "Sản phẩm này không có lựa chọn hình thức nhận.";
       return null;
     }
-    return { product, quantity: item.quantity, service: service.value };
+    // Loại (D-047): sản phẩm có loại đang bán → bắt buộc chọn 1 loại đang bán của đúng sản phẩm đó.
+    const active = product.variants.filter((v) => v.isActive);
+    let variant: (typeof product.variants)[number] | null = null;
+    if (item.variantId) {
+      variant = product.variants.find((v) => v.id === item.variantId) ?? null;
+      if (!variant || !variant.isActive) {
+        fields[`items.${i}.variantId`] = variant
+          ? `Loại “${variant.name}” vừa ngừng bán, vui lòng chọn loại khác.`
+          : "Loại không thuộc sản phẩm này, vui lòng chọn lại.";
+        return null;
+      }
+    } else if (active.length > 0) {
+      fields[`items.${i}.variantId`] = "Vui lòng chọn loại.";
+      return null;
+    }
+    return { product, variant, quantity: item.quantity, service: service.value };
   });
 
   // Giới hạn số lượng tính theo TỔNG mỗi sản phẩm (gà biếu chia sống/làm thịt hộ vẫn tính chung).
@@ -177,11 +193,14 @@ export async function createInquiry(
             userAgent: ctx.userAgent?.slice(0, 300) ?? null,
             createdAt: ctx.now,
             items: {
-              create: items.map(({ product, quantity, service }) => ({
+              create: items.map(({ product, variant, quantity, service }) => ({
                 productId: product.id,
                 productCode: product.code,
                 productNameSnapshot: product.name,
-                unitPriceSnapshot: product.price,
+                variantId: variant?.id ?? null,
+                variantNameSnapshot: variant?.name ?? null,
+                // Giá chụp theo loại; sản phẩm chưa có loại (xem trước/đơn thủ công) → giá sản phẩm (có thể NULL).
+                unitPriceSnapshot: variant ? variant.price : product.price,
                 priceUnitSnapshot: product.priceUnit,
                 quantity,
                 serviceType: service.serviceType,
@@ -222,8 +241,8 @@ export async function createInquiry(
         await enqueueNotifications(tx, ctx.manual ? [] : ctx.notifyChannels, {
           type: "NEW_INQUIRY",
           inquiryCode,
-          items: items.map(({ product, quantity, service }) => ({
-            productName: product.name,
+          items: items.map(({ product, variant, quantity, service }) => ({
+            productName: variant ? `${product.name} – ${variant.name}` : product.name,
             quantity,
             serviceLabel: service.serviceType ? SERVICE_TYPE_SHORT_LABELS[service.serviceType] : null,
           })),

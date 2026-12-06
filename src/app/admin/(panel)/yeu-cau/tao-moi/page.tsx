@@ -13,7 +13,12 @@ export const metadata: Metadata = { title: "Tạo yêu cầu" };
 export default async function ManualInquiryPage() {
   await requireAdminPage({ permission: "inquiry.create_manual", path: "/admin/yeu-cau/tao-moi" });
   const [products, provinces] = await Promise.all([
-    db.product.findMany({ orderBy: { sortOrder: "asc" } }),
+    db.product.findMany({
+      orderBy: { sortOrder: "asc" },
+      include: {
+        variants: { where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { price: "asc" }] },
+      },
+    }),
     db.province.findMany({
       where: { isActive: true },
       orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
@@ -61,9 +66,15 @@ export default async function ManualInquiryPage() {
               code: p.code,
               name: p.name,
               supportsButcher: p.supportsButcherService,
-              priceLabel: p.price
-                ? `${formatVnd(Number(p.price))}${p.priceUnit ? `/${p.priceUnit}` : ""}`
-                : "chưa có giá",
+              // Chưa có loại → một dòng "cả sản phẩm" (đơn giá để trống, D-019).
+              choices:
+                p.variants.length > 0
+                  ? p.variants.map((v) => ({
+                      variantId: v.id,
+                      label: v.name,
+                      priceLabel: `${formatVnd(Number(v.price))}${p.priceUnit ? `/${p.priceUnit}` : ""}`,
+                    }))
+                  : [{ variantId: null, label: null, priceLabel: "chưa có giá" }],
             }))}
             provinces={provinces}
           />

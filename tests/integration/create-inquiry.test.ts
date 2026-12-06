@@ -258,3 +258,119 @@ describe("gửi thông báo từ outbox", () => {
     expect(r3.failed).toBe(1);
   });
 });
+
+describe("tạo yêu cầu – nhiều loại mỗi sản phẩm (D-047)", () => {
+  let vip: string, loai1: string, size2: string, hidden: string;
+  beforeAll(async () => {
+    await publishAllProducts(t.db, 1_500_000n);
+    const p = (code: "GA_BIEU_SONG" | "CHAN_GA_U_MUOI") =>
+      t.db.product.findUniqueOrThrow({ where: { code } });
+    const mk = async (
+      code: "GA_BIEU_SONG" | "CHAN_GA_U_MUOI",
+      name: string,
+      price: bigint,
+      isActive = true,
+    ) =>
+      (
+        await t.db.productVariant.create({
+          data: { productId: (await p(code)).id, name, price, isActive },
+        })
+      ).id;
+    vip = await mk("GA_BIEU_SONG", "Loại VIP", 2_500_000n);
+    loai1 = await mk("GA_BIEU_SONG", "Loại 1", 2_000_000n);
+    hidden = await mk("GA_BIEU_SONG", "Loại cũ", 1_000_000n, false);
+    size2 = await mk("CHAN_GA_U_MUOI", "Size 2 cái/kg", 1_300_000n);
+  });
+
+  it("chụp tên & giá theo loại; cùng sản phẩm nhiều loại, mỗi loại chia sống/làm thịt hộ", async () => {
+    const r = await createInquiry(
+      t.db,
+      input({
+        items: [
+          { productCode: "GA_BIEU_SONG", variantId: vip, quantity: 1, serviceType: "BUTCHER" },
+          { productCode: "GA_BIEU_SONG", variantId: vip, quantity: 1, serviceType: "LIVE" },
+          { productCode: "GA_BIEU_SONG", variantId: loai1, quantity: 2, serviceType: "LIVE" },
+          { productCode: "CHAN_GA_U_MUOI", variantId: size2, quantity: 3 },
+        ],
+      }),
+      ctx({ notifyChannels: ["TELEGRAM"] }),
+    );
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const inq = await t.db.inquiry.findUniqueOrThrow({
+      where: { inquiryCode: r.inquiryCode },
+      include: { items: { include: { processing: true } } },
+    });
+    const rows = inq.items
+      .map((i) => [i.variantNameSnapshot, i.unitPriceSnapshot, i.quantity, i.serviceType, !!i.processing])
+      .sort((a, b) => String(a).localeCompare(String(b)));
+    expect(rows).toEqual(
+      [
+        ["Loại VIP", 2_500_000n, 1, "BUTCHER", true],
+        ["Loại VIP", 2_500_000n, 1, "LIVE", false],
+        ["Loại 1", 2_000_000n, 2, "LIVE", false],
+        ["Size 2 cái/kg", 1_300_000n, 3, null, false],
+      ].sort((a, b) => String(a).localeCompare(String(b))),
+    );
+    // Đổi giá loại sau khi gửi không ảnh hưởng yêu cầu đã gửi
+    await t.db.productVariant.update({ where: { id: vip }, data: { price: 3_000_000n } });
+    const again = await t.db.inquiryItem.findFirstOrThrow({ where: { inquiryId: inq.id, variantId: vip } });
+    expect(again.unitPriceSnapshot).toBe(2_500_000n);
+    // Thông báo ghi tên loại, không có dữ liệu cá nhân
+    const outbox = await t.db.notificationOutbox.findFirstOrThrow({
+      where: { payload: { path: ["inquiryCode"], equals: r.inquiryCode } },
+    });
+    expect(JSON.stringify(outbox.payload)).toContain("Gà Đông Tảo biếu (sống) – Loại VIP");
+  });
+
+  it("sản phẩm có loại mà không chọn loại → lỗi ô loại", async () => {
+    const r = await createInquiry(
+      t.db,
+      input({ items: [{ productCode: "CHAN_GA_U_MUOI", quantity: 1 }] }),
+      ctx(),
+    );
+    expect(r).toMatchObject({ ok: false, fields: { "items.0.variantId": "Vui lòng chọn loại." } });
+  });
+
+  it("loại đã ẩn hoặc loại của sản phẩm khác → lỗi, không tạo yêu cầu", async () => {
+    const before = await t.db.inquiry.count();
+    const r = await createInquiry(
+      t.db,
+      input({
+        items: [
+          { productCode: "GA_BIEU_SONG", variantId: hidden, quantity: 1, serviceType: "LIVE" },
+          { productCode: "CHAN_GA_U_MUOI", variantId: vip, quantity: 1 },
+        ],
+      }),
+      ctx(),
+    );
+    expect(r).toMatchObject({
+      ok: false,
+      fields: {
+        "items.0.variantId": "Loại “Loại cũ” vừa ngừng bán, vui lòng chọn loại khác.",
+        "items.1.variantId": "Loại không thuộc sản phẩm này, vui lòng chọn lại.",
+      },
+    });
+    expect(await t.db.inquiry.count()).toBe(before);
+  });
+
+  it("schema: cùng sản phẩm khác loại là hợp lệ; trùng (loại, hình thức nhận) → lặp", () => {
+    const base = { productCode: "GA_BIEU_SONG" as const, quantity: 1, serviceType: "LIVE" as const };
+    expect(() =>
+      input({
+        items: [
+          { ...base, variantId: vip },
+          { ...base, variantId: loai1 },
+        ],
+      }),
+    ).not.toThrow();
+    expect(() =>
+      input({
+        items: [
+          { ...base, variantId: vip },
+          { ...base, variantId: vip },
+        ],
+      }),
+    ).toThrow(/lặp/);
+  });
+});

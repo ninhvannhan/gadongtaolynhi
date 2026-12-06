@@ -11,14 +11,20 @@ interface Option {
 }
 
 /**
- * Nhiều sản phẩm một lần (D-047): mỗi sản phẩm một ô số lượng (để trống/0 = không lấy).
- * Gà biếu: 2 ô "Nhận sống" / "Làm thịt hộ" – ghi đúng số khách nói, không chọn thay khách.
+ * Nhiều sản phẩm/loại một lần (D-047): mỗi loại một ô số lượng (để trống/0 = không lấy).
+ * Gà biếu: mỗi loại 2 ô "Nhận sống" / "Làm thịt hộ" – ghi đúng số khách nói, không chọn thay khách.
+ * Tên ô: qty.<MÃ>.<id loại | ->.<LIVE | BUTCHER | -> – actions.ts đọc lại theo đúng mẫu này.
  */
 export function ManualInquiryFields({
   products,
   provinces,
 }: {
-  products: { code: string; name: string; supportsButcher: boolean; priceLabel: string }[];
+  products: {
+    code: string;
+    name: string;
+    supportsButcher: boolean;
+    choices: { variantId: string | null; label: string | null; priceLabel: string }[];
+  }[];
   provinces: Option[];
 }) {
   const [province, setProvince] = useState("");
@@ -44,39 +50,47 @@ export function ManualInquiryFields({
         <Hint>Để trống hoặc 0 với sản phẩm khách không lấy. Ghi đúng hình thức nhận khách nói.</Hint>
         <div className="mt-2 grid divide-y divide-gray-200 rounded-md border border-gray-200">
           {products.map((p) => (
-            <div key={p.code} className="grid gap-2 p-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-              <div className="min-w-0 text-sm">
-                <div className="font-semibold text-brown-900">{p.name}</div>
-                <div className="text-brown-600">{p.priceLabel}</div>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                {(p.supportsButcher
-                  ? ([
-                      ["LIVE", "Nhận sống"],
-                      ["BUTCHER", "Làm thịt hộ"],
-                    ] as const)
-                  : ([[null, "Số lượng"]] as const)
-                ).map(([st, label]) => {
-                  const name = st ? `qty.${p.code}.${st}` : `qty.${p.code}`;
-                  return (
-                    <div key={name} className="grid gap-1">
-                      <label htmlFor={name} className="text-[0.82rem] text-brown-700">
-                        {label}
-                      </label>
-                      <input
-                        id={name}
-                        name={name}
-                        type="number"
-                        inputMode="numeric"
-                        min={0}
-                        placeholder="0"
-                        className={cn(inputCls, "w-24")}
-                      />
-                      <FieldError name={name} />
-                    </div>
-                  );
-                })}
-              </div>
+            <div key={p.code} className="grid gap-2 p-3">
+              <div className="text-sm font-semibold text-brown-900">{p.name}</div>
+              {p.choices.map((c) => (
+                <div
+                  key={c.variantId ?? "-"}
+                  className="grid gap-2 rounded-sm bg-cream-50 p-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+                >
+                  <div className="min-w-0 text-sm">
+                    {c.label && <span className="font-semibold text-brown-900">{c.label} · </span>}
+                    <span className="text-brown-600">{c.priceLabel}</span>
+                  </div>
+                  <div className="flex flex-wrap gap-3">
+                    {(p.supportsButcher
+                      ? ([
+                          ["LIVE", "Nhận sống"],
+                          ["BUTCHER", "Làm thịt hộ"],
+                        ] as const)
+                      : ([[null, "Số lượng"]] as const)
+                    ).map(([st, label]) => {
+                      const name = `qty.${p.code}.${c.variantId ?? "-"}.${st ?? "-"}`;
+                      return (
+                        <div key={name} className="grid gap-1">
+                          <label htmlFor={name} className="text-[0.82rem] text-brown-700">
+                            {label}
+                          </label>
+                          <input
+                            id={name}
+                            name={name}
+                            type="number"
+                            inputMode="numeric"
+                            min={0}
+                            placeholder="0"
+                            className={cn(inputCls, "w-24")}
+                          />
+                          <FieldError name={name} />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
             </div>
           ))}
         </div>

@@ -27,14 +27,19 @@ export function ServicePill({ serviceType }: { serviceType: "LIVE" | "BUTCHER" |
   );
 }
 
-type ItemLike = { productNameSnapshot: string; quantity: number; serviceType: "LIVE" | "BUTCHER" | null };
+type ItemLike = {
+  productNameSnapshot: string;
+  variantNameSnapshot?: string | null;
+  quantity: number;
+  serviceType: "LIVE" | "BUTCHER" | null;
+};
 
-/** Tóm tắt các dòng của yêu cầu: "Gà biếu (Làm thịt hộ) × 2, Chân gà tươi × 1". */
+/** Tóm tắt các dòng của yêu cầu: "Gà biếu – Loại VIP (Làm thịt hộ) × 2, Chân gà tươi – Size 4 cái/kg × 1". */
 export function itemsSummary(items: ItemLike[]): string {
   return items
     .map(
       (i) =>
-        `${i.productNameSnapshot}${i.serviceType ? ` (${SERVICE_TYPE_SHORT_LABELS[i.serviceType]})` : ""} × ${i.quantity}`,
+        `${i.productNameSnapshot}${i.variantNameSnapshot ? ` – ${i.variantNameSnapshot}` : ""}${i.serviceType ? ` (${SERVICE_TYPE_SHORT_LABELS[i.serviceType]})` : ""} × ${i.quantity}`,
     )
     .join(", ");
 }

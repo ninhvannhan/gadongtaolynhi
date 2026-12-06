@@ -121,7 +121,13 @@ export async function listInquiries(db: PrismaClient, actor: Actor, input: ListI
         createdAt: true,
         assignedUser: { select: { id: true, name: true } },
         items: {
-          select: { productCode: true, productNameSnapshot: true, quantity: true, serviceType: true },
+          select: {
+            productCode: true,
+            productNameSnapshot: true,
+            variantNameSnapshot: true,
+            quantity: true,
+            serviceType: true,
+          },
         },
       },
     }),

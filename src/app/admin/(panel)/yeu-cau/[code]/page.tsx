@@ -141,7 +141,8 @@ export default async function InquiryDetailPage({ params, searchParams }: Props)
                   <div key={item.id} className="grid gap-2 text-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-semibold">
-                        {item.productNameSnapshot} × {item.quantity}
+                        {item.productNameSnapshot}
+                        {item.variantNameSnapshot && ` – ${item.variantNameSnapshot}`} × {item.quantity}
                       </span>
                       <ServicePill serviceType={item.serviceType} />
                     </div>
