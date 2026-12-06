@@ -132,13 +132,22 @@ export async function createInquiry(
 
   const province = await db.province.findFirst({ where: { code: data.provinceCode, isActive: true } });
   if (!province) fields.provinceCode = "Tỉnh/thành phố không hợp lệ. Vui lòng chọn lại.";
-  let ward: { code: string; name: string } | null = null;
-  if (data.wardCode && province) {
-    ward = await db.ward.findFirst({
-      where: { code: data.wardCode, provinceCode: province.code, isActive: true },
+  // Quận/huyện (D-050): bắt buộc, phải thuộc tỉnh đã chọn; phường/xã (nếu có) phải thuộc quận/huyện đó.
+  let district: { code: string; name: string } | null = null;
+  if (province) {
+    district = await db.district.findFirst({
+      where: { code: data.districtCode, provinceCode: province.code, isActive: true },
       select: { code: true, name: true },
     });
-    if (!ward) fields.wardCode = "Phường/xã không thuộc tỉnh/thành đã chọn.";
+    if (!district) fields.districtCode = "Quận/huyện không thuộc tỉnh/thành đã chọn. Vui lòng chọn lại.";
+  }
+  let ward: { code: string; name: string } | null = null;
+  if (data.wardCode && district) {
+    ward = await db.ward.findFirst({
+      where: { code: data.wardCode, districtCode: district.code, isActive: true },
+      select: { code: true, name: true },
+    });
+    if (!ward) fields.wardCode = "Phường/xã không thuộc quận/huyện đã chọn.";
   }
 
   if (Object.keys(fields).length > 0 || !province) return { ok: false, kind: "validation", fields };
@@ -173,6 +182,8 @@ export async function createInquiry(
             phone: data.phone,
             provinceCode: province.code,
             provinceName: province.name,
+            districtCode: district?.code ?? null,
+            districtName: district?.name ?? null,
             wardCode: ward?.code ?? null,
             wardName: ward?.name ?? null,
             address: data.address,

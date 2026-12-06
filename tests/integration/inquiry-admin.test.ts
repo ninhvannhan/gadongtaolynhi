@@ -40,6 +40,7 @@ async function newInquiry(serviceType: "LIVE" | "BUTCHER" | null, phone = "09123
         : { productCode: "GA_U_MUOI", quantity: 2 },
     ],
     provinceCode: "01",
+    districtCode: "001",
     address: "Số 9 phố Thử nghiệm",
     consent: true,
     antiSpam: { hp: "", startedAt: now.getTime() - 10_000 },

@@ -81,8 +81,14 @@ Rate limit (mặc định, cấu hình được): 5 yêu cầu / 10 phút / IP; 
 ### GET `/api/locations/provinces`
 `200 [{ "code": "01", "name": "Thành phố Hà Nội" }]` – cache dài (revalidate khi Admin cập nhật).
 
+### GET `/api/locations/provinces/{code}/districts`
+`200 [{ "code": "326", "name": "Huyện Văn Giang" }]` – mã tỉnh 2 chữ số; sai định dạng → 400 (D-050).
+
+### GET `/api/locations/districts/{code}/wards`
+`200 [{ "code": "12040", "name": "Xã Liên Nghĩa" }]` – mã quận/huyện 3 chữ số; sai định dạng → 400 (D-050).
+
 ### GET `/api/locations/provinces/{code}/wards`
-`200 [{ "code": "...", "name": "Phường ..." }]`.
+`200 [{ "code": "...", "name": "Phường ..." }]` – giữ để tương thích; form dùng endpoint theo quận/huyện.
 
 ### GET `/api/health`
 `200 { "status": "ok", "db": "ok" }` – không lộ phiên bản/secret.

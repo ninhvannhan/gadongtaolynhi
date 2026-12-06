@@ -195,9 +195,10 @@ CHECK (service_fee = 0)
 ### inquiry_notes
 `id`, `inquiry_id`, `author_id`, `body`, `created_at`.
 
-### provinces / wards
-`provinces(code PK, name, slug_unaccent, sort_order, is_active)`; `wards(code PK, province_code FK, name, slug_unaccent, is_active)`.
-Nguồn dữ liệu: danh mục đơn vị hành chính chính thức sau sắp xếp 2025 (34 tỉnh/thành, cấp xã). **Nguồn import cụ thể `[CẦN XÁC NHẬN]`** – có cờ `is_active` để cập nhật khi nhà nước thay đổi.
+### provinces / districts / wards
+`provinces(code PK, name, slug_unaccent, sort_order, is_active)`; `districts(code PK, province_code FK, name, slug_unaccent, is_active)`; `wards(code PK, province_code FK, district_code FK null, name, slug_unaccent, is_active)`.
+`inquiries` lưu bản chụp `district_code` + `district_name` (CHECK: có mã thì phải có tên), giống tỉnh và phường/xã.
+Dữ liệu (D-050, chủ chọn): danh mục **cũ 63 tỉnh/thành – 696 quận/huyện – 10.035 phường/xã** (trước 01/07/2025), file `prisma/seed/locations/dvhc-63-tinh.json`, nguồn ThangLeQuoc/vietnamese-provinces-database v2.4.0 (MIT). Nhập/cập nhật: `npm run db:seed:locations` (chạy lại được, không xóa mục cũ).
 
 ### shipping_rules
 `id`, `province_code` FK, `shipping_category`, `support` ShippingSupport, `note`, `updated_by`, `updated_at`. Unique `(province_code, shipping_category)`. Không có dòng = coi là `CONTACT`.

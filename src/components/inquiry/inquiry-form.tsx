@@ -17,6 +17,7 @@ import {
 } from "@/modules/inquiry/schemas";
 import type { ContactInfo } from "@/components/site/contact";
 import { buildLines, type FormProduct } from "./order-model";
+import { districtsUrl, useLocationList, wardsUrl } from "./use-location-list";
 import { orderStore, useOrderState } from "./order-store";
 import { OrderSummaryCard, ProductPicker, useOrderSync } from "./product-picker";
 
@@ -43,6 +44,11 @@ type Banner = "validation" | "server_error" | "rate_limited" | null;
 // ---------------------------------------------------------------- helpers UI
 const inputCls =
   "min-h-[50px] w-full rounded-sm border border-gray-300 bg-white px-3.5 py-3 text-base leading-[1.4] text-brown-900 transition-[border-color,box-shadow] placeholder:text-[#A39B92] hover:border-gray-500 focus:border-bordeaux-700 focus:shadow-[0_0_0_3px_var(--color-bordeaux-100)] focus:outline-none aria-invalid:border-error-700 aria-invalid:bg-[#FFFBFA] disabled:cursor-not-allowed disabled:bg-cream-50 disabled:text-gray-500";
+
+const selectCls = cn(
+  inputCls,
+  "appearance-none bg-[url(/icons/chevron-down.svg)] bg-[right_12px_center] bg-no-repeat pr-10",
+);
 
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
@@ -111,8 +117,6 @@ export function InquiryForm({
   const [banner, setBanner] = useState<Banner>(null);
   /** Số lượng chọn ở bảng giá (dùng chung, giữ khi chuyển trang). */
   const { qty } = useOrderState();
-  // Kết quả tải phường/xã gắn với tỉnh đã tải; trạng thái suy ra từ đó (không setState đồng bộ trong effect).
-  const [wardsResult, setWardsResult] = useState<{ province: string; list: Option[] | null } | null>(null);
   const started = useRef(false);
   const bannerRef = useRef<HTMLDivElement>(null);
 
@@ -133,6 +137,7 @@ export function InquiryForm({
       customerName: "",
       phone: "",
       provinceCode: "",
+      districtCode: "",
       wardCode: null,
       address: "",
       note: "",
@@ -143,6 +148,7 @@ export function InquiryForm({
   });
 
   const provinceCode = useWatch({ control, name: "provinceCode" });
+  const districtCode = useWatch({ control, name: "districtCode" });
 
   // Các dòng đã chọn (số lượng > 0), theo thứ tự sản phẩm; gà biếu: Nhận sống trước, Làm thịt hộ sau.
   const lines = useMemo(() => buildLines(products, qty), [products, qty]);
@@ -167,27 +173,9 @@ export function InquiryForm({
     setValue("idempotencyKey", crypto.randomUUID());
   }, [setValue]);
 
-  // Phường/xã phụ thuộc tỉnh/thành (ô phường/xã được xóa ở onChange của ô tỉnh).
-  const wardsLoaded = !!provinceCode && wardsResult?.province === provinceCode;
-  const wards = wardsLoaded ? (wardsResult.list ?? []) : [];
-  const wardsState: "idle" | "loading" | "error" = !provinceCode
-    ? "idle"
-    : !wardsLoaded
-      ? "loading"
-      : wardsResult.list
-        ? "idle"
-        : "error";
-  useEffect(() => {
-    if (!provinceCode) return;
-    const ctrl = new AbortController();
-    fetch(`/api/locations/provinces/${encodeURIComponent(provinceCode)}/wards`, { signal: ctrl.signal })
-      .then((r) => (r.ok ? (r.json() as Promise<Option[]>) : Promise.reject(new Error(String(r.status)))))
-      .then((list) => setWardsResult({ province: provinceCode, list }))
-      .catch((e: unknown) => {
-        if ((e as Error).name !== "AbortError") setWardsResult({ province: provinceCode, list: null });
-      });
-    return () => ctrl.abort();
-  }, [provinceCode]);
+  // Quận/huyện theo tỉnh, phường/xã theo quận/huyện (ô cấp dưới được xóa ở onChange của ô cấp trên).
+  const districts = useLocationList(districtsUrl(provinceCode));
+  const wards = useLocationList(wardsUrl(districtCode));
 
   useEffect(() => {
     if (banner === "server_error" || banner === "rate_limited") {
@@ -260,6 +248,7 @@ export function InquiryForm({
     name: errors.customerName?.message,
     phone: errors.phone?.message,
     province: errors.provinceCode?.message,
+    district: errors.districtCode?.message,
     ward: errors.wardCode?.message,
     address: errors.address?.message,
     note: errors.note?.message,
@@ -400,7 +389,7 @@ export function InquiryForm({
         </div>
       </div>
 
-      {/* ---------------- Địa chỉ */}
+      {/* ---------------- Địa chỉ: Tỉnh → Quận/Huyện → Phường/Xã (danh mục 63 tỉnh – D-050) */}
       <div className="grid gap-x-4 sm:grid-cols-2">
         <div className="mb-5">
           <Label htmlFor={id("province")} required>
@@ -411,11 +400,13 @@ export function InquiryForm({
             autoComplete="address-level1"
             aria-invalid={!!err.province}
             aria-describedby={err.province ? id("province-err") : undefined}
-            className={cn(
-              inputCls,
-              "appearance-none bg-[url(/icons/chevron-down.svg)] bg-[right_12px_center] bg-no-repeat pr-10",
-            )}
-            {...register("provinceCode", { onChange: () => setValue("wardCode", null) })}
+            className={selectCls}
+            {...register("provinceCode", {
+              onChange: () => {
+                setValue("districtCode", "");
+                setValue("wardCode", null);
+              },
+            })}
           >
             <option value="">Chọn tỉnh/thành phố</option>
             {provinces.map((p) => (
@@ -427,39 +418,70 @@ export function InquiryForm({
           <FieldError id={id("province-err")} message={err.province} />
         </div>
         <div className="mb-5">
-          <Label htmlFor={id("ward")}>Phường/Xã</Label>
+          <Label htmlFor={id("district")} required>
+            Quận/Huyện
+          </Label>
           <select
-            id={id("ward")}
+            id={id("district")}
             autoComplete="address-level2"
-            disabled={!provinceCode || wards.length === 0}
-            aria-invalid={!!err.ward}
-            aria-describedby={id("ward-hint")}
-            className={cn(
-              inputCls,
-              "appearance-none bg-[url(/icons/chevron-down.svg)] bg-[right_12px_center] bg-no-repeat pr-10",
-            )}
-            {...register("wardCode", { setValueAs: (v: string) => v || null })}
+            disabled={!provinceCode || districts.list.length === 0}
+            aria-invalid={!!err.district}
+            aria-describedby={err.district ? id("district-err") : id("district-hint")}
+            className={selectCls}
+            {...register("districtCode", { onChange: () => setValue("wardCode", null) })}
           >
             <option value="">
               {!provinceCode
                 ? "Chọn tỉnh/thành trước"
-                : wardsState === "loading"
+                : districts.state === "loading"
                   ? "Đang tải…"
-                  : wards.length === 0
-                    ? "Chưa có danh sách phường/xã"
+                  : "Chọn quận/huyện"}
+            </option>
+            {districts.list.map((d) => (
+              <option key={d.code} value={d.code}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+          {districts.state === "error" && (
+            <p id={id("district-hint")} className="mt-1.5 text-sm text-gray-500">
+              Không tải được danh sách – vui lòng thử lại
+              {hasDirectContact ? <>, hoặc {contactLinks}.</> : "."}
+            </p>
+          )}
+          <FieldError id={id("district-err")} message={err.district} />
+        </div>
+        <div className="mb-5">
+          <Label htmlFor={id("ward")}>Phường/Xã/Thị trấn</Label>
+          <select
+            id={id("ward")}
+            autoComplete="address-level3"
+            disabled={!districtCode || wards.list.length === 0}
+            aria-invalid={!!err.ward}
+            aria-describedby={id("ward-hint")}
+            className={selectCls}
+            {...register("wardCode", { setValueAs: (v: string) => v || null })}
+          >
+            <option value="">
+              {!districtCode
+                ? "Chọn quận/huyện trước"
+                : wards.state === "loading"
+                  ? "Đang tải…"
+                  : wards.list.length === 0
+                    ? "Không có phường/xã"
                     : "Chọn phường/xã"}
             </option>
-            {wards.map((w) => (
+            {wards.list.map((w) => (
               <option key={w.code} value={w.code}>
                 {w.name}
               </option>
             ))}
           </select>
           <p id={id("ward-hint")} className="mt-1.5 text-sm text-gray-500">
-            {wardsState === "error"
+            {wards.state === "error"
               ? "Không tải được danh sách – bạn có thể ghi phường/xã vào địa chỉ chi tiết."
-              : provinceCode && wardsState === "idle" && wards.length === 0
-                ? "Vui lòng ghi phường/xã trong địa chỉ chi tiết."
+              : districtCode && wards.state === "idle" && wards.list.length === 0
+                ? "Vui lòng ghi rõ địa chỉ trong ô địa chỉ chi tiết."
                 : null}
           </p>
           <FieldError id={id("ward-err")} message={err.ward} />

@@ -95,6 +95,12 @@ export const createInquiryInputSchema = z
       .string({ error: "Vui lòng chọn tỉnh/thành phố." })
       .trim()
       .min(1, "Vui lòng chọn tỉnh/thành phố."),
+    /** Danh mục 63 tỉnh, 3 cấp (D-050): quận/huyện bắt buộc, phường/xã tuỳ chọn. */
+    districtCode: z
+      .string({ error: "Vui lòng chọn quận/huyện." })
+      .trim()
+      .min(1, "Vui lòng chọn quận/huyện.")
+      .max(10),
     wardCode: optionalText(20),
     address: z
       .string({ error: "Vui lòng nhập địa chỉ chi tiết." })

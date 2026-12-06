@@ -111,7 +111,9 @@ export default async function InquiryDetailPage({ params, searchParams }: Props)
               </div>
               <div className="sm:col-span-2">
                 <dt className="text-brown-600">Địa chỉ</dt>
-                <dd>{[inq.address, inq.wardName, inq.provinceName].filter(Boolean).join(", ")}</dd>
+                <dd>
+                  {[inq.address, inq.wardName, inq.districtName, inq.provinceName].filter(Boolean).join(", ")}
+                </dd>
               </div>
               <div className="sm:col-span-2">
                 <dt className="text-brown-600">Ghi chú của khách</dt>

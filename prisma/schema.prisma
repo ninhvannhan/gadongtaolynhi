@@ -300,6 +300,9 @@ model Inquiry {
   phone             String
   provinceCode      String        @map("province_code")
   provinceName      String        @map("province_name")
+  /// Quận/huyện (danh mục 63 tỉnh, 3 cấp – D-050). NULL ở yêu cầu tạo trước khi có cấp này.
+  districtCode      String?       @map("district_code")
+  districtName      String?       @map("district_name")
   wardCode          String?       @map("ward_code")
   wardName          String?       @map("ward_name")
   address           String
@@ -332,6 +335,7 @@ model Inquiry {
 
   customer        Customer               @relation(fields: [customerId], references: [id], onDelete: Restrict)
   province        Province               @relation(fields: [provinceCode], references: [code], onDelete: Restrict)
+  district        District?              @relation(fields: [districtCode], references: [code], onDelete: Restrict)
   ward            Ward?                  @relation(fields: [wardCode], references: [code], onDelete: Restrict)
   assignedUser    User?                  @relation("InquiryAssignee", fields: [assignedUserId], references: [id], onDelete: SetNull)
   deliveryChecker User?                  @relation("InquiryDeliveryChecker", fields: [deliveryCheckedBy], references: [id], onDelete: SetNull)
@@ -434,6 +438,7 @@ model Province {
   sortOrder    Int     @default(0) @map("sort_order")
   isActive     Boolean @default(true) @map("is_active")
 
+  districts     District[]
   wards         Ward[]
   shippingRules ShippingRule[]
   inquiries     Inquiry[]
@@ -441,7 +446,8 @@ model Province {
   @@map("provinces")
 }
 
-model Ward {
+/// Quận/huyện/thị xã/thành phố thuộc tỉnh – danh mục 63 tỉnh trước 1/7/2025 (D-050).
+model District {
   code         String  @id
   provinceCode String  @map("province_code")
   name         String
@@ -449,9 +455,27 @@ model Ward {
   isActive     Boolean @default(true) @map("is_active")
 
   province  Province  @relation(fields: [provinceCode], references: [code], onDelete: Restrict)
+  wards     Ward[]
   inquiries Inquiry[]
 
   @@index([provinceCode])
+  @@map("districts")
+}
+
+model Ward {
+  code         String  @id
+  provinceCode String  @map("province_code")
+  districtCode String? @map("district_code")
+  name         String
+  slugUnaccent String  @map("slug_unaccent")
+  isActive     Boolean @default(true) @map("is_active")
+
+  province  Province  @relation(fields: [provinceCode], references: [code], onDelete: Restrict)
+  district  District? @relation(fields: [districtCode], references: [code], onDelete: Restrict)
+  inquiries Inquiry[]
+
+  @@index([provinceCode])
+  @@index([districtCode])
   @@map("wards")
 }
 

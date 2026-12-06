@@ -26,6 +26,7 @@
     "db:seed:demo": "tsx --env-file-if-exists=.env prisma/seed/demo.ts",
     "user:create-owner": "tsx --env-file-if-exists=.env scripts/create-owner.ts",
     "jobs:maintenance": "tsx --env-file-if-exists=.env scripts/run-maintenance.ts",
+    "db:seed:locations": "tsx --env-file-if-exists=.env prisma/seed/locations.ts",
     "db:seed:demo-users": "tsx --env-file-if-exists=.env prisma/seed/demo-users.ts"
   },
   "dependencies": {

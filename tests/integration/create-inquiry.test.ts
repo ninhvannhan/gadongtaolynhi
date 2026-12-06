@@ -32,6 +32,7 @@ const input = (over: Partial<CreateInquiryInput> = {}) =>
     phone: "+84 912 345 678",
     items: [{ productCode: "GA_BIEU_SONG", quantity: 2, serviceType: "BUTCHER" }],
     provinceCode: "01",
+    districtCode: "001",
     wardCode: "00004",
     address: "Số 1 ngõ 2 phố Thử",
     consent: true,
@@ -77,7 +78,8 @@ describe("tạo yêu cầu – sản phẩm đã xuất bản", () => {
       phone: "0912345678",
       source: "FACEBOOK_ADS",
       provinceName: "Thành phố Hà Nội",
-      wardName: "Phường Ba Đình",
+      districtName: "Quận Ba Đình",
+      wardName: "Phường Trúc Bạch",
     });
     const item = inq.items[0]!;
     expect(item).toMatchObject({
@@ -186,9 +188,33 @@ describe("tạo yêu cầu – sản phẩm đã xuất bản", () => {
     await t.db.product.update({ where: { code: "GA_BIEU_SONG" }, data: { minQuantity: 1, maxQuantity: 50 } });
   });
 
-  it("phường/xã không thuộc tỉnh → lỗi", async () => {
-    const r = await createInquiry(t.db, input({ provinceCode: "33", wardCode: "00004" }), ctx());
+  it("phường/xã không thuộc quận/huyện → lỗi", async () => {
+    const r = await createInquiry(
+      t.db,
+      input({ provinceCode: "33", districtCode: "326", wardCode: "00004" }),
+      ctx(),
+    );
     expect(r).toMatchObject({ ok: false, fields: { wardCode: expect.any(String) } });
+  });
+
+  it("quận/huyện không thuộc tỉnh → lỗi (D-050)", async () => {
+    const r = await createInquiry(
+      t.db,
+      input({ provinceCode: "33", districtCode: "001", wardCode: null }),
+      ctx(),
+    );
+    expect(r).toMatchObject({ ok: false, fields: { districtCode: expect.any(String) } });
+  });
+
+  it("chụp lại tên quận/huyện, phường/xã vào yêu cầu (D-050)", async () => {
+    const r = await createInquiry(t.db, input({ idempotencyKey: crypto.randomUUID() }), ctx());
+    if (!r.ok) throw new Error(JSON.stringify(r));
+    const inq = await t.db.inquiry.findUniqueOrThrow({ where: { inquiryCode: r.inquiryCode } });
+    expect(inq).toMatchObject({
+      districtCode: "001",
+      districtName: "Quận Ba Đình",
+      wardName: "Phường Trúc Bạch",
+    });
   });
 
   it("idempotency: cùng khóa + cùng SĐT trả lại mã cũ; khác SĐT → conflict", async () => {

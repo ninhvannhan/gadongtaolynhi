@@ -1,7 +1,7 @@
 /**
  * DỮ LIỆU DEMO – chỉ để xem thử form trên máy dev/staging. KHÔNG chạy ở production.
- * - 3 tỉnh/thành (tên & mã theo danh mục hành chính hiện hành) để chọn được trong form.
- *   Danh sách đầy đủ 34 tỉnh/thành + phường/xã sẽ import khi nguồn dữ liệu được duyệt (D-020).
+ * - 3 tỉnh/thành để chọn được trong form khi chưa nhập danh mục (không ghi đè mục đã có).
+ *   Danh mục đầy đủ 63 tỉnh → quận/huyện → phường/xã: npm run db:seed:locations (D-050).
  * Không tạo giá, hotline, Zalo hay bất kỳ thông tin kinh doanh nào.
  */
 import { db } from "../../src/lib/db";

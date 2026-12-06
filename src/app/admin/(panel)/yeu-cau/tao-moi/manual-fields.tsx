@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { districtsUrl, useLocationList, wardsUrl } from "@/components/inquiry/use-location-list";
 import { FieldError } from "@/components/admin/action-form";
 import { cn } from "@/lib/cn";
 import { Hint, inputCls, Label } from "@/components/admin/ui";
@@ -28,18 +29,11 @@ export function ManualInquiryFields({
   provinces: Option[];
 }) {
   const [province, setProvince] = useState("");
-  const [wards, setWards] = useState<{ province: string; list: Option[] } | null>(null);
-
-  useEffect(() => {
-    if (!province) return;
-    const ctrl = new AbortController();
-    fetch(`/api/locations/provinces/${encodeURIComponent(province)}/wards`, { signal: ctrl.signal })
-      .then((r) => (r.ok ? (r.json() as Promise<Option[]>) : []))
-      .then((list) => setWards({ province, list }))
-      .catch(() => undefined);
-    return () => ctrl.abort();
-  }, [province]);
-  const wardList = wards?.province === province ? wards.list : [];
+  const [district, setDistrict] = useState("");
+  // Quận/huyện theo tỉnh, phường/xã theo quận/huyện (D-050).
+  const districts = useLocationList(districtsUrl(province));
+  const wards = useLocationList(wardsUrl(district));
+  const wardList = wards.list;
 
   return (
     <>
@@ -105,7 +99,10 @@ export function ManualInquiryFields({
             id="provinceCode"
             name="provinceCode"
             value={province}
-            onChange={(e) => setProvince(e.target.value)}
+            onChange={(e) => {
+              setProvince(e.target.value);
+              setDistrict("");
+            }}
             className={inputCls}
           >
             <option value="">Chọn tỉnh/thành phố</option>
@@ -118,16 +115,50 @@ export function ManualInquiryFields({
           <FieldError name="provinceCode" />
         </div>
         <div>
-          <Label htmlFor="wardCode">Phường/Xã</Label>
+          <Label htmlFor="districtCode" required>
+            Quận/Huyện
+          </Label>
           <select
             key={province}
+            id="districtCode"
+            name="districtCode"
+            value={district}
+            onChange={(e) => setDistrict(e.target.value)}
+            disabled={districts.list.length === 0}
+            className={inputCls}
+          >
+            <option value="">
+              {!province
+                ? "Chọn tỉnh/thành trước"
+                : districts.state === "loading"
+                  ? "Đang tải…"
+                  : "Chọn quận/huyện"}
+            </option>
+            {districts.list.map((d) => (
+              <option key={d.code} value={d.code}>
+                {d.name}
+              </option>
+            ))}
+          </select>
+          <FieldError name="districtCode" />
+        </div>
+        <div>
+          <Label htmlFor="wardCode">Phường/Xã/Thị trấn</Label>
+          <select
+            key={district}
             id="wardCode"
             name="wardCode"
             disabled={wardList.length === 0}
             className={inputCls}
           >
             <option value="">
-              {province && wardList.length === 0 ? "Chưa có danh sách" : "Chọn phường/xã"}
+              {!district
+                ? "Chọn quận/huyện trước"
+                : wards.state === "loading"
+                  ? "Đang tải…"
+                  : wardList.length === 0
+                    ? "Không có phường/xã"
+                    : "Chọn phường/xã"}
             </option>
             {wardList.map((w) => (
               <option key={w.code} value={w.code}>

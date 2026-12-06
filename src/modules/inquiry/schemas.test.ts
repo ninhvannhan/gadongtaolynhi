@@ -6,6 +6,7 @@ const valid: CreateInquiryInput = {
   phone: "+84 912 345 678",
   items: [{ productCode: "GA_BIEU_SONG", quantity: 2, serviceType: "BUTCHER" }],
   provinceCode: "01",
+  districtCode: "001",
   wardCode: "00004",
   address: "Số 1 ngõ 2 phố Huế",
   note: "",
@@ -23,6 +24,12 @@ const errorsOf = (input: unknown) => {
 };
 
 describe("createInquiryInputSchema", () => {
+  it("bắt buộc chọn quận/huyện (D-050)", () => {
+    expect(errorsOf({ ...valid, districtCode: "" })).toMatchObject({
+      districtCode: "Vui lòng chọn quận/huyện.",
+    });
+  });
+
   it("chấp nhận dữ liệu hợp lệ và chuẩn hóa", () => {
     const r = createInquiryInputSchema.parse(valid);
     expect(r.phone).toBe("0912345678");

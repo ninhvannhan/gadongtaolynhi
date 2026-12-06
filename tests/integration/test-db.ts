@@ -49,10 +49,22 @@ export async function startTestDb(): Promise<TestDb> {
   await db.province.create({
     data: { code: "01", name: "Thành phố Hà Nội", slugUnaccent: "thanh pho ha noi" },
   });
+  await db.district.create({
+    data: { code: "001", provinceCode: "01", name: "Quận Ba Đình", slugUnaccent: "quan ba dinh" },
+  });
   await db.ward.create({
-    data: { code: "00004", provinceCode: "01", name: "Phường Ba Đình", slugUnaccent: "phuong ba dinh" },
+    data: {
+      code: "00004",
+      provinceCode: "01",
+      districtCode: "001",
+      name: "Phường Trúc Bạch",
+      slugUnaccent: "phuong truc bach",
+    },
   });
   await db.province.create({ data: { code: "33", name: "Tỉnh Hưng Yên", slugUnaccent: "tinh hung yen" } });
+  await db.district.create({
+    data: { code: "326", provinceCode: "33", name: "Huyện Văn Giang", slugUnaccent: "huyen van giang" },
+  });
   return {
     db,
     stop: async () => {

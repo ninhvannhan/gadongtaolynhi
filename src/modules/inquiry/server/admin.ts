@@ -385,6 +385,7 @@ export const manualInquiryInputSchema = z.object({
   phone: S.phone,
   items: S.items,
   provinceCode: S.provinceCode,
+  districtCode: S.districtCode,
   wardCode: S.wardCode,
   address: S.address,
   note: S.note,

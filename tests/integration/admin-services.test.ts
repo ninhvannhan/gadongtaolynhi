@@ -347,6 +347,7 @@ describe("tạo yêu cầu thủ công, báo cáo, xuất CSV", () => {
     phone: "0911222333",
     items: [{ productCode: "GA_BIEU_SONG" as const, quantity: 1, serviceType: "BUTCHER" as const }],
     provinceCode: "01",
+    districtCode: "001",
     address: "Số 2 phố Thử",
     note: '=HYPERLINK("x")',
     source: "PHONE" as const,

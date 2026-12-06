@@ -98,7 +98,7 @@ describe("migrations", () => {
     const { rows } = await pg.query<{ n: number }>(
       `SELECT count(*)::int AS n FROM information_schema.tables WHERE table_schema = 'public'`,
     );
-    expect(rows[0]!.n).toBe(26); // + product_variants (D-047)
+    expect(rows[0]!.n).toBe(27); // + product_variants (D-047), districts (D-050)
   });
 
   it("enum ProductCode chỉ có 4 giá trị", async () => {

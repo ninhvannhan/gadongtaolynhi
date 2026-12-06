@@ -117,6 +117,7 @@ export async function createManualAction(_p: R, form: FormData): Promise<ActionR
           serviceType,
         })),
         provinceCode: fd.str(form, "provinceCode"),
+        districtCode: fd.str(form, "districtCode"),
         wardCode: fd.opt(form, "wardCode"),
         address: fd.str(form, "address"),
         note: fd.opt(form, "note"),
