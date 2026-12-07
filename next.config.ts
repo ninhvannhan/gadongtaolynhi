@@ -43,6 +43,14 @@ const nextConfig: NextConfig = {
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "X-Frame-Options", value: "SAMEORIGIN" },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+          // CSP tối thiểu: không giới hạn script (Next cần script nội tuyến) nhưng chặn nhúng trang,
+          // plugin, đổi <base> và gửi form ra domain khác.
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+          },
+          // Chỉ có hiệu lực khi truy cập qua HTTPS (trình duyệt bỏ qua header này trên HTTP).
+          { key: "Strict-Transport-Security", value: "max-age=31536000; includeSubDomains" },
         ],
       },
     ];

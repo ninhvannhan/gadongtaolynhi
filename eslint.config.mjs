@@ -5,7 +5,16 @@ const config = [
   ...nextVitals,
   ...nextTs,
   {
-    ignores: [".next/**", ".open-next/**", ".wrangler/**", "node_modules/**", "src/generated/**", "design/**", "coverage/**", "next-env.d.ts"],
+    ignores: [
+      ".next/**",
+      ".open-next/**",
+      ".wrangler/**",
+      "node_modules/**",
+      "src/generated/**",
+      "design/**",
+      "coverage/**",
+      "next-env.d.ts",
+    ],
   },
   {
     // Business logic không được phụ thuộc React/Next (xem docs/technical-architecture.md §3)

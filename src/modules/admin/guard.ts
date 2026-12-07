@@ -35,8 +35,7 @@ export async function actorFromRequest(user: SessionUser): Promise<Actor> {
 }
 
 export type ActionResult<T = undefined> =
-  | { ok: true; message?: string; data?: T }
-  | { ok: false; message: string; fields?: Record<string, string> };
+  { ok: true; message?: string; data?: T } | { ok: false; message: string; fields?: Record<string, string> };
 
 /**
  * Bọc Server Action: xác thực, (tùy chọn) kiểm quyền, chặn khi phải đổi mật khẩu, chuyển lỗi thành

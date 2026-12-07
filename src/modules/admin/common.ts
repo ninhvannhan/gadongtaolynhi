@@ -61,7 +61,8 @@ export function zodFields(error: z.ZodError): Record<string, string> {
 
 export function parseOrThrow<S extends z.ZodType>(schema: S, input: unknown): z.output<S> {
   const r = schema.safeParse(input);
-  if (!r.success) throw new AppError("VALIDATION_ERROR", "Dữ liệu chưa hợp lệ.", { fields: zodFields(r.error) });
+  if (!r.success)
+    throw new AppError("VALIDATION_ERROR", "Dữ liệu chưa hợp lệ.", { fields: zodFields(r.error) });
   return r.data;
 }
 

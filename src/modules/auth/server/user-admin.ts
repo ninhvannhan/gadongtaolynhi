@@ -41,17 +41,17 @@ function checkPassword(password: string, email: string) {
 }
 
 export const createUserInputSchema = z.object({
-  email: z
-    .string()
-    .trim()
-    .toLowerCase()
-    .pipe(z.email("Email chưa đúng.").max(254)),
+  email: z.string().trim().toLowerCase().pipe(z.email("Email chưa đúng.").max(254)),
   name: reqText(2, 80, "họ tên"),
   role: z.enum(ROLES),
   password: z.string().max(128),
 });
 
-export async function createUser(db: PrismaClient, actor: Actor, input: z.input<typeof createUserInputSchema>) {
+export async function createUser(
+  db: PrismaClient,
+  actor: Actor,
+  input: z.input<typeof createUserInputSchema>,
+) {
   assertCan(actor, "user.manage");
   const data = parseOrThrow(createUserInputSchema, input);
   if (!canManageUser(actor.role, data.role)) {
@@ -59,7 +59,9 @@ export async function createUser(db: PrismaClient, actor: Actor, input: z.input<
   }
   checkPassword(data.password, data.email);
   if (await db.user.findUnique({ where: { email: data.email } })) {
-    throw new AppError("VALIDATION_ERROR", "Email đã được dùng.", { fields: { email: "Email đã được dùng." } });
+    throw new AppError("VALIDATION_ERROR", "Email đã được dùng.", {
+      fields: { email: "Email đã được dùng." },
+    });
   }
   const passwordHash = await hashPassword(data.password);
   return db.$transaction(async (tx) => {
@@ -85,7 +87,11 @@ export const updateUserInputSchema = z.object({
   isActive: z.boolean(),
 });
 
-export async function updateUser(db: PrismaClient, actor: Actor, input: z.input<typeof updateUserInputSchema>) {
+export async function updateUser(
+  db: PrismaClient,
+  actor: Actor,
+  input: z.input<typeof updateUserInputSchema>,
+) {
   assertCan(actor, "user.manage");
   const data = parseOrThrow(updateUserInputSchema, input);
   return db.$transaction(async (tx) => {
@@ -97,7 +103,8 @@ export async function updateUser(db: PrismaClient, actor: Actor, input: z.input<
     if (target.id === actor.id && (data.role !== target.role || !data.isActive)) {
       throw new AppError("VALIDATION_ERROR", "Không tự đổi vai trò hoặc tự khóa tài khoản của mình.");
     }
-    const losesOwner = target.role === "OWNER" && target.isActive && (data.role !== "OWNER" || !data.isActive);
+    const losesOwner =
+      target.role === "OWNER" && target.isActive && (data.role !== "OWNER" || !data.isActive);
     if (losesOwner && (await tx.user.count({ where: { role: "OWNER", isActive: true } })) <= 1) {
       throw new AppError("VALIDATION_ERROR", "Phải còn ít nhất một OWNER đang hoạt động.");
     }
@@ -117,12 +124,19 @@ export async function updateUser(db: PrismaClient, actor: Actor, input: z.input<
   });
 }
 
-export async function resetUserPassword(db: PrismaClient, actor: Actor, input: { id: string; password: string }) {
+export async function resetUserPassword(
+  db: PrismaClient,
+  actor: Actor,
+  input: { id: string; password: string },
+) {
   assertCan(actor, "user.manage");
   const target = await db.user.findUnique({ where: { id: input.id } });
   if (!target) throw new AppError("NOT_FOUND", "Không tìm thấy người dùng.");
   if (!canManageUser(actor.role, target.role) || target.id === actor.id) {
-    throw new AppError("FORBIDDEN", "Không đặt lại được mật khẩu tài khoản này (tự đổi mật khẩu ở trang Tài khoản).");
+    throw new AppError(
+      "FORBIDDEN",
+      "Không đặt lại được mật khẩu tài khoản này (tự đổi mật khẩu ở trang Tài khoản).",
+    );
   }
   checkPassword(input.password, target.email);
   const passwordHash = await hashPassword(input.password);

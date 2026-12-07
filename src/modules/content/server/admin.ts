@@ -58,7 +58,10 @@ export async function updateLandingSection(
   if (!isOwner(actor)) {
     for (const p of LANDING_OWNER_ONLY[data.key] ?? []) {
       if (JSON.stringify(pick(oldContent, p.split("."))) !== JSON.stringify(pick(content, p.split(".")))) {
-        throw new AppError("FORBIDDEN", "Nội dung nguồn gốc/bảo quản chỉ chủ kinh doanh (OWNER) được xác nhận hoặc sửa.");
+        throw new AppError(
+          "FORBIDDEN",
+          "Nội dung nguồn gốc/bảo quản chỉ chủ kinh doanh (OWNER) được xác nhận hoặc sửa.",
+        );
       }
     }
     // Sửa khối nguồn gốc đã xác nhận → bỏ xác nhận
@@ -178,7 +181,8 @@ export async function updatePage(
       if (data.ownerConfirm) ownerConfirmedAt = now;
       else if (contentChanged) ownerConfirmedAt = null;
     } else {
-      if (data.ownerConfirm) throw new AppError("FORBIDDEN", "Chỉ chủ kinh doanh (OWNER) xác nhận nội dung này.");
+      if (data.ownerConfirm)
+        throw new AppError("FORBIDDEN", "Chỉ chủ kinh doanh (OWNER) xác nhận nội dung này.");
       if (contentChanged) ownerConfirmedAt = null;
     }
   }
@@ -229,7 +233,8 @@ export const seoInputSchema = z.object({
 export async function saveSeo(db: PrismaClient, actor: Actor, input: z.input<typeof seoInputSchema>) {
   assertCan(actor, "content.edit");
   const data = parseOrThrow(seoInputSchema, input);
-  if (RESERVED.test(data.path)) throw new AppError("VALIDATION_ERROR", "Không cấu hình SEO cho trang quản trị/API.");
+  if (RESERVED.test(data.path))
+    throw new AppError("VALIDATION_ERROR", "Không cấu hình SEO cho trang quản trị/API.");
   const before = await db.seoMetadata.findUnique({ where: { path: data.path } });
   await db.$transaction(async (tx) => {
     await tx.seoMetadata.upsert({ where: { path: data.path }, create: data, update: data });
@@ -250,7 +255,13 @@ export async function deleteSeo(db: PrismaClient, actor: Actor, path: string) {
   assertCan(actor, "content.edit");
   await db.$transaction(async (tx) => {
     const r = await tx.seoMetadata.deleteMany({ where: { path } });
-    if (r.count) await writeAudit(tx, { actorId: actor.id, action: "seo.delete", entityType: "seo_metadata", entityId: path });
+    if (r.count)
+      await writeAudit(tx, {
+        actorId: actor.id,
+        action: "seo.delete",
+        entityType: "seo_metadata",
+        entityId: path,
+      });
   });
 }
 
@@ -267,7 +278,11 @@ export const redirectInputSchema = z
   })
   .refine((v) => v.fromPath !== v.toPath, { path: ["toPath"], message: "Đích trùng đường dẫn cũ." });
 
-export async function saveRedirect(db: PrismaClient, actor: Actor, input: z.input<typeof redirectInputSchema>) {
+export async function saveRedirect(
+  db: PrismaClient,
+  actor: Actor,
+  input: z.input<typeof redirectInputSchema>,
+) {
   assertCan(actor, "seo.redirects");
   const { id, ...data } = parseOrThrow(redirectInputSchema, input);
   if (RESERVED.test(data.fromPath) || data.fromPath === "/") {
@@ -281,7 +296,9 @@ export async function saveRedirect(db: PrismaClient, actor: Actor, input: z.inpu
   });
   if (chain) {
     throw new AppError("VALIDATION_ERROR", "Đích đang là nguồn của một chuyển hướng khác.", {
-      fields: { toPath: `“${data.toPath}” đang chuyển tiếp tới “${chain.toPath}” – trỏ thẳng tới đích cuối.` },
+      fields: {
+        toPath: `“${data.toPath}” đang chuyển tiếp tới “${chain.toPath}” – trỏ thẳng tới đích cuối.`,
+      },
     });
   }
   const dup = await db.redirect.findUnique({ where: { fromPath: data.fromPath } });
@@ -313,7 +330,13 @@ export async function deleteRedirect(db: PrismaClient, actor: Actor, id: string)
     const r = await tx.redirect.findUnique({ where: { id } });
     if (!r) throw new AppError("NOT_FOUND", "Không tìm thấy chuyển hướng.");
     await tx.redirect.delete({ where: { id } });
-    await writeAudit(tx, { actorId: actor.id, action: "redirect.delete", entityType: "redirect", entityId: id, before: r });
+    await writeAudit(tx, {
+      actorId: actor.id,
+      action: "redirect.delete",
+      entityType: "redirect",
+      entityId: id,
+      before: r,
+    });
   });
 }
 
@@ -416,12 +439,18 @@ export async function updateSiteSettings(db: PrismaClient, actor: Actor, input: 
         if (want !== undefined) isConfirmed = want && !!value && JSON.stringify(value) !== "{}";
         else if (valueChanged) isConfirmed = false;
       } else {
-        if (want && !row?.isConfirmed) throw new AppError("FORBIDDEN", "Chỉ chủ kinh doanh (OWNER) xác nhận thông tin này.");
+        if (want && !row?.isConfirmed)
+          throw new AppError("FORBIDDEN", "Chỉ chủ kinh doanh (OWNER) xác nhận thông tin này.");
         if (valueChanged) isConfirmed = false;
       }
     }
     if (valueChanged || isConfirmed !== (row?.isConfirmed ?? false)) {
-      changes.push({ key, value, isConfirmed, before: row ? { value: row.value, isConfirmed: row.isConfirmed } : null });
+      changes.push({
+        key,
+        value,
+        isConfirmed,
+        before: row ? { value: row.value, isConfirmed: row.isConfirmed } : null,
+      });
     }
   }
   if (!changes.length) return { changed: [] as string[] };
@@ -429,7 +458,12 @@ export async function updateSiteSettings(db: PrismaClient, actor: Actor, input: 
     for (const c of changes) {
       await tx.siteSetting.upsert({
         where: { key: c.key },
-        create: { key: c.key, value: c.value as Prisma.InputJsonValue, isConfirmed: c.isConfirmed, updatedBy: actor.id },
+        create: {
+          key: c.key,
+          value: c.value as Prisma.InputJsonValue,
+          isConfirmed: c.isConfirmed,
+          updatedBy: actor.id,
+        },
         update: { value: c.value as Prisma.InputJsonValue, isConfirmed: c.isConfirmed, updatedBy: actor.id },
       });
       await writeAudit(tx, {

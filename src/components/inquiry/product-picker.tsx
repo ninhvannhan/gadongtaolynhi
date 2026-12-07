@@ -453,7 +453,10 @@ export function OrderSummaryCard({
           {mode === "form" && editHref ? (
             <a
               href={editHref}
-              className={cn(buttonVariants({ variant: "outline", size: "sm" }), "mt-2 flex w-fit")}
+              className={cn(
+                buttonVariants({ variant: "outline", size: "sm" }),
+                "mt-2 flex w-fit max-w-full text-center leading-snug whitespace-normal",
+              )}
             >
               Chọn sản phẩm ở bảng giá ↑
             </a>
