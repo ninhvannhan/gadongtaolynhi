@@ -102,4 +102,7 @@ npm run cf:preview
 
 Lệnh này build rồi chạy bằng workerd ở http://localhost:8787, dùng DB trong `.env`.
 - DB dev (PGlite) chỉ nhận 1 kết nối, nên phải tắt `npm run dev` / `npm run start` trước.
+  - Vì giới hạn này, khi nhiều yêu cầu đến cùng lúc, các câu truy vấn có thể lẫn vào nhau và trả lỗi 500 (`portal "" does not exist`, `bind message supplies…`).
+  - Đây chỉ là giới hạn của DB thử trên máy; Postgres thật (Neon) không bị.
+- `cf:build` ghi đè thư mục `.next`. Muốn chạy lại `npm run start` (bản Node), phải `npm run build` lại trước.
 - Trên Windows, OpenNext build bằng webpack thay cho Turbopack, vì Turbopack cần quyền tạo symlink (Developer Mode).
